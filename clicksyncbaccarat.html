@@ -1,0 +1,1539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>ClickSync Baccarat | ClickSyncGames</title>
+  <style>
+    :root {
+      --felt-dark: #063b27;
+      --felt-mid: #0a583b;
+      --felt-light: #10734e;
+      --gold: #f4c95d;
+      --gold-dim: #b88d2c;
+      --banker-red: #d92b2b;
+      --player-blue: #2274d6;
+      --tie-green: #22a85b;
+      --dragon-gold: #ff9d1c;
+      --panda-cyan: #38bdf8;
+      --panel-bg: rgba(7, 22, 16, 0.92);
+      --border-subtle: rgba(244, 201, 93, 0.35);
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --card-w: clamp(54px, 7.2vw, 94px);
+      --card-h: calc(var(--card-w) * 1.4);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-weight: 700;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: #041d13;
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-weight: 700;
+    }
+
+    #game-wrapper {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background:
+        radial-gradient(ellipse at 50% 42%, var(--felt-light) 0%, var(--felt-mid) 52%, var(--felt-dark) 100%);
+      padding: env(safe-area-inset-top, 6px) env(safe-area-inset-right, 8px) env(safe-area-inset-bottom, 6px) env(safe-area-inset-left, 8px);
+    }
+
+    /* Decorative Dealer-View Table Arcs */
+    .table-arc {
+      position: absolute;
+      inset: 46px 14px 124px 14px;
+      border: 2px solid rgba(244, 201, 93, 0.25);
+      border-radius: 28px 28px 140px 140px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Top Navigation & Status Bar */
+    #top-bar {
+      position: relative;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 4px 6px;
+      min-height: 42px;
+    }
+
+    .top-left-group, .top-right-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-btn {
+      background: rgba(5, 18, 13, 0.88);
+      color: var(--gold);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: clamp(12.1px, 1.43vw, 14.3px);
+      font-weight: 800;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .nav-btn:hover {
+      background: rgba(20, 56, 41, 0.95);
+    }
+
+    .nav-btn:active {
+      transform: scale(0.96);
+    }
+
+    .hud-pill {
+      background: rgba(5, 18, 13, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 8px;
+      padding: 4px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: clamp(12.1px, 1.485vw, 15.4px);
+      font-weight: 800;
+    }
+
+    .hud-label {
+      color: var(--text-muted);
+      font-size: 0.9em;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .hud-val {
+      color: #fff;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hud-val.gold {
+      color: var(--gold);
+    }
+
+    /* Center Table Felt: Dealer View (Banker Left, Player Right) */
+    #table-felt {
+      position: relative;
+      z-index: 5;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 2px 6px;
+      min-height: 0;
+    }
+
+    /* Hands Row */
+    #hands-row {
+      width: 100%;
+      max-width: 1080px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .hand-zone {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      padding: 4px;
+      border-radius: 14px;
+      transition: background 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .hand-zone.winner-glow-banker {
+      background: radial-gradient(circle, rgba(217, 43, 43, 0.28) 0%, transparent 72%);
+    }
+
+    .hand-zone.winner-glow-player {
+      background: radial-gradient(circle, rgba(34, 116, 214, 0.28) 0%, transparent 72%);
+    }
+
+    .hand-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .hand-title {
+      font-size: clamp(15.4px, 2.2vw, 24.2px);
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.6);
+    }
+
+    .banker-title { color: #ff6b6b; }
+    .player-title { color: #60a5fa; }
+
+    .score-badge {
+      min-width: 32px;
+      height: 30px;
+      padding: 0 8px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.65);
+      border: 1.5px solid var(--gold);
+      color: var(--gold);
+      font-size: clamp(14.3px, 1.76vw, 18.7px);
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cards-slot {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(6px, 1vw, 12px);
+      min-height: calc(var(--card-h) + 6px);
+      width: 100%;
+    }
+
+    /* Playing Card Styling */
+    .playing-card {
+      width: var(--card-w);
+      height: var(--card-h);
+      background: #ffffff;
+      border-radius: 7px;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.5);
+      border: 1px solid #cbd5e1;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 5px 6px;
+      color: #111827;
+      font-weight: 900;
+      animation: cardSlideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .playing-card.red {
+      color: #dc2626;
+    }
+
+    .playing-card.third-card {
+      transform: rotate(90deg);
+      margin-left: 12px;
+      margin-right: 12px;
+    }
+
+    @keyframes cardSlideIn {
+      0% {
+        opacity: 0;
+        transform: translateY(-28px) scale(0.88);
+      }
+      100% {
+        opacity: 1;
+      }
+    }
+
+    .card-corner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1;
+      font-size: clamp(13.2px, 1.65vw, 18.7px);
+      font-weight: 900;
+    }
+
+    .card-corner.bottom {
+      transform: rotate(180deg);
+    }
+
+    .card-center-suit {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: clamp(24.2px, 3.3vw, 39.6px);
+      font-weight: 900;
+      opacity: 0.9;
+    }
+
+    /* Center Table Emblem & Banner */
+    #center-info {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-align: center;
+      padding: 4px;
+    }
+
+    .table-emblem {
+      border: 1.5px solid rgba(244, 201, 93, 0.45);
+      background: rgba(4, 22, 15, 0.55);
+      border-radius: 12px;
+      padding: 6px 10px;
+      max-width: 210px;
+    }
+
+    .table-emblem h1 {
+      font-size: clamp(12.1px, 1.485vw, 16.5px);
+      font-weight: 900;
+      color: var(--gold);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .payout-rules-mini {
+      font-size: clamp(9.9px, 1.1vw, 12.1px);
+      font-weight: 800;
+      color: #e2e8f0;
+      line-height: 1.3;
+      margin-top: 3px;
+    }
+
+    #outcome-banner {
+      min-height: 33px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.72);
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      font-size: clamp(12.1px, 1.485vw, 15.4px);
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+    }
+
+    /* Betting Spots Layout (Dealer Perspective: Banker Left, Player Right) */
+    #betting-board {
+      width: 100%;
+      max-width: 1056px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 4px;
+    }
+
+    .side-bets-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+    }
+
+    .main-bets-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 11px;
+    }
+
+    .bet-spot {
+      position: relative;
+      background: rgba(4, 24, 16, 0.62);
+      border: 2px solid rgba(244, 201, 93, 0.45);
+      border-radius: 13px;
+      padding: 7px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+      min-height: 53px;
+    }
+
+    .bet-spot:hover {
+      background: rgba(12, 48, 34, 0.8);
+      border-color: var(--gold);
+    }
+
+    .bet-spot:active {
+      transform: scale(0.97);
+    }
+
+    .bet-spot.spot-dragon {
+      border-color: rgba(255, 157, 28, 0.65);
+    }
+
+    .bet-spot.spot-tie {
+      border-color: rgba(34, 168, 91, 0.65);
+    }
+
+    .bet-spot.spot-panda {
+      border-color: rgba(56, 189, 248, 0.65);
+    }
+
+    .bet-spot.spot-banker {
+      border-color: rgba(239, 68, 68, 0.7);
+      min-height: 62px;
+    }
+
+    .bet-spot.spot-player {
+      border-color: rgba(59, 130, 246, 0.7);
+      min-height: 62px;
+    }
+
+    .bet-spot.winning-spot {
+      box-shadow: 0 0 18px rgba(244, 201, 93, 0.85);
+      border-color: #fff;
+      background: rgba(244, 201, 93, 0.24);
+    }
+
+    .spot-title {
+      font-size: clamp(13.2px, 1.65vw, 17.6px);
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .spot-dragon .spot-title { color: #ffb347; }
+    .spot-tie .spot-title { color: #4ade80; }
+    .spot-panda .spot-title { color: #7dd3fc; }
+    .spot-banker .spot-title { color: #fca5a5; }
+    .spot-player .spot-title { color: #93c5fd; }
+
+    .spot-odds {
+      font-size: clamp(11px, 1.21vw, 13.2px);
+      color: var(--text-muted);
+      font-weight: 800;
+    }
+
+    .chip-stack-badge {
+      position: absolute;
+      top: -9px;
+      right: 8px;
+      background: radial-gradient(circle at 30% 30%, #fde047, #ca8a04);
+      color: #0f172a;
+      border: 2px dashed #fff;
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: clamp(12.1px, 1.375vw, 14.3px);
+      font-weight: 900;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.55);
+      display: none;
+    }
+
+    .chip-stack-badge.active {
+      display: inline-block;
+    }
+
+    /* Bottom Controls & Chip Rack (Chips enlarged by 10%) */
+    #bottom-dock {
+      position: relative;
+      z-index: 20;
+      background: var(--panel-bg);
+      border-top: 1px solid var(--border-subtle);
+      border-radius: 14px 14px 0 0;
+      padding: 7px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .chip-rack {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chip-btn {
+      width: clamp(41.8px, 5.5vw, 52.8px);
+      height: clamp(41.8px, 5.5vw, 52.8px);
+      border-radius: 50%;
+      border: 3px dashed #ffffff;
+      font-size: clamp(12.1px, 1.43vw, 14.3px);
+      font-weight: 900;
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .chip-btn.selected {
+      transform: translateY(-5px) scale(1.08);
+      box-shadow: 0 0 14px var(--gold), 0 6px 12px rgba(0, 0, 0, 0.6);
+      outline: 2px solid var(--gold);
+    }
+
+    .chip-5 { background: #dc2626; }
+    .chip-25 { background: #16a34a; }
+    .chip-100 { background: #1e293b; }
+    .chip-500 { background: #7c3aed; }
+
+    .action-buttons {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .act-btn {
+      border: none;
+      border-radius: 9px;
+      padding: 10px 15px;
+      font-size: clamp(13.2px, 1.54vw, 15.4px);
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      text-transform: uppercase;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+
+    .act-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .act-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-clear {
+      background: #475569;
+      color: #fff;
+    }
+
+    .btn-rebet {
+      background: #0284c7;
+      color: #fff;
+    }
+
+    .btn-deal {
+      background: linear-gradient(180deg, #facc15 0%, #ca8a04 100%);
+      color: #0f172a;
+      padding: 10px 22px;
+      box-shadow: 0 3px 10px rgba(250, 204, 21, 0.35);
+    }
+
+    /* Modals & Overlays */
+    .overlay-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 10, 7, 0.86);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .overlay-modal.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #092218;
+      border: 1.5px solid var(--gold);
+      border-radius: 16px;
+      max-width: 540px;
+      width: 100%;
+      max-height: 85dvh;
+      overflow-y: auto;
+      padding: 18px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.75);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(244, 201, 93, 0.25);
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+
+    .modal-header h2 {
+      color: var(--gold);
+      font-size: 19.8px;
+      font-weight: 900;
+    }
+
+    .close-x {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #fff;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      font-size: 15.4px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .modal-body p, .modal-body li, .modal-body strong, .modal-body em {
+      font-size: 14.85px;
+      font-weight: 700;
+      line-height: 1.5;
+      color: #e2e8f0;
+      margin-bottom: 8px;
+    }
+
+    .modal-body strong {
+      font-weight: 900;
+      color: #fff;
+    }
+
+    .modal-body ul {
+      padding-left: 18px;
+      margin-bottom: 10px;
+    }
+
+    /* Bead Road History Grid */
+    #bead-road-grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .bead-cell {
+      aspect-ratio: 1;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12.1px;
+      font-weight: 900;
+      color: #fff;
+      position: relative;
+      border: 1.5px solid rgba(255,255,255,0.3);
+    }
+
+    .bead-B { background: var(--banker-red); }
+    .bead-P { background: var(--player-blue); }
+    .bead-T { background: var(--tie-green); }
+
+    .bead-tag {
+      position: absolute;
+      bottom: -3px;
+      right: -3px;
+      font-size: 8.8px;
+      font-weight: 900;
+      background: #0f172a;
+      color: var(--gold);
+      border: 1px solid var(--gold);
+      border-radius: 4px;
+      padding: 0 2px;
+    }
+
+    /* Mobile Portrait & Landscape Tight Fit */
+    @media (max-width: 720px) {
+      :root {
+        --card-w: clamp(44px, 12vw, 64px);
+      }
+
+      #top-bar {
+        flex-wrap: wrap;
+        padding: 2px 4px;
+      }
+
+      .nav-btn {
+        padding: 5px 7px;
+        font-size: 12.1px;
+        font-weight: 800;
+      }
+
+      .hud-pill {
+        padding: 3px 7px;
+        font-size: 12.1px;
+        font-weight: 800;
+      }
+
+      #hands-row {
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: auto auto;
+      }
+
+      #center-info {
+        grid-column: 1 / -1;
+        order: -1;
+        flex-direction: row;
+        justify-content: space-between;
+        width: 100%;
+        padding: 0 4px;
+      }
+
+      .table-emblem {
+        display: none;
+      }
+
+      #outcome-banner {
+        width: 100%;
+        font-size: 12.65px;
+        font-weight: 900;
+        min-height: 28px;
+      }
+
+      .bet-spot {
+        min-height: 46.2px;
+        padding: 5px 6px;
+      }
+
+      .bet-spot.spot-banker, .bet-spot.spot-player {
+        min-height: 50.6px;
+      }
+
+      #bottom-dock {
+        justify-content: center;
+        padding: 5px 6px;
+        gap: 6px;
+      }
+
+      .act-btn {
+        padding: 8px 10px;
+        font-size: 12.65px;
+        font-weight: 900;
+      }
+    }
+
+    /* Mobile Landscape Compact Height */
+    @media (max-height: 500px) and (orientation: landscape) {
+      :root {
+        --card-w: clamp(40px, 6.2vw, 56px);
+      }
+
+      .table-arc {
+        display: none;
+      }
+
+      #top-bar {
+        min-height: 32px;
+        padding: 2px 6px;
+      }
+
+      .hand-header {
+        margin-bottom: 2px;
+      }
+
+      .bet-spot {
+        min-height: 37.4px;
+        padding: 3px 7px;
+      }
+
+      .bet-spot.spot-banker, .bet-spot.spot-player {
+        min-height: 41.8px;
+      }
+
+      .spot-odds {
+        display: none;
+      }
+
+      #bottom-dock {
+        padding: 3px 8px;
+      }
+
+      .chip-btn {
+        width: 35.2px;
+        height: 35.2px;
+        font-size: 11px;
+        font-weight: 900;
+      }
+
+      .act-btn {
+        padding: 6px 10px;
+        font-size: 12.1px;
+        font-weight: 900;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="game-wrapper">
+    <div class="table-arc"></div>
+
+    <!-- Top Navigation & Status Bar -->
+    <header id="top-bar">
+      <div class="top-left-group">
+        <a href="index.html" class="nav-btn" title="Back to ClickSyncGames">← Return to ClickSyncGames</a>
+        <button id="btn-pause" class="nav-btn" type="button">PAUSE (P)</button>
+        <button id="btn-sound" class="nav-btn" type="button">🔊 SFX</button>
+      </div>
+
+      <div class="top-right-group">
+        <div class="hud-pill">
+          <span class="hud-label">Bankroll</span>
+          <span id="hud-bankroll" class="hud-val gold">$1,000</span>
+        </div>
+        <div class="hud-pill">
+          <span class="hud-label">Total Bet</span>
+          <span id="hud-total-bet" class="hud-val">$0</span>
+        </div>
+        <div class="hud-pill">
+          <span class="hud-label">Shoe</span>
+          <span id="hud-shoe" class="hud-val">416</span>
+        </div>
+        <button id="btn-history" class="nav-btn" type="button">HISTORY</button>
+        <button id="btn-rules" class="nav-btn" type="button">RULES</button>
+      </div>
+    </header>
+
+    <!-- Main Dealer-View Felt -->
+    <main id="table-felt">
+      <section id="hands-row" aria-label="Card Dealing Area">
+        <!-- BANKER ON LEFT (Dealer's View) -->
+        <div id="zone-banker" class="hand-zone">
+          <div class="hand-header">
+            <span class="hand-title banker-title">Banker</span>
+            <span id="banker-score" class="score-badge">-</span>
+          </div>
+          <div id="banker-cards" class="cards-slot"></div>
+        </div>
+
+        <!-- CENTER TABLE INSIGNIA & RESULT -->
+        <div id="center-info">
+          <div class="table-emblem">
+            <h1>ClickSync Baccarat</h1>
+            <div class="payout-rules-mini">
+              DRAGON 7 pays 40 to 1<br />
+              PANDA 8 pays 25 to 1<br />
+              TIE pays 8 to 1
+            </div>
+          </div>
+          <div id="outcome-banner">Select chips &amp; place bets on Banker, Player, or Side Bets</div>
+        </div>
+
+        <!-- PLAYER ON RIGHT (Dealer's View) -->
+        <div id="zone-player" class="hand-zone">
+          <div class="hand-header">
+            <span class="hand-title player-title">Player</span>
+            <span id="player-score" class="score-badge">-</span>
+          </div>
+          <div id="player-cards" class="cards-slot"></div>
+        </div>
+      </section>
+
+      <!-- Betting Zones: Mirrored to Match Dealer Perspective -->
+      <section id="betting-board" aria-label="Betting Layout">
+        <div class="side-bets-row">
+          <!-- Dragon 7 on Banker (Left) Side -->
+          <div class="bet-spot spot-dragon" data-bet="dragon">
+            <span id="badge-dragon" class="chip-stack-badge">$0</span>
+            <div class="spot-title">🐉 Dragon 7</div>
+            <div class="spot-odds">Banker 3-Card 7 • Pays 40:1</div>
+          </div>
+
+          <!-- Tie in Center -->
+          <div class="bet-spot spot-tie" data-bet="tie">
+            <span id="badge-tie" class="chip-stack-badge">$0</span>
+            <div class="spot-title">Tie</div>
+            <div class="spot-odds">Pays 8:1</div>
+          </div>
+
+          <!-- Panda 8 on Player (Right) Side -->
+          <div class="bet-spot spot-panda" data-bet="panda">
+            <span id="badge-panda" class="chip-stack-badge">$0</span>
+            <div class="spot-title">🐼 Panda 8</div>
+            <div class="spot-odds">Player 3-Card 8 • Pays 25:1</div>
+          </div>
+        </div>
+
+        <div class="main-bets-row">
+          <!-- Banker Main Bet on Left -->
+          <div class="bet-spot spot-banker" data-bet="banker">
+            <span id="badge-banker" class="chip-stack-badge">$0</span>
+            <div class="spot-title">Banker</div>
+            <div class="spot-odds">Pays 1:1 (Push on Dragon 7)</div>
+          </div>
+
+          <!-- Player Main Bet on Right -->
+          <div class="bet-spot spot-player" data-bet="player">
+            <span id="badge-player" class="chip-stack-badge">$0</span>
+            <div class="spot-title">Player</div>
+            <div class="spot-odds">Pays 1:1</div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Chip Selector & Action Bar -->
+    <footer id="bottom-dock">
+      <div class="chip-rack" role="group" aria-label="Chip Denominations">
+        <button type="button" class="chip-btn chip-5 selected" data-val="5">$5</button>
+        <button type="button" class="chip-btn chip-25" data-val="25">$25</button>
+        <button type="button" class="chip-btn chip-100" data-val="100">$100</button>
+        <button type="button" class="chip-btn chip-500" data-val="500">$500</button>
+      </div>
+
+      <div class="action-buttons">
+        <button id="btn-clear" type="button" class="act-btn btn-clear">Clear</button>
+        <button id="btn-rebet" type="button" class="act-btn btn-rebet" disabled>Rebet</button>
+        <button id="btn-deal" type="button" class="act-btn btn-deal">Deal</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Pause Modal -->
+  <div id="modal-pause" class="overlay-modal" role="dialog" aria-modal="true">
+    <div class="modal-card" style="text-align: center; max-width: 380px;">
+      <div class="modal-header">
+        <h2>Game Paused</h2>
+        <button id="close-pause" class="close-x" type="button">X</button>
+      </div>
+      <div class="modal-body">
+        <p>ClickSync Baccarat is paused. Press <strong>P</strong> or click Resume to continue playing.</p>
+        <button id="btn-resume" type="button" class="act-btn btn-deal" style="margin-top: 8px; width: 100%;">Resume Game</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- History Modal -->
+  <div id="modal-history" class="overlay-modal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Shoe Scoreboard (Last 40 Hands)</h2>
+        <button id="close-history" class="close-x" type="button">X</button>
+      </div>
+      <div class="modal-body">
+        <p id="history-summary">Banker: 0 | Player: 0 | Tie: 0 | Dragon 7: 0 | Panda 8: 0</p>
+        <div id="bead-road-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rules Modal -->
+  <div id="modal-rules" class="overlay-modal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>ClickSync Baccarat Rules &amp; Payouts</h2>
+        <button id="close-rules" class="close-x" type="button">X</button>
+      </div>
+      <div class="modal-body">
+        <p><strong>Dealer's Table Perspective:</strong> Cards are dealt from the dealer's viewpoint with <strong>Banker on the left</strong> and <strong>Player on the right</strong>. Third cards are dealt to the outer edge of each section.</p>
+        <ul>
+          <li><strong>Player (1:1):</strong> Wins when Player's hand total is closer to 9 than Banker's.</li>
+          <li><strong>Banker (1:1, EZ Baccarat Rule):</strong> Wins when Banker's hand total is closer to 9, <em>except</em> when Banker wins with a three-card total of 7 (Dragon 7), which pushes on the Banker main bet.</li>
+          <li><strong>Tie (8:1):</strong> Wins when Player and Banker finish with the exact same point total.</li>
+          <li><strong>Dragon 7 (40:1):</strong> Side bet that wins exclusively when Banker wins the hand with a three-card total of 7.</li>
+          <li><strong>Panda 8 (25:1):</strong> Side bet that wins exclusively when Player wins the hand with a three-card total of 8.</li>
+        </ul>
+        <p><strong>8-Deck Shoe:</strong> Automatically reshuffles when fewer than 20 cards remain. If your bankroll reaches $0 with no active bets, a $1,000 top-up is automatically granted.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* =========================================================
+         WEB AUDIO SYNTHESIZER (Zero external audio dependencies)
+         ========================================================= */
+      class SoundFX {
+        constructor() {
+          this.enabled = true;
+          this.ctx = null;
+        }
+        init() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === "suspended") {
+            this.ctx.resume();
+          }
+        }
+        playTone(freq, type, duration, gainVal = 0.08, delay = 0) {
+          if (!this.enabled) return;
+          this.init();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(gainVal, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration);
+        }
+        chip() {
+          this.playTone(1150, "triangle", 0.06, 0.09);
+          this.playTone(1680, "sine", 0.04, 0.05, 0.015);
+        }
+        card() {
+          this.playTone(260, "sine", 0.07, 0.08);
+          this.playTone(420, "triangle", 0.05, 0.04, 0.02);
+        }
+        win() {
+          this.playTone(523.25, "triangle", 0.14, 0.09, 0);
+          this.playTone(659.25, "triangle", 0.14, 0.09, 0.09);
+          this.playTone(783.99, "triangle", 0.24, 0.11, 0.18);
+        }
+        bigWin() {
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+            this.playTone(f, "triangle", 0.22, 0.12, idx * 0.08);
+          });
+        }
+        lose() {
+          this.playTone(220, "sawtooth", 0.18, 0.05, 0);
+          this.playTone(185, "sawtooth", 0.22, 0.05, 0.12);
+        }
+      }
+
+      const sfx = new SoundFX();
+
+      /* =========================================================
+         GAME STATE & CONSTANTS
+         ========================================================= */
+      const NUM_DECKS = 8;
+      const RESHUFFLE_THRESHOLD = 20;
+      const SUITS = [
+        { symbol: "♠", color: "black" },
+        { symbol: "♥", color: "red" },
+        { symbol: "♦", color: "red" },
+        { symbol: "♣", color: "black" }
+      ];
+      const RANKS = [
+        { label: "A", val: 1 },
+        { label: "2", val: 2 },
+        { label: "3", val: 3 },
+        { label: "4", val: 4 },
+        { label: "5", val: 5 },
+        { label: "6", val: 6 },
+        { label: "7", val: 7 },
+        { label: "8", val: 8 },
+        { label: "9", val: 9 },
+        { label: "10", val: 0 },
+        { label: "J", val: 0 },
+        { label: "Q", val: 0 },
+        { label: "K", val: 0 }
+      ];
+
+      const state = {
+        bankroll: 1000,
+        selectedChip: 5,
+        bets: { banker: 0, player: 0, tie: 0, dragon: 0, panda: 0 },
+        lastBets: null,
+        shoe: [],
+        dealing: false,
+        paused: false,
+        history: []
+      };
+
+      /* =========================================================
+         DOM REFERENCES
+         ========================================================= */
+      const elBankroll = document.getElementById("hud-bankroll");
+      const elTotalBet = document.getElementById("hud-total-bet");
+      const elShoe = document.getElementById("hud-shoe");
+      const elBanner = document.getElementById("outcome-banner");
+
+      const elBankerCards = document.getElementById("banker-cards");
+      const elPlayerCards = document.getElementById("player-cards");
+      const elBankerScore = document.getElementById("banker-score");
+      const elPlayerScore = document.getElementById("player-score");
+      const elZoneBanker = document.getElementById("zone-banker");
+      const elZonePlayer = document.getElementById("zone-player");
+
+      const btnDeal = document.getElementById("btn-deal");
+      const btnClear = document.getElementById("btn-clear");
+      const btnRebet = document.getElementById("btn-rebet");
+      const btnPause = document.getElementById("btn-pause");
+      const btnSound = document.getElementById("btn-sound");
+
+      const modalPause = document.getElementById("modal-pause");
+      const modalHistory = document.getElementById("modal-history");
+      const modalRules = document.getElementById("modal-rules");
+
+      /* =========================================================
+         SHOE MANAGEMENT
+         ========================================================= */
+      function buildShoe() {
+        const cards = [];
+        for (let d = 0; d < NUM_DECKS; d++) {
+          for (const suit of SUITS) {
+            for (const rank of RANKS) {
+              cards.push({
+                label: rank.label,
+                val: rank.val,
+                suit: suit.symbol,
+                color: suit.color
+              });
+            }
+          }
+        }
+        // Fisher-Yates shuffle
+        for (let i = cards.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [cards[i], cards[j]] = [cards[j], cards[i]];
+        }
+        state.shoe = cards;
+        updateHUD();
+      }
+
+      function drawCard() {
+        if (state.shoe.length === 0) {
+          buildShoe();
+        }
+        const card = state.shoe.pop();
+        elShoe.textContent = state.shoe.length;
+        return card;
+      }
+
+      function handTotal(hand) {
+        return hand.reduce((sum, c) => sum + c.val, 0) % 10;
+      }
+
+      /* =========================================================
+         UI & BETTING UPDATES
+         ========================================================= */
+      function totalActiveBet() {
+        return Object.values(state.bets).reduce((a, b) => a + b, 0);
+      }
+
+      function updateHUD() {
+        elBankroll.textContent = `$${state.bankroll.toLocaleString()}`;
+        const tot = totalActiveBet();
+        elTotalBet.textContent = `$${tot.toLocaleString()}`;
+        elShoe.textContent = state.shoe.length;
+
+        for (const key of Object.keys(state.bets)) {
+          const badge = document.getElementById(`badge-${key}`);
+          const amt = state.bets[key];
+          badge.textContent = `$${amt}`;
+          badge.classList.toggle("active", amt > 0);
+        }
+
+        btnDeal.disabled = state.dealing || tot === 0;
+        btnClear.disabled = state.dealing || tot === 0;
+        btnRebet.disabled = state.dealing || !state.lastBets;
+      }
+
+      function clearHighlights() {
+        elZoneBanker.classList.remove("winner-glow-banker");
+        elZonePlayer.classList.remove("winner-glow-player");
+        document.querySelectorAll(".bet-spot").forEach(spot => {
+          spot.classList.remove("winning-spot");
+        });
+      }
+
+      function placeBet(spotKey) {
+        if (state.dealing || state.paused) return;
+        const chip = state.selectedChip;
+        if (state.bankroll < chip) {
+          elBanner.textContent = "Insufficient bankroll for selected chip.";
+          return;
+        }
+        state.bankroll -= chip;
+        state.bets[spotKey] += chip;
+        sfx.chip();
+        clearHighlights();
+        updateHUD();
+      }
+
+      function clearBets() {
+        if (state.dealing) return;
+        const refund = totalActiveBet();
+        state.bankroll += refund;
+        state.bets = { banker: 0, player: 0, tie: 0, dragon: 0, panda: 0 };
+        clearHighlights();
+        elBanner.textContent = "Bets cleared. Place your wagers.";
+        updateHUD();
+      }
+
+      function rebet() {
+        if (state.dealing || !state.lastBets) return;
+        clearBets();
+        const needed = Object.values(state.lastBets).reduce((a, b) => a + b, 0);
+        if (state.bankroll < needed) {
+          elBanner.textContent = "Not enough bankroll to repeat previous bet.";
+          return;
+        }
+        state.bankroll -= needed;
+        state.bets = { ...state.lastBets };
+        sfx.chip();
+        elBanner.textContent = "Previous bets placed. Ready to deal!";
+        updateHUD();
+      }
+
+      /* =========================================================
+         CARD RENDERING & PACED DEALING
+         ========================================================= */
+      function renderCardElement(card, isThird = false) {
+        const div = document.createElement("div");
+        div.className = `playing-card ${card.color === "red" ? "red" : ""} ${isThird ? "third-card" : ""}`;
+        div.innerHTML = `
+          <div class="card-corner top">
+            <span>${card.label}</span>
+            <span>${card.suit}</span>
+          </div>
+          <div class="card-center-suit">${card.suit}</div>
+          <div class="card-corner bottom">
+            <span>${card.label}</span>
+            <span>${card.suit}</span>
+          </div>
+        `;
+        return div;
+      }
+
+      function sleep(ms) {
+        return new Promise(resolve => {
+          const check = () => {
+            if (!state.paused) {
+              setTimeout(resolve, ms);
+            } else {
+              setTimeout(check, 100);
+            }
+          };
+          check();
+        });
+      }
+
+      async function dealRound() {
+        const wagerTotal = totalActiveBet();
+        if (state.dealing || wagerTotal === 0) return;
+
+        if (state.shoe.length < RESHUFFLE_THRESHOLD) {
+          buildShoe();
+          elBanner.textContent = "Reshuffling fresh 8-deck shoe...";
+          await sleep(600);
+        }
+
+        state.dealing = true;
+        state.lastBets = { ...state.bets };
+        clearHighlights();
+        elBankerCards.innerHTML = "";
+        elPlayerCards.innerHTML = "";
+        elBankerScore.textContent = "0";
+        elPlayerScore.textContent = "0";
+        elBanner.textContent = "Dealing cards...";
+        updateHUD();
+
+        const playerHand = [];
+        const bankerHand = [];
+
+        // Standard Baccarat Deal Order: Player 1, Banker 1, Player 2, Banker 2
+        // Player is on the right side (cards flow left-to-right: 1st, 2nd, outer 3rd)
+        // Banker is on the left side (cards flow right-to-left: outer 3rd, 2nd, 1st)
+        playerHand.push(drawCard());
+        elPlayerCards.appendChild(renderCardElement(playerHand[0]));
+        elPlayerScore.textContent = handTotal(playerHand);
+        sfx.card();
+        await sleep(340);
+
+        bankerHand.push(drawCard());
+        elBankerCards.prepend(renderCardElement(bankerHand[0]));
+        elBankerScore.textContent = handTotal(bankerHand);
+        sfx.card();
+        await sleep(340);
+
+        playerHand.push(drawCard());
+        elPlayerCards.appendChild(renderCardElement(playerHand[1]));
+        elPlayerScore.textContent = handTotal(playerHand);
+        sfx.card();
+        await sleep(340);
+
+        bankerHand.push(drawCard());
+        elBankerCards.prepend(renderCardElement(bankerHand[1]));
+        elBankerScore.textContent = handTotal(bankerHand);
+        sfx.card();
+        await sleep(420);
+
+        let pTot = handTotal(playerHand);
+        let bTot = handTotal(bankerHand);
+
+        // Check Naturals (8 or 9)
+        if (pTot < 8 && bTot < 8) {
+          let playerThirdVal = null;
+
+          // Player draws on 0-5, stands on 6-7 (3rd card placed on outer right)
+          if (pTot <= 5) {
+            elBanner.textContent = "Player draws 3rd card...";
+            await sleep(360);
+            const p3 = drawCard();
+            playerHand.push(p3);
+            playerThirdVal = p3.val;
+            elPlayerCards.appendChild(renderCardElement(p3, true));
+            pTot = handTotal(playerHand);
+            elPlayerScore.textContent = pTot;
+            sfx.card();
+            await sleep(420);
+          }
+
+          // Banker Third-Card Tableau
+          let bankerDraws = false;
+          if (playerThirdVal === null) {
+            if (bTot <= 5) bankerDraws = true;
+          } else {
+            if (bTot <= 2) bankerDraws = true;
+            else if (bTot === 3 && playerThirdVal !== 8) bankerDraws = true;
+            else if (bTot === 4 && [2, 3, 4, 5, 6, 7].includes(playerThirdVal)) bankerDraws = true;
+            else if (bTot === 5 && [4, 5, 6, 7].includes(playerThirdVal)) bankerDraws = true;
+            else if (bTot === 6 && [6, 7].includes(playerThirdVal)) bankerDraws = true;
+          }
+
+          // Banker 3rd card placed on outer left (to the left of the 2nd card)
+          if (bankerDraws) {
+            elBanner.textContent = "Banker draws 3rd card...";
+            await sleep(360);
+            const b3 = drawCard();
+            bankerHand.push(b3);
+            elBankerCards.prepend(renderCardElement(b3, true));
+            bTot = handTotal(bankerHand);
+            elBankerScore.textContent = bTot;
+            sfx.card();
+            await sleep(420);
+          }
+        }
+
+        resolveRound(playerHand, bankerHand, pTot, bTot);
+      }
+
+      /* =========================================================
+         PAYOUT & SIDE-BET SETTLEMENT (EZ BACCARAT: DRAGON 7 / PANDA 8)
+         ========================================================= */
+      function resolveRound(playerHand, bankerHand, pTot, bTot) {
+        let winner = "T";
+        if (bTot > pTot) winner = "B";
+        else if (pTot > bTot) winner = "P";
+
+        const isDragon7 = winner === "B" && bankerHand.length === 3 && bTot === 7;
+        const isPanda8 = winner === "P" && playerHand.length === 3 && pTot === 8;
+
+        let totalReturned = 0;
+        const winLabels = [];
+
+        // 1. Main Player Bet (1:1)
+        if (state.bets.player > 0 && winner === "P") {
+          totalReturned += state.bets.player * 2;
+          document.querySelector('[data-bet="player"]').classList.add("winning-spot");
+          winLabels.push(`Player +$${state.bets.player}`);
+        }
+
+        // 2. Main Banker Bet (1:1, EZ Baccarat pushes on Dragon 7)
+        if (state.bets.banker > 0) {
+          if (winner === "B") {
+            if (isDragon7) {
+              // Push on Banker main bet when Dragon 7 occurs
+              totalReturned += state.bets.banker;
+              winLabels.push("Banker Push (Dragon 7)");
+            } else {
+              totalReturned += state.bets.banker * 2;
+              document.querySelector('[data-bet="banker"]').classList.add("winning-spot");
+              winLabels.push(`Banker +$${state.bets.banker}`);
+            }
+          } else if (winner === "T") {
+            totalReturned += state.bets.banker;
+          }
+        }
+
+        // Return Player main bet on Tie
+        if (state.bets.player > 0 && winner === "T") {
+          totalReturned += state.bets.player;
+        }
+
+        // 3. Tie Side Bet (8:1)
+        if (state.bets.tie > 0 && winner === "T") {
+          const profit = state.bets.tie * 8;
+          totalReturned += state.bets.tie + profit;
+          document.querySelector('[data-bet="tie"]').classList.add("winning-spot");
+          winLabels.push(`Tie 8:1 +$${profit}`);
+        }
+
+        // 4. Dragon 7 Side Bet (40:1)
+        if (state.bets.dragon > 0 && isDragon7) {
+          const profit = state.bets.dragon * 40;
+          totalReturned += state.bets.dragon + profit;
+          document.querySelector('[data-bet="dragon"]').classList.add("winning-spot");
+          winLabels.push(`🐉 DRAGON 7 (40:1) +$${profit}`);
+        }
+
+        // 5. Panda 8 Side Bet (25:1)
+        if (state.bets.panda > 0 && isPanda8) {
+          const profit = state.bets.panda * 25;
+          totalReturned += state.bets.panda + profit;
+          document.querySelector('[data-bet="panda"]').classList.add("winning-spot");
+          winLabels.push(`🐼 PANDA 8 (25:1) +$${profit}`);
+        }
+
+        state.bankroll += totalReturned;
+
+        // Visual Glow & Banner Text
+        if (winner === "B") elZoneBanker.classList.add("winner-glow-banker");
+        if (winner === "P") elZonePlayer.classList.add("winner-glow-player");
+
+        let headline =
+          winner === "B"
+            ? (isDragon7 ? `🐉 DRAGON 7! Banker wins ${bTot} to ${pTot}` : `Banker wins ${bTot} to ${pTot}`)
+            : winner === "P"
+            ? (isPanda8 ? `🐼 PANDA 8! Player wins ${pTot} to ${bTot}` : `Player wins ${pTot} to ${bTot}`)
+            : `Tie Hand at ${bTot}`;
+
+        if (winLabels.length > 0) {
+          elBanner.textContent = `${headline} • ${winLabels.join(" | ")}`;
+          if (isDragon7 || isPanda8) sfx.bigWin();
+          else sfx.win();
+        } else {
+          elBanner.textContent = `${headline} • House collects`;
+          sfx.lose();
+        }
+
+        // Record in Bead Road History
+        state.history.push({
+          winner,
+          score: winner === "B" ? bTot : pTot,
+          tag: isDragon7 ? "D7" : isPanda8 ? "P8" : ""
+        });
+        if (state.history.length > 40) state.history.shift();
+        renderHistory();
+
+        // Reset active bets for next round
+        state.bets = { banker: 0, player: 0, tie: 0, dragon: 0, panda: 0 };
+        state.dealing = false;
+
+        // Auto bankroll reload if busted
+        if (state.bankroll <= 0) {
+          state.bankroll = 1000;
+          elBanner.textContent += " • Bankroll reloaded to $1,000!";
+        }
+
+        updateHUD();
+      }
+
+      function renderHistory() {
+        const grid = document.getElementById("bead-road-grid");
+        const summary = document.getElementById("history-summary");
+        grid.innerHTML = "";
+
+        let bCount = 0, pCount = 0, tCount = 0, dCount = 0, paCount = 0;
+
+        state.history.forEach(item => {
+          if (item.winner === "B") bCount++;
+          else if (item.winner === "P") pCount++;
+          else tCount++;
+
+          if (item.tag === "D7") dCount++;
+          if (item.tag === "P8") paCount++;
+
+          const cell = document.createElement("div");
+          cell.className = `bead-cell bead-${item.winner}`;
+          cell.textContent = item.score;
+          if (item.tag) {
+            const tag = document.createElement("span");
+            tag.className = "bead-tag";
+            tag.textContent = item.tag;
+            cell.appendChild(tag);
+          }
+          grid.appendChild(cell);
+        });
+
+        summary.textContent = `Banker: ${bCount} | Player: ${pCount} | Tie: ${tCount} | Dragon 7: ${dCount} | Panda 8: ${paCount}`;
+      }
+
+      /* =========================================================
+         PAUSE & EVENT LISTENERS
+         ========================================================= */
+      function togglePause(forceState) {
+        state.paused = typeof forceState === "boolean" ? forceState : !state.paused;
+        modalPause.classList.toggle("open", state.paused);
+      }
+
+      document.querySelectorAll(".chip-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".chip-btn").forEach(b => b.classList.remove("selected"));
+          btn.classList.add("selected");
+          state.selectedChip = Number(btn.dataset.val);
+          sfx.chip();
+        });
+      });
+
+      document.querySelectorAll(".bet-spot").forEach(spot => {
+        spot.addEventListener("click", () => placeBet(spot.dataset.bet));
+      });
+
+      btnClear.addEventListener("click", clearBets);
+      btnRebet.addEventListener("click", rebet);
+      btnDeal.addEventListener("click", dealRound);
+
+      btnPause.addEventListener("click", () => togglePause());
+      document.getElementById("close-pause").addEventListener("click", () => togglePause(false));
+      document.getElementById("btn-resume").addEventListener("click", () => togglePause(false));
+
+      btnSound.addEventListener("click", () => {
+        sfx.enabled = !sfx.enabled;
+        btnSound.textContent = sfx.enabled ? "🔊 SFX" : "🔇 MUTE";
+      });
+
+      document.getElementById("btn-history").addEventListener("click", () => {
+        renderHistory();
+        modalHistory.classList.add("open");
+      });
+      document.getElementById("close-history").addEventListener("click", () => {
+        modalHistory.classList.remove("open");
+      });
+
+      document.getElementById("btn-rules").addEventListener("click", () => {
+        modalRules.classList.add("open");
+      });
+      document.getElementById("close-rules").addEventListener("click", () => {
+        modalRules.classList.remove("open");
+      });
+
+      window.addEventListener("keydown", e => {
+        if (e.key === "p" || e.key === "P") {
+          togglePause();
+        } else if (e.key === "Escape") {
+          togglePause(false);
+          modalHistory.classList.remove("open");
+          modalRules.classList.remove("open");
+        } else if (e.key === " " || e.key === "Enter") {
+          if (!state.paused && !state.dealing && totalActiveBet() > 0) {
+            e.preventDefault();
+            dealRound();
+          }
+        }
+      });
+
+      // Initialize Shoe & UI
+      buildShoe();
+      updateHUD();
+    })();
+  </script>
+</body>
+</html>
