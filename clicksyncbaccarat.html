@@ -16,11 +16,11 @@
       --tie-green: #22a85b;
       --dragon-gold: #ff9d1c;
       --panda-cyan: #38bdf8;
-      --panel-bg: rgba(7, 22, 16, 0.92);
+      --panel-bg: rgba(7, 22, 16, 0.94);
       --border-subtle: rgba(244, 201, 93, 0.35);
       --text-main: #f8fafc;
       --text-muted: #cbd5e1;
-      --card-w: clamp(54px, 7.2vw, 94px);
+      --card-w: clamp(58px, 7.8vw, 102px);
       --card-h: calc(var(--card-w) * 1.4);
     }
 
@@ -55,7 +55,7 @@
       justify-content: space-between;
       background:
         radial-gradient(ellipse at 50% 42%, var(--felt-light) 0%, var(--felt-mid) 52%, var(--felt-dark) 100%);
-      padding: env(safe-area-inset-top, 6px) env(safe-area-inset-right, 8px) env(safe-area-inset-bottom, 6px) env(safe-area-inset-left, 8px);
+      padding: env(safe-area-inset-top, 4px) env(safe-area-inset-right, 6px) env(safe-area-inset-bottom, 4px) env(safe-area-inset-left, 6px);
     }
 
     /* Decorative Dealer-View Table Arcs */
@@ -68,38 +68,44 @@
       z-index: 0;
     }
 
-    /* Top Navigation & Status Bar */
+    /* Top Navigation & Status Bar (Full Left-to-Right Wrap Support) */
     #top-bar {
       position: relative;
-      z-index: 20;
+      z-index: 25;
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
-      padding: 4px 6px;
-      min-height: 42px;
+      gap: 5px;
+      padding: 3px 6px;
+      width: 100%;
+      max-width: 100%;
     }
 
     .top-left-group, .top-right-group {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 6px;
+      justify-content: flex-start;
+      gap: 5px;
+      max-width: 100%;
     }
 
     .nav-btn {
-      background: rgba(5, 18, 13, 0.88);
+      background: rgba(5, 18, 13, 0.9);
       color: var(--gold);
       border: 1px solid var(--border-subtle);
       border-radius: 8px;
-      padding: 6px 10px;
-      font-size: clamp(12.1px, 1.43vw, 14.3px);
+      padding: 5px 9px;
+      font-size: clamp(11.5px, 1.35vw, 14px);
       font-weight: 800;
       text-decoration: none;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       white-space: nowrap;
+      flex-shrink: 0;
       transition: transform 0.1s ease, background 0.15s ease;
     }
 
@@ -112,23 +118,25 @@
     }
 
     .hud-pill {
-      background: rgba(5, 18, 13, 0.85);
+      background: rgba(5, 18, 13, 0.88);
       border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 8px;
-      padding: 4px 10px;
-      display: flex;
+      padding: 4px 8px;
+      display: inline-flex;
       align-items: center;
-      gap: 8px;
-      font-size: clamp(12.1px, 1.485vw, 15.4px);
+      gap: 5px;
+      font-size: clamp(11.5px, 1.4vw, 15px);
       font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .hud-label {
       color: var(--text-muted);
-      font-size: 0.9em;
+      font-size: 0.88em;
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.3px;
     }
 
     .hud-val {
@@ -141,7 +149,7 @@
       color: var(--gold);
     }
 
-    /* Center Table Felt: Dealer View (Banker Left, Player Right) */
+    /* Main Dealer-View Felt */
     #table-felt {
       position: relative;
       z-index: 5;
@@ -154,16 +162,23 @@
       min-height: 0;
     }
 
-    /* Hands Row */
+    /* Hands Row — Enlarges cleanly when cards are active */
     #hands-row {
       width: 100%;
-      max-width: 1080px;
+      max-width: 1120px;
       display: grid;
       grid-template-columns: 1fr auto 1fr;
       align-items: center;
       gap: 8px;
       flex: 1;
       min-height: 0;
+      z-index: 12;
+      transition: transform 0.25s ease;
+    }
+
+    #game-wrapper.cards-active #hands-row {
+      --card-w: clamp(66px, 8.8vw, 114px);
+      --card-h: calc(var(--card-w) * 1.4);
     }
 
     .hand-zone {
@@ -178,11 +193,11 @@
     }
 
     .hand-zone.winner-glow-banker {
-      background: radial-gradient(circle, rgba(217, 43, 43, 0.28) 0%, transparent 72%);
+      background: radial-gradient(circle, rgba(217, 43, 43, 0.32) 0%, transparent 72%);
     }
 
     .hand-zone.winner-glow-player {
-      background: radial-gradient(circle, rgba(34, 116, 214, 0.28) 0%, transparent 72%);
+      background: radial-gradient(circle, rgba(34, 116, 214, 0.32) 0%, transparent 72%);
     }
 
     .hand-header {
@@ -197,7 +212,7 @@
       font-weight: 900;
       letter-spacing: 1.5px;
       text-transform: uppercase;
-      text-shadow: 0 2px 4px rgba(0,0,0,0.6);
+      text-shadow: 0 2px 4px rgba(0,0,0,0.65);
     }
 
     .banker-title { color: #ff6b6b; }
@@ -208,7 +223,7 @@
       height: 30px;
       padding: 0 8px;
       border-radius: 999px;
-      background: rgba(0, 0, 0, 0.65);
+      background: rgba(0, 0, 0, 0.72);
       border: 1.5px solid var(--gold);
       color: var(--gold);
       font-size: clamp(14.3px, 1.76vw, 18.7px);
@@ -234,7 +249,7 @@
       height: var(--card-h);
       background: #ffffff;
       border-radius: 7px;
-      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.6);
       border: 1px solid #cbd5e1;
       position: relative;
       display: flex;
@@ -252,8 +267,8 @@
 
     .playing-card.third-card {
       transform: rotate(90deg);
-      margin-left: 12px;
-      margin-right: 12px;
+      margin-left: 14px;
+      margin-right: 14px;
     }
 
     @keyframes cardSlideIn {
@@ -271,7 +286,7 @@
       flex-direction: column;
       align-items: center;
       line-height: 1;
-      font-size: clamp(13.2px, 1.65vw, 18.7px);
+      font-size: clamp(13.2px, 1.65vw, 19px);
       font-weight: 900;
     }
 
@@ -284,7 +299,7 @@
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
-      font-size: clamp(24.2px, 3.3vw, 39.6px);
+      font-size: clamp(24.2px, 3.3vw, 40px);
       font-weight: 900;
       opacity: 0.9;
     }
@@ -298,14 +313,20 @@
       gap: 6px;
       text-align: center;
       padding: 4px;
+      z-index: 15;
     }
 
     .table-emblem {
       border: 1.5px solid rgba(244, 201, 93, 0.45);
-      background: rgba(4, 22, 15, 0.55);
+      background: rgba(4, 22, 15, 0.65);
       border-radius: 12px;
       padding: 6px 10px;
       max-width: 210px;
+      transition: opacity 0.25s ease;
+    }
+
+    #game-wrapper.cards-active .table-emblem {
+      opacity: 0.15;
     }
 
     .table-emblem h1 {
@@ -325,11 +346,11 @@
     }
 
     #outcome-banner {
-      min-height: 33px;
-      padding: 5px 14px;
+      min-height: 32px;
+      padding: 4px 14px;
       border-radius: 999px;
-      background: rgba(0, 0, 0, 0.72);
-      border: 1px solid var(--gold);
+      background: rgba(0, 0, 0, 0.82);
+      border: 1.5px solid var(--gold);
       color: var(--gold);
       font-size: clamp(12.1px, 1.485vw, 15.4px);
       font-weight: 900;
@@ -337,7 +358,7 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.55);
     }
 
     /* Betting Spots Layout (Dealer Perspective: Banker Left, Player Right) */
@@ -348,6 +369,14 @@
       flex-direction: column;
       gap: 7px;
       margin-bottom: 4px;
+      z-index: 10;
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+
+    /* Fade betting buttons while cards are dealt & displayed for 3 seconds */
+    #game-wrapper.cards-active #betting-board {
+      opacity: 0.08;
+      pointer-events: none;
     }
 
     .side-bets-row {
@@ -364,7 +393,7 @@
 
     .bet-spot {
       position: relative;
-      background: rgba(4, 24, 16, 0.62);
+      background: rgba(4, 24, 16, 0.72);
       border: 2px solid rgba(244, 201, 93, 0.45);
       border-radius: 13px;
       padding: 7px 10px;
@@ -378,7 +407,7 @@
     }
 
     .bet-spot:hover {
-      background: rgba(12, 48, 34, 0.8);
+      background: rgba(12, 48, 34, 0.85);
       border-color: var(--gold);
     }
 
@@ -411,7 +440,7 @@
     .bet-spot.winning-spot {
       box-shadow: 0 0 18px rgba(244, 201, 93, 0.85);
       border-color: #fff;
-      background: rgba(244, 201, 93, 0.24);
+      background: rgba(244, 201, 93, 0.28);
     }
 
     .spot-title {
@@ -455,24 +484,34 @@
       display: inline-block;
     }
 
-    /* Bottom Controls & Chip Rack (Chips enlarged by 10%) */
+    /* Bottom Controls & Chip Rack (Left-to-Right Wrap Support) */
     #bottom-dock {
       position: relative;
-      z-index: 20;
+      z-index: 25;
       background: var(--panel-bg);
       border-top: 1px solid var(--border-subtle);
       border-radius: 14px 14px 0 0;
-      padding: 7px 12px;
+      padding: 6px 12px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      width: 100%;
+      max-width: 100%;
+      transition: opacity 0.25s ease;
+    }
+
+    #game-wrapper.cards-active #bottom-dock {
+      opacity: 0.35;
+      pointer-events: none;
     }
 
     .chip-rack {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
+      justify-content: flex-start;
       gap: 8px;
     }
 
@@ -488,6 +527,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
       box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
       transition: transform 0.12s ease, box-shadow 0.12s ease;
     }
@@ -505,20 +545,23 @@
 
     .action-buttons {
       display: flex;
-      align-items: center;
-      gap: 7px;
       flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 7px;
     }
 
     .act-btn {
       border: none;
       border-radius: 9px;
-      padding: 10px 15px;
+      padding: 9px 14px;
       font-size: clamp(13.2px, 1.54vw, 15.4px);
       font-weight: 900;
       letter-spacing: 0.4px;
       cursor: pointer;
       text-transform: uppercase;
+      white-space: nowrap;
+      flex-shrink: 0;
       transition: opacity 0.15s ease, transform 0.1s ease;
     }
 
@@ -544,7 +587,7 @@
     .btn-deal {
       background: linear-gradient(180deg, #facc15 0%, #ca8a04 100%);
       color: #0f172a;
-      padding: 10px 22px;
+      padding: 9px 20px;
       box-shadow: 0 3px 10px rgba(250, 204, 21, 0.35);
     }
 
@@ -660,32 +703,44 @@
       padding: 0 2px;
     }
 
-    /* Mobile Portrait & Landscape Tight Fit */
+    /* Mobile Portrait & Narrow Screens */
     @media (max-width: 720px) {
       :root {
-        --card-w: clamp(44px, 12vw, 64px);
+        --card-w: clamp(48px, 13vw, 68px);
+      }
+
+      #game-wrapper.cards-active #hands-row {
+        --card-w: clamp(54px, 14.5vw, 76px);
       }
 
       #top-bar {
         flex-wrap: wrap;
-        padding: 2px 4px;
+        justify-content: flex-start;
+        padding: 4px;
+        gap: 5px;
+      }
+
+      .top-left-group, .top-right-group {
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        gap: 5px;
       }
 
       .nav-btn {
-        padding: 5px 7px;
+        padding: 5px 8px;
         font-size: 12.1px;
         font-weight: 800;
       }
 
       .hud-pill {
-        padding: 3px 7px;
+        padding: 4px 8px;
         font-size: 12.1px;
         font-weight: 800;
       }
 
       #hands-row {
         grid-template-columns: 1fr 1fr;
-        grid-template-rows: auto auto;
+        grid-template-rows: auto 1fr;
       }
 
       #center-info {
@@ -718,22 +773,32 @@
       }
 
       #bottom-dock {
-        justify-content: center;
-        padding: 5px 6px;
+        justify-content: flex-start;
+        padding: 6px;
+        gap: 6px;
+      }
+
+      .chip-rack, .action-buttons {
+        flex-wrap: wrap;
+        justify-content: flex-start;
         gap: 6px;
       }
 
       .act-btn {
-        padding: 8px 10px;
+        padding: 8px 11px;
         font-size: 12.65px;
         font-weight: 900;
       }
     }
 
-    /* Mobile Landscape Compact Height */
+    /* Mobile Landscape Compact Height (iPhone Landscape Fix) */
     @media (max-height: 500px) and (orientation: landscape) {
       :root {
-        --card-w: clamp(40px, 6.2vw, 56px);
+        --card-w: clamp(46px, 7vw, 64px);
+      }
+
+      #game-wrapper.cards-active #hands-row {
+        --card-w: clamp(56px, 8.6vw, 76px);
       }
 
       .table-arc {
@@ -741,21 +806,85 @@
       }
 
       #top-bar {
-        min-height: 32px;
-        padding: 2px 6px;
+        padding: 2px 4px;
+        gap: 4px;
+      }
+
+      .top-left-group, .top-right-group {
+        gap: 4px;
+      }
+
+      .nav-btn {
+        padding: 3px 6px;
+        font-size: 11px;
+      }
+
+      .hud-pill {
+        padding: 3px 6px;
+        font-size: 11px;
+        gap: 4px;
+      }
+
+      #hands-row {
+        grid-template-columns: 1fr auto 1fr;
+        grid-template-rows: 1fr;
+        align-items: center;
+      }
+
+      #center-info {
+        grid-column: auto;
+        order: 0;
+        flex-direction: column;
+        width: auto;
+        max-width: 240px;
+      }
+
+      .table-emblem {
+        display: block;
+        padding: 3px 7px;
+      }
+
+      .table-emblem h1 {
+        font-size: 11px;
+      }
+
+      .payout-rules-mini {
+        font-size: 9px;
+        line-height: 1.2;
+      }
+
+      #outcome-banner {
+        font-size: 11px;
+        min-height: 24px;
+        padding: 3px 9px;
       }
 
       .hand-header {
         margin-bottom: 2px;
       }
 
+      .hand-title {
+        font-size: 14px;
+      }
+
+      .score-badge {
+        height: 24px;
+        min-width: 26px;
+        font-size: 13px;
+      }
+
+      #betting-board {
+        gap: 4px;
+        margin-bottom: 2px;
+      }
+
       .bet-spot {
-        min-height: 37.4px;
-        padding: 3px 7px;
+        min-height: 36px;
+        padding: 2px 6px;
       }
 
       .bet-spot.spot-banker, .bet-spot.spot-player {
-        min-height: 41.8px;
+        min-height: 40px;
       }
 
       .spot-odds {
@@ -767,15 +896,15 @@
       }
 
       .chip-btn {
-        width: 35.2px;
-        height: 35.2px;
+        width: 34px;
+        height: 34px;
         font-size: 11px;
         font-weight: 900;
       }
 
       .act-btn {
         padding: 6px 10px;
-        font-size: 12.1px;
+        font-size: 12px;
         font-weight: 900;
       }
     }
@@ -799,7 +928,7 @@
           <span id="hud-bankroll" class="hud-val gold">$1,000</span>
         </div>
         <div class="hud-pill">
-          <span class="hud-label">Total Bet</span>
+          <span class="hud-label">Bet</span>
           <span id="hud-total-bet" class="hud-val">$0</span>
         </div>
         <div class="hud-pill">
@@ -1059,6 +1188,7 @@
       /* =========================================================
          DOM REFERENCES
          ========================================================= */
+      const elWrapper = document.getElementById("game-wrapper");
       const elBankroll = document.getElementById("hud-bankroll");
       const elTotalBet = document.getElementById("hud-total-bet");
       const elShoe = document.getElementById("hud-shoe");
@@ -1229,12 +1359,6 @@
         const wagerTotal = totalActiveBet();
         if (state.dealing || wagerTotal === 0) return;
 
-        if (state.shoe.length < RESHUFFLE_THRESHOLD) {
-          buildShoe();
-          elBanner.textContent = "Reshuffling fresh 8-deck shoe...";
-          await sleep(600);
-        }
-
         state.dealing = true;
         state.lastBets = { ...state.bets };
         clearHighlights();
@@ -1242,8 +1366,18 @@
         elPlayerCards.innerHTML = "";
         elBankerScore.textContent = "0";
         elPlayerScore.textContent = "0";
-        elBanner.textContent = "Dealing cards...";
+
+        // Fade betting buttons & enlarge cards for unobstructed dealing
+        elWrapper.classList.add("cards-active");
         updateHUD();
+
+        if (state.shoe.length < RESHUFFLE_THRESHOLD) {
+          buildShoe();
+          elBanner.textContent = "Reshuffling fresh 8-deck shoe...";
+          await sleep(600);
+        }
+
+        elBanner.textContent = "Dealing cards...";
 
         const playerHand = [];
         const bankerHand = [];
@@ -1322,13 +1456,13 @@
           }
         }
 
-        resolveRound(playerHand, bankerHand, pTot, bTot);
+        await resolveRound(playerHand, bankerHand, pTot, bTot);
       }
 
       /* =========================================================
          PAYOUT & SIDE-BET SETTLEMENT (EZ BACCARAT: DRAGON 7 / PANDA 8)
          ========================================================= */
-      function resolveRound(playerHand, bankerHand, pTot, bTot) {
+      async function resolveRound(playerHand, bankerHand, pTot, bTot) {
         let winner = "T";
         if (bTot > pTot) winner = "B";
         else if (pTot > bTot) winner = "P";
@@ -1350,7 +1484,6 @@
         if (state.bets.banker > 0) {
           if (winner === "B") {
             if (isDragon7) {
-              // Push on Banker main bet when Dragon 7 occurs
               totalReturned += state.bets.banker;
               winLabels.push("Banker Push (Dragon 7)");
             } else {
@@ -1423,6 +1556,20 @@
         if (state.history.length > 40) state.history.shift();
         renderHistory();
 
+        // Update HUD bankroll immediately while cards remain displayed for 3 seconds
+        elBankroll.textContent = `$${state.bankroll.toLocaleString()}`;
+
+        // Keep cards on screen for 3 seconds while betting buttons stay faded
+        await sleep(3000);
+
+        // Clear cards from table & restore full betting button visibility
+        elBankerCards.innerHTML = "";
+        elPlayerCards.innerHTML = "";
+        elBankerScore.textContent = "-";
+        elPlayerScore.textContent = "-";
+        clearHighlights();
+        elWrapper.classList.remove("cards-active");
+
         // Reset active bets for next round
         state.bets = { banker: 0, player: 0, tie: 0, dragon: 0, panda: 0 };
         state.dealing = false;
@@ -1430,7 +1577,9 @@
         // Auto bankroll reload if busted
         if (state.bankroll <= 0) {
           state.bankroll = 1000;
-          elBanner.textContent += " • Bankroll reloaded to $1,000!";
+          elBanner.textContent = "Bankroll reloaded to $1,000! Place your bets.";
+        } else {
+          elBanner.textContent = `${headline} • Place bets or tap Rebet`;
         }
 
         updateHUD();
