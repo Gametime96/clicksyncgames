@@ -1,7 +1,7 @@
 :root {
     --bg-lab: #0f172a;
-    --panel-bg: rgba(255, 255, 255, 0.92);
-    --panel-border: rgba(226, 232, 240, 0.9);
+    --panel-bg: rgba(255, 255, 255, 0.94);
+    --panel-border: rgba(226, 232, 240, 0.95);
     --accent-blue: #2563eb;
     --accent-gold: #f59e0b;
     --accent-red: #ef4444;
@@ -25,8 +25,9 @@
 html, body {
     margin: 0;
     padding: 0;
-    width: 100vw;
-    height: 100vh;
+    width: 100%;
+    max-width: 100vw;
+    height: 100%;
     height: 100dvh;
     background-color: var(--bg-lab);
     color: var(--text-main);
@@ -47,6 +48,7 @@ body {
 header {
     position: relative;
     width: 100%;
+    max-width: 100vw;
     min-height: 58px;
     background: rgba(255, 255, 255, 0.96);
     backdrop-filter: blur(12px);
@@ -91,6 +93,11 @@ header {
 
 .btn-return-csg:active {
     transform: scale(0.96);
+}
+
+.return-label {
+    display: inline-block;
+    white-space: nowrap;
 }
 
 .csg-btn-logo {
@@ -218,6 +225,7 @@ header h1 span {
     flex: 1 1 auto;
     position: relative;
     width: 100%;
+    max-width: 100vw;
     min-height: 0;
     overflow: hidden;
 }
@@ -686,12 +694,17 @@ header h1 span {
 
 /* =========================================================
    RESPONSIVE ADAPTATIONS: MOBILE PORTRAIT & LANDSCAPE
-   Book-style left-to-right flow with clean multi-row wrapping
+   Book-style left-to-right flow with zero cutoff
    ========================================================= */
 
-@media (max-width: 980px) {
+@media (max-width: 980px) and (orientation: portrait), (max-width: 720px) {
     :root {
-        --header-btn-h: 36px;
+        --header-btn-h: 34px;
+    }
+
+    header {
+        padding: max(6px, var(--safe-top)) max(10px, var(--safe-right)) 6px max(10px, var(--safe-left));
+        gap: 6px 8px;
     }
 
     .btn-hud-toggle {
@@ -702,47 +715,57 @@ header h1 span {
        Row 2: [Crash Test Extreme 2.0] on Left ---- [TIER 1 / 7] [0 PTS] on Right */
     .btn-return-csg {
         order: 1;
-        padding: 0 9px;
-        gap: 6px;
-        font-size: 12px;
+        padding: 0 8px;
+        gap: 5px;
+        font-size: 11px;
     }
 
     .csg-btn-logo {
-        height: 24px;
+        height: 22px;
     }
 
     .header-controls {
         order: 2;
         margin-left: auto;
-        gap: 6px;
+        gap: 5px;
     }
 
     .btn-icon {
-        padding: 0 9px;
+        padding: 0 8px;
         font-size: 11px;
     }
 
     .btn-sound {
-        min-width: 38px;
-        padding: 0 8px;
-        font-size: 15px;
+        min-width: 34px;
+        padding: 0 7px;
+        font-size: 14px;
     }
 
     .header-title-wrap {
         order: 3;
-        flex: 1 1 auto;
+        flex: 0 1 auto;
         justify-content: flex-start;
         padding: 0;
     }
 
     header h1 {
-        font-size: 15px;
+        font-size: 14px;
     }
 
     .status-badges {
         order: 4;
         margin-left: auto;
-        gap: 6px;
+        gap: 5px;
+    }
+
+    .level-indicator {
+        font-size: 10px;
+        padding: 4px 7px;
+    }
+
+    .points-badge {
+        font-size: 11px;
+        padding: 3px 8px;
     }
 
     .telemetry-panel {
@@ -752,7 +775,7 @@ header h1 span {
         padding: 10px;
         gap: 8px;
         max-height: 48vh;
-        display: none; /* Toggled via HUD button on mobile */
+        display: none; /* Toggled via HUD button on mobile portrait */
     }
 
     .telemetry-panel.mobile-visible {
@@ -803,18 +826,21 @@ header h1 span {
     }
 }
 
-/* Mobile Landscape (Short height, wide width: keep single clean row) */
+/* Mobile Landscape (Short height, wide width: single-row header + compact non-clipped Telemetry Console) */
 @media (max-height: 520px) and (orientation: landscape) {
     :root {
         --header-btn-h: 32px;
     }
 
     header {
-        min-height: 44px;
-        padding-top: max(4px, var(--safe-top));
-        padding-bottom: 4px;
+        min-height: 42px;
+        padding: max(4px, var(--safe-top)) max(10px, var(--safe-right)) 4px max(10px, var(--safe-left));
         flex-wrap: nowrap;
         gap: 6px;
+    }
+
+    .btn-hud-toggle {
+        display: inline-flex;
     }
 
     .btn-return-csg {
@@ -850,6 +876,17 @@ header h1 span {
         gap: 5px;
     }
 
+    .btn-icon {
+        padding: 0 8px;
+        font-size: 11px;
+    }
+
+    .btn-sound {
+        min-width: 34px;
+        padding: 0 7px;
+        font-size: 14px;
+    }
+
     .level-indicator, .points-badge {
         font-size: 10px;
         padding: 2px 6px;
@@ -879,13 +916,13 @@ header h1 span {
     }
 
     .joystick-container {
-        width: 66px;
-        height: 66px;
+        width: 64px;
+        height: 64px;
     }
 
     .joystick-knob {
-        width: 28px;
-        height: 28px;
+        width: 26px;
+        height: 26px;
     }
 
     .joystick-label {
@@ -893,16 +930,89 @@ header h1 span {
     }
 
     .btn-jump-action {
-        width: 66px;
-        padding: 6px 2px;
+        width: 64px;
+        padding: 5px 2px;
         font-size: 9px;
     }
 
+    /* Compact Telemetry Console in Landscape so it NEVER gets cut off at the bottom */
     .telemetry-panel {
         top: 6px;
-        right: calc(85px + var(--safe-right));
-        width: 180px;
-        max-height: 80vh;
-        padding: 8px;
+        bottom: calc(6px + var(--safe-bottom));
+        right: calc(80px + var(--safe-right));
+        width: 215px;
+        max-height: calc(100% - 12px - var(--safe-bottom));
+        padding: 7px 9px;
+        gap: 4px;
+        border-radius: 10px;
+        justify-content: space-between;
+    }
+
+    .telemetry-panel.mobile-hidden-landscape {
+        display: none;
+    }
+
+    .telemetry-panel .panel-heading {
+        padding-bottom: 4px;
+    }
+
+    .telemetry-panel .panel-heading h2 {
+        font-size: 11px;
+    }
+
+    .telemetry-panel .speed-chip {
+        font-size: 9px;
+        padding: 2px 5px;
+    }
+
+    .telemetry-panel .card-group-title {
+        font-size: 7.5px;
+        line-height: 1;
+    }
+
+    .telemetry-panel .vehicle-card {
+        padding: 4px 6px;
+    }
+
+    .telemetry-panel .status-line {
+        font-size: 9.5px;
+        margin-bottom: 3px;
+    }
+
+    .telemetry-panel .meter-bar {
+        height: 4px;
+    }
+
+    .telemetry-panel .tire-status-grid {
+        gap: 3px;
+        margin-top: 4px;
+    }
+
+    .telemetry-panel .tire-indicator {
+        font-size: 8px;
+        padding: 1px 3px;
+    }
+
+    .telemetry-panel .dummy-cards-rack {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4px;
+        max-height: none;
+        overflow: visible;
+    }
+
+    .telemetry-panel .dummy-card {
+        padding: 4px 5px;
+    }
+
+    .telemetry-panel .dummy-card .status-line {
+        font-size: 8.5px;
+        margin-bottom: 2px;
+    }
+
+    .telemetry-panel .survival-timer-box {
+        padding: 4px;
+        font-size: 13px;
+        border-radius: 6px;
     }
 }
