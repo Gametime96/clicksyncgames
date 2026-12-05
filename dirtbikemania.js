@@ -1,10 +1,12 @@
 /* =========================================================
-   DIRT BIKE MANIA — High-Definition 3D Perspective Arcade Racer
+   DIRT BIKE MANIA — High-Definition 3D WebGL Motocross Racer
+   Curving Tracks, Bottom-Right 4-Arrow Pad, Balanced Pacing,
+   and Unobstructed Overhead Chase Camera Inside 360° Loops
    ========================================================= */
 
 // --- SPLASH SCREEN SEQUENCE ---
-// 1.0s: "DIRT BIKE MANIA" fades in (via CSS delay 1s)
-// 2.0s: "clicksyncgameslogo.jpeg" fades in beneath it (via CSS delay 2s)
+// 1.0s: "DIRT BIKE MANIA" fades in (CSS delay 1s)
+// 2.0s: "clicksyncgameslogo.jpeg" fades in beneath it (CSS delay 2s)
 // 4.0s (+2s later): Splash fades out to reveal Instructions
 window.addEventListener('DOMContentLoaded', () => {
     const splash = document.getElementById('splashScreen');
@@ -49,11 +51,12 @@ document.querySelectorAll('.diff-btn').forEach(btn => {
     });
 });
 
-// --- WEB AUDIO SYNTHESIZER (Dirt Bike Engines, Crashes, Boosts) ---
+// --- WEB AUDIO SYNTHESIZER (Realistic 4-Stroke Engine, Crashes, Boosts) ---
 const soundFX = (() => {
     let audioCtx = null;
     let isMuted = false;
-    let engineOsc = null;
+    let engineOsc1 = null;
+    let engineOsc2 = null;
     let engineGain = null;
 
     function ensureCtx() {
@@ -66,7 +69,7 @@ const soundFX = (() => {
         }
     }
 
-    function playTone(freq, endFreq, duration, type = 'sine', volume = 0.15, delay = 0) {
+    function playTone(freq, endFreq, duration, type = 'sine', volume = 0.14, delay = 0) {
         if (isMuted) return;
         ensureCtx();
         if (!audioCtx) return;
@@ -108,8 +111,8 @@ const soundFX = (() => {
 
         const filter = audioCtx.createBiquadFilter();
         filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(950, audioCtx.currentTime);
-        filter.frequency.exponentialRampToValueAtTime(140, audioCtx.currentTime + duration);
+        filter.frequency.setValueAtTime(880, audioCtx.currentTime);
+        filter.frequency.exponentialRampToValueAtTime(120, audioCtx.currentTime + duration);
 
         const gain = audioCtx.createGain();
         gain.gain.setValueAtTime(volume, audioCtx.currentTime);
@@ -140,32 +143,51 @@ const soundFX = (() => {
         startEngine() {
             if (isMuted) return;
             ensureCtx();
-            if (!audioCtx || engineOsc) return;
-            engineOsc = audioCtx.createOscillator();
+            if (!audioCtx || engineOsc1) return;
+
+            const filter = audioCtx.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(340, audioCtx.currentTime);
+
+            engineOsc1 = audioCtx.createOscillator();
+            engineOsc2 = audioCtx.createOscillator();
             engineGain = audioCtx.createGain();
-            engineOsc.type = 'sawtooth';
-            engineOsc.frequency.setValueAtTime(55, audioCtx.currentTime);
-            engineGain.gain.setValueAtTime(0.03, audioCtx.currentTime);
-            engineOsc.connect(engineGain);
+
+            engineOsc1.type = 'sawtooth';
+            engineOsc2.type = 'triangle';
+            engineOsc1.frequency.setValueAtTime(42, audioCtx.currentTime);
+            engineOsc2.frequency.setValueAtTime(84, audioCtx.currentTime);
+
+            engineGain.gain.setValueAtTime(0.025, audioCtx.currentTime);
+
+            engineOsc1.connect(filter);
+            engineOsc2.connect(filter);
+            filter.connect(engineGain);
             engineGain.connect(audioCtx.destination);
-            engineOsc.start();
+
+            engineOsc1.start();
+            engineOsc2.start();
         },
         updateEngine(speedRatio, active) {
-            if (!audioCtx || !engineOsc || !engineGain) return;
+            if (!audioCtx || !engineOsc1 || !engineGain) return;
             if (isMuted || !active) {
                 engineGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.05);
                 return;
             }
-            const targetFreq = 48 + speedRatio * 95;
-            const targetVol = 0.025 + speedRatio * 0.035;
-            engineOsc.frequency.setTargetAtTime(targetFreq, audioCtx.currentTime, 0.06);
+            const baseFreq = 38 + speedRatio * 74;
+            const targetVol = 0.022 + speedRatio * 0.035;
+            engineOsc1.frequency.setTargetAtTime(baseFreq, audioCtx.currentTime, 0.06);
+            engineOsc2.frequency.setTargetAtTime(baseFreq * 2.02, audioCtx.currentTime, 0.06);
             engineGain.gain.setTargetAtTime(targetVol, audioCtx.currentTime, 0.06);
         },
         stopEngine() {
-            if (engineOsc) {
-                try { engineOsc.stop(); } catch (e) {}
-                engineOsc.disconnect();
-                engineOsc = null;
+            if (engineOsc1) {
+                try { engineOsc1.stop(); } catch (e) {}
+                try { engineOsc2.stop(); } catch (e) {}
+                engineOsc1.disconnect();
+                engineOsc2.disconnect();
+                engineOsc1 = null;
+                engineOsc2 = null;
                 engineGain = null;
             }
         },
@@ -173,35 +195,35 @@ const soundFX = (() => {
             playTone(520, 680, 0.06, 'sine', 0.08);
         },
         speedBoost() {
-            playTone(260, 880, 0.25, 'sawtooth', 0.14);
-            playTone(440, 1180, 0.25, 'triangle', 0.1, 0.04);
+            playTone(240, 740, 0.25, 'sawtooth', 0.12);
+            playTone(380, 960, 0.25, 'triangle', 0.09, 0.04);
         },
         spikeHit() {
             playNoiseBurst(0.28, 0.25);
-            playTone(210, 65, 0.26, 'sawtooth', 0.18);
+            playTone(190, 58, 0.26, 'sawtooth', 0.17);
         },
         bikeBump() {
             playNoiseBurst(0.18, 0.2);
-            playTone(150, 55, 0.18, 'square', 0.16);
+            playTone(145, 52, 0.18, 'square', 0.15);
         },
         loopComplete() {
-            playTone(440, 660, 0.12, 'triangle', 0.12, 0);
-            playTone(660, 990, 0.18, 'triangle', 0.14, 0.1);
+            playTone(392, 587, 0.14, 'triangle', 0.11, 0);
+            playTone(587, 880, 0.20, 'triangle', 0.13, 0.1);
         },
         levelUp() {
-            playTone(440, 440, 0.1, 'triangle', 0.12, 0);
-            playTone(554, 554, 0.1, 'triangle', 0.12, 0.09);
-            playTone(659, 659, 0.12, 'triangle', 0.12, 0.18);
-            playTone(880, 880, 0.22, 'triangle', 0.14, 0.27);
+            playTone(440, 440, 0.1, 'triangle', 0.11, 0);
+            playTone(554, 554, 0.1, 'triangle', 0.11, 0.09);
+            playTone(659, 659, 0.12, 'triangle', 0.11, 0.18);
+            playTone(880, 880, 0.22, 'triangle', 0.13, 0.27);
         },
         gameOver() {
             playNoiseBurst(0.45, 0.28);
-            playTone(280, 55, 0.45, 'sawtooth', 0.2);
+            playTone(250, 48, 0.45, 'sawtooth', 0.19);
         },
         victory() {
             const notes = [523.25, 659.25, 783.99, 1046.50];
             notes.forEach((n, idx) => {
-                playTone(n, n, 0.18, 'triangle', 0.14, idx * 0.11);
+                playTone(n, n, 0.18, 'triangle', 0.13, idx * 0.11);
             });
         }
     };
@@ -209,107 +231,513 @@ const soundFX = (() => {
 
 document.getElementById('muteBtn').addEventListener('click', () => soundFX.toggleMute());
 
-// --- CANVAS & HIGH-DPI RETINA RESOLUTION ---
-const canvas = document.getElementById('gameCanvas');
-const ctx = canvas.getContext('2d');
-const canvasContainer = document.getElementById('canvasContainer');
-
-function syncCanvasResolution() {
-    const rect = canvasContainer.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const newW = Math.round(rect.width * dpr);
-    const newH = Math.round(rect.height * dpr);
-    if (canvas.width !== newW || canvas.height !== newH) {
-        canvas.width = newW;
-        canvas.height = newH;
-    }
-}
-
-if (window.ResizeObserver) {
-    new ResizeObserver(() => syncCanvasResolution()).observe(canvasContainer);
-} else {
-    window.addEventListener('resize', syncCanvasResolution);
-}
-syncCanvasResolution();
-
-// --- LEVEL THEMES (6 Distinct Tracks) ---
+// --- 6 HIGH-DEFINITION REALISTIC LEVEL THEMES WITH CURVING PATHS ---
+// Pacing slowed by 2x so each race takes twice as long and curves require active steering
 const LEVEL_THEMES = {
     1: {
         name: 'Dust Bowl Motocross',
-        skyTop: '#3b82f6',
-        skyBottom: '#bae6fd',
-        groundBase: '#a16207',
-        trackMain: '#b45309',
-        trackStripe: '#92400e',
-        railColor: '#e5e7eb',
-        railPost: '#dc2626',
+        skyTop: 0x3b82f6,
+        fogColor: 0xcbd5e1,
+        groundColor: 0x854d0e,
+        roadColor: '#7c3f11',
+        roadAccent: '#5c2d0c',
+        railColor: 0xd1d5db,
+        railPost: 0xb91c1c,
+        loopColor: 0xd97706,
+        ambientIntensity: 0.65,
+        sunColor: 0xfffbeb,
+        sunIntensity: 1.15,
         scenery: 'canyon',
-        trackLength: 11500
+        trackLength: 1650,
+        curveAmp1: 24,
+        curveFreq1: 0.0052,
+        curveAmp2: 11,
+        curveFreq2: 0.0115
     },
     2: {
-        name: 'Cyber Neon Grid',
-        skyTop: '#03030c',
-        skyBottom: '#13072e',
-        groundBase: '#090919',
-        trackMain: '#11112b',
-        trackStripe: '#00f3ff',
-        railColor: '#ff00ea',
-        railPost: '#00f3ff',
-        scenery: 'neon',
-        trackLength: 12500
+        name: 'Midnight Harbor Highway',
+        skyTop: 0x0f172a,
+        fogColor: 0x1e293b,
+        groundColor: 0x1e293b,
+        roadColor: '#334155',
+        roadAccent: '#475569',
+        railColor: 0x94a3b8,
+        railPost: 0xf59e0b,
+        loopColor: 0x64748b,
+        ambientIntensity: 0.55,
+        sunColor: 0xe2e8f0,
+        sunIntensity: 0.85,
+        scenery: 'harbor',
+        trackLength: 1800,
+        curveAmp1: 28,
+        curveFreq1: 0.0058,
+        curveAmp2: 13,
+        curveFreq2: 0.0125
     },
     3: {
         name: 'Downtown New York City',
-        skyTop: '#1e3a8a',
-        skyBottom: '#93c5fd',
-        groundBase: '#374151',
-        trackMain: '#1f2937',
-        trackStripe: '#facc15',
-        railColor: '#d1d5db',
-        railPost: '#f59e0b',
+        skyTop: 0x2563eb,
+        fogColor: 0x93c5fd,
+        groundColor: 0x374151,
+        roadColor: '#1f2937',
+        roadAccent: '#374151',
+        railColor: 0xd1d5db,
+        railPost: 0xd97706,
+        loopColor: 0xeab308,
+        ambientIntensity: 0.65,
+        sunColor: 0xffffff,
+        sunIntensity: 1.15,
         scenery: 'nyc',
-        trackLength: 13500
+        trackLength: 1950,
+        curveAmp1: 30,
+        curveFreq1: 0.0062,
+        curveAmp2: 15,
+        curveFreq2: 0.0132
     },
     4: {
-        name: 'Red Clay Canyon Ridge',
-        skyTop: '#ea580c',
-        skyBottom: '#fed7aa',
-        groundBase: '#7c2d12',
-        trackMain: '#9a3412',
-        trackStripe: '#7c2d12',
-        railColor: '#f3f4f6',
-        railPost: '#1d4ed8',
+        name: 'Red Rock Desert Ridge',
+        skyTop: 0xd97706,
+        fogColor: 0xfde68a,
+        groundColor: 0x7c2d12,
+        roadColor: '#9a3412',
+        roadAccent: '#7c2d12',
+        railColor: 0xe5e7eb,
+        railPost: 0x1d4ed8,
+        loopColor: 0xb45309,
+        ambientIntensity: 0.68,
+        sunColor: 0xffedd5,
+        sunIntensity: 1.2,
         scenery: 'mesa',
-        trackLength: 14500
+        trackLength: 2100,
+        curveAmp1: 34,
+        curveFreq1: 0.0065,
+        curveAmp2: 16,
+        curveFreq2: 0.0140
     },
     5: {
-        name: 'Deep Pine Woods Trail',
-        skyTop: '#065f46',
-        skyBottom: '#a7f3d0',
-        groundBase: '#14532d',
-        trackMain: '#78350f',
-        trackStripe: '#451a03',
-        railColor: '#a8a29e',
-        railPost: '#78350f',
+        name: 'Pacific Redwood Trail',
+        skyTop: 0x047857,
+        fogColor: 0xa7f3d0,
+        groundColor: 0x14532d,
+        roadColor: '#5c3419',
+        roadAccent: '#422410',
+        railColor: 0xa8a29e,
+        railPost: 0x78350f,
+        loopColor: 0x92400e,
+        ambientIntensity: 0.62,
+        sunColor: 0xecfdf5,
+        sunIntensity: 1.05,
         scenery: 'forest',
-        trackLength: 15500
+        trackLength: 2250,
+        curveAmp1: 36,
+        curveFreq1: 0.0068,
+        curveAmp2: 18,
+        curveFreq2: 0.0145
     },
     6: {
-        name: 'Championship Dirt Arena',
-        skyTop: '#1d4ed8',
-        skyBottom: '#dbeafe',
-        groundBase: '#854d0e',
-        trackMain: '#a16207',
-        trackStripe: '#713f12',
-        railColor: '#ffffff',
-        railPost: '#ef4444',
+        name: 'Grand Championship Stadium',
+        skyTop: 0x1d4ed8,
+        fogColor: 0xdbeafe,
+        groundColor: 0x4d7c0f,
+        roadColor: '#78350f',
+        roadAccent: '#59260b',
+        railColor: 0xf8fafc,
+        railPost: 0xdc2626,
+        loopColor: 0xf59e0b,
+        ambientIntensity: 0.7,
+        sunColor: 0xffffff,
+        sunIntensity: 1.25,
         scenery: 'stadium',
-        trackLength: 16800
+        trackLength: 2450,
+        curveAmp1: 38,
+        curveFreq1: 0.0072,
+        curveAmp2: 20,
+        curveFreq2: 0.0152
     }
 };
 
-// --- INPUT STATE ---
+// --- PROCEDURAL HIGH-DEFINITION TEXTURE GENERATOR ---
+function createRoadTexture(baseHex, accentHex, isAsphalt) {
+    const c = document.createElement('canvas');
+    c.width = 512;
+    c.height = 512;
+    const g = c.getContext('2d');
+
+    g.fillStyle = baseHex;
+    g.fillRect(0, 0, 512, 512);
+
+    // High-definition gravel / asphalt aggregate grain
+    for (let i = 0; i < 9000; i++) {
+        const x = Math.random() * 512;
+        const y = Math.random() * 512;
+        const r = 1 + Math.random() * 2.2;
+        g.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.14)';
+        g.fillRect(x, y, r, r);
+    }
+
+    // Tire ruts & longitudinal wear tracks
+    g.fillStyle = accentHex;
+    g.globalAlpha = 0.35;
+    [95, 195, 315, 415].forEach(rx => {
+        g.fillRect(rx - 14, 0, 28, 512);
+    });
+    g.globalAlpha = 1.0;
+
+    // Lane divider markings
+    g.fillStyle = isAsphalt ? 'rgba(250, 204, 21, 0.75)' : 'rgba(255, 255, 255, 0.28)';
+    [128, 256, 384].forEach((lx, idx) => {
+        for (let y = 16; y < 512; y += 64) {
+            g.fillRect(lx - (idx === 1 ? 4 : 2), y, idx === 1 ? 8 : 4, 34);
+        }
+    });
+
+    // Edge shoulder rumble strips
+    for (let y = 0; y < 512; y += 32) {
+        g.fillStyle = (y / 32) % 2 === 0 ? '#dc2626' : '#f8fafc';
+        g.fillRect(0, y, 14, 32);
+        g.fillRect(498, y, 14, 32);
+    }
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.anisotropy = 8;
+    return tex;
+}
+
+function createCheckeredTexture() {
+    const c = document.createElement('canvas');
+    c.width = 256;
+    c.height = 64;
+    const g = c.getContext('2d');
+    const cols = 16;
+    const rows = 4;
+    const cw = c.width / cols;
+    const ch = c.height / rows;
+    for (let r = 0; r < rows; r++) {
+        for (let col = 0; col < cols; col++) {
+            g.fillStyle = (r + col) % 2 === 0 ? '#ffffff' : '#0f172a';
+            g.fillRect(col * cw, r * ch, cw, ch);
+        }
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.anisotropy = 4;
+    return tex;
+}
+
+function createSpeedStripTexture() {
+    const c = document.createElement('canvas');
+    c.width = 128;
+    c.height = 256;
+    const g = c.getContext('2d');
+    g.fillStyle = '#0284c7';
+    g.fillRect(0, 0, 128, 256);
+
+    g.strokeStyle = '#facc15';
+    g.lineWidth = 14;
+    g.lineCap = 'round';
+    for (let y = 48; y <= 220; y += 56) {
+        g.beginPath();
+        g.moveTo(24, y + 24);
+        g.lineTo(64, y - 14);
+        g.lineTo(104, y + 24);
+        g.stroke();
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.anisotropy = 4;
+    return tex;
+}
+
+// --- THREE.JS 3D SCENE SETUP ---
+const webglMount = document.getElementById('webglMount');
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(62, 16 / 9, 0.1, 900);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+webglMount.appendChild(renderer.domElement);
+
+const ambientLight = new THREE.AmbientLight(0xffffff, 0.65);
+scene.add(ambientLight);
+
+const sunLight = new THREE.DirectionalLight(0xfffbeb, 1.15);
+sunLight.position.set(45, 95, 50);
+sunLight.castShadow = true;
+sunLight.shadow.mapSize.width = 1024;
+sunLight.shadow.mapSize.height = 1024;
+sunLight.shadow.camera.near = 10;
+sunLight.shadow.camera.far = 320;
+const dShadow = 65;
+sunLight.shadow.camera.left = -dShadow;
+sunLight.shadow.camera.right = dShadow;
+sunLight.shadow.camera.top = dShadow;
+sunLight.shadow.camera.bottom = -dShadow;
+scene.add(sunLight);
+scene.add(sunLight.target);
+
+function syncRendererSize() {
+    const rect = webglMount.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    camera.aspect = rect.width / rect.height;
+    camera.updateProjectionMatrix();
+    renderer.setSize(rect.width, rect.height, false);
+}
+
+if (window.ResizeObserver) {
+    new ResizeObserver(() => syncRendererSize()).observe(webglMount);
+} else {
+    window.addEventListener('resize', syncRendererSize);
+}
+syncRendererSize();
+
+// World group cleared & rebuilt on each level
+let levelGroup = new THREE.Group();
+scene.add(levelGroup);
+
+const TRACK_HALF_W = 9.0; // Total road width = 18 world units (-9 to +9 relative to road center)
+
+// --- CONTINUOUS S-CURVE ROAD CENTER FUNCTION ---
+// Keeps start/finish straight and flattens gently at 360° loops so loops align cleanly
+function getRoadCenterX(z, levelNum = state.level) {
+    const theme = LEVEL_THEMES[levelNum];
+    if (!theme) return 0;
+    const dist = -z;
+    if (dist <= 25) return 0;
+
+    // Smoothly ramp curve amplitude in after the start line and out near finish line
+    const startRamp = Math.min(1, (dist - 25) / 90);
+    const endRamp = Math.min(1, Math.max(0, (theme.trackLength - dist) / 90));
+    const envelope = startRamp * endRamp;
+
+    const primary = Math.sin(dist * theme.curveFreq1) * theme.curveAmp1;
+    const secondary = Math.sin(dist * theme.curveFreq2 + 0.8) * theme.curveAmp2;
+    return (primary + secondary) * envelope;
+}
+
+// --- 3D HIGH-DEFINITION DIRT BIKE & RIDER BUILDER ---
+function createDirtBikeMesh(suitHex, bikeHex, isPlayer) {
+    const root = new THREE.Group();
+
+    const tireMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.85, metalness: 0.1 });
+    const rimMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.3, metalness: 0.8 });
+    const frameMat = new THREE.MeshStandardMaterial({ color: bikeHex, roughness: 0.35, metalness: 0.45 });
+    const chromeMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.25, metalness: 0.9 });
+    const suitMat = new THREE.MeshStandardMaterial({ color: suitHex, roughness: 0.55, metalness: 0.1 });
+    const helmetMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.25, metalness: 0.2 });
+    const visorMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.1, metalness: 0.9 });
+
+    // Rear & Front Tires
+    const wheelGeo = new THREE.CylinderGeometry(0.62, 0.62, 0.32, 20);
+    wheelGeo.rotateZ(Math.PI / 2);
+
+    const rearWheel = new THREE.Mesh(wheelGeo, tireMat);
+    rearWheel.position.set(0, 0.62, 1.15);
+    rearWheel.castShadow = true;
+    root.add(rearWheel);
+
+    const frontWheel = new THREE.Mesh(wheelGeo, tireMat);
+    frontWheel.position.set(0, 0.62, -1.25);
+    frontWheel.castShadow = true;
+    root.add(frontWheel);
+
+    // Metallic Rims
+    const rimGeo = new THREE.CylinderGeometry(0.36, 0.36, 0.34, 14);
+    rimGeo.rotateZ(Math.PI / 2);
+    const rearRim = new THREE.Mesh(rimGeo, rimMat);
+    rearRim.position.copy(rearWheel.position);
+    root.add(rearRim);
+    const frontRim = new THREE.Mesh(rimGeo, rimMat);
+    frontRim.position.copy(frontWheel.position);
+    root.add(frontRim);
+
+    // Chassis / Engine Block
+    const engine = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.52, 1.15), chromeMat);
+    engine.position.set(0, 0.85, 0);
+    engine.castShadow = true;
+    root.add(engine);
+
+    // Fairing & Fuel Tank
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.42, 1.65), frameMat);
+    body.position.set(0, 1.22, -0.08);
+    body.rotation.x = 0.08;
+    body.castShadow = true;
+    root.add(body);
+
+    // Rear Fender
+    const rearFender = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.12, 0.85), frameMat);
+    rearFender.position.set(0, 1.32, 1.05);
+    rearFender.rotation.x = -0.25;
+    root.add(rearFender);
+
+    // Dual Chrome Exhaust Pipes
+    const pipeGeo = new THREE.CylinderGeometry(0.07, 0.08, 1.05, 10);
+    pipeGeo.rotateX(Math.PI / 2 - 0.18);
+    [-0.26, 0.26].forEach(px => {
+        const pipe = new THREE.Mesh(pipeGeo, chromeMat);
+        pipe.position.set(px, 1.02, 0.72);
+        root.add(pipe);
+    });
+
+    // Front Suspension Forks
+    [-0.2, 0.2].forEach(fx => {
+        const fork = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 1.15, 10), chromeMat);
+        fork.position.set(fx, 1.12, -1.02);
+        fork.rotation.x = -0.35;
+        root.add(fork);
+    });
+
+    // Handlebars
+    const bars = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 1.05, 10), chromeMat);
+    bars.rotation.z = Math.PI / 2;
+    bars.position.set(0, 1.62, -0.78);
+    root.add(bars);
+
+    // Articulated Motocross Rider
+    const torso = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.78, 0.38), suitMat);
+    torso.position.set(0, 1.78, 0.12);
+    torso.rotation.x = 0.32;
+    torso.castShadow = true;
+    root.add(torso);
+
+    // Rider Arms gripping handlebars
+    [-0.36, 0.36].forEach(ax => {
+        const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.08, 0.76, 10), suitMat);
+        arm.position.set(ax, 1.76, -0.34);
+        arm.rotation.x = 1.15;
+        root.add(arm);
+    });
+
+    // Rider Legs
+    [-0.28, 0.28].forEach(lx => {
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.09, 0.78, 10), suitMat);
+        leg.position.set(lx, 1.18, 0.15);
+        leg.rotation.x = -0.25;
+        root.add(leg);
+    });
+
+    // Motocross Helmet & Tinted Visor
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.28, 18, 18), helmetMat);
+    head.position.set(0, 2.32, -0.06);
+    head.castShadow = true;
+    root.add(head);
+
+    const visor = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.14, 0.22), visorMat);
+    visor.position.set(0, 2.32, -0.25);
+    root.add(visor);
+
+    // Boost Flame Cone (hidden unless speed strip active)
+    const flameGeo = new THREE.ConeGeometry(0.28, 1.35, 14);
+    flameGeo.rotateX(Math.PI / 2);
+    const flameMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.85 });
+    const boostFlame = new THREE.Mesh(flameGeo, flameMat);
+    boostFlame.position.set(0, 1.0, 1.85);
+    boostFlame.visible = false;
+    root.add(boostFlame);
+
+    // Subtle Player Beacon Marker above helmet so you always spot yourself clearly
+    if (isPlayer) {
+        const marker = new THREE.Mesh(
+            new THREE.ConeGeometry(0.22, 0.38, 4),
+            new THREE.MeshBasicMaterial({ color: 0xfacc15 })
+        );
+        marker.rotation.x = Math.PI;
+        marker.position.set(0, 2.95, -0.06);
+        root.add(marker);
+    }
+
+    return {
+        mesh: root,
+        rearWheel,
+        frontWheel,
+        tireMat,
+        boostFlame
+    };
+}
+
+// --- TRUE 3D VERTICAL 360° LOOP-DE-LOOP BUILDER ---
+// Built with transparent/open upper visibility and elevated chase camera clearance
+// so the rider never disappears behind the structure!
+function build3DVerticalLoop(centerX, centerZ, radius, loopColorHex) {
+    const loopGroup = new THREE.Group();
+    const width = TRACK_HALF_W * 1.85;
+    const segments = 56;
+    const helixShift = 1.6;
+
+    const deckMat = new THREE.MeshStandardMaterial({
+        color: 0x1e293b,
+        roughness: 0.45,
+        metalness: 0.4,
+        transparent: true,
+        opacity: 0.86,
+        side: THREE.DoubleSide
+    });
+    const trimMat = new THREE.MeshStandardMaterial({
+        color: loopColorHex,
+        roughness: 0.3,
+        metalness: 0.6
+    });
+    const steelMat = new THREE.MeshStandardMaterial({
+        color: 0x64748b,
+        roughness: 0.4,
+        metalness: 0.75
+    });
+
+    for (let i = 0; i < segments; i++) {
+        const t0 = i / segments;
+        const t1 = (i + 1) / segments;
+        const a0 = t0 * Math.PI * 2;
+        const a1 = t1 * Math.PI * 2;
+
+        const y0 = radius * (1 - Math.cos(a0));
+        const z0 = centerZ - radius * Math.sin(a0);
+        const x0 = centerX + (t0 - 0.5) * helixShift;
+
+        const y1 = radius * (1 - Math.cos(a1));
+        const z1 = centerZ - radius * Math.sin(a1);
+        const x1 = centerX + (t1 - 0.5) * helixShift;
+
+        const midX = (x0 + x1) * 0.5;
+        const midY = (y0 + y1) * 0.5;
+        const midZ = (z0 + z1) * 0.5;
+        const segLen = Math.hypot(y1 - y0, z1 - z0) + 0.08;
+        const midAngle = (a0 + a1) * 0.5;
+
+        const segMesh = new THREE.Mesh(new THREE.BoxGeometry(width, 0.28, segLen), deckMat);
+        segMesh.position.set(midX, midY, midZ);
+        segMesh.rotation.x = midAngle;
+        segMesh.receiveShadow = true;
+        loopGroup.add(segMesh);
+
+        // Side guard rails on the 360 loop
+        [-width * 0.5, width * 0.5].forEach(sideX => {
+            const rail = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.75, segLen), trimMat);
+            rail.position.set(midX + sideX, midY, midZ);
+            rail.rotation.x = midAngle;
+            loopGroup.add(rail);
+        });
+    }
+
+    // Structural A-frame steel support towers set outside the track edges so sightlines stay clear
+    [-width * 0.58, width * 0.58].forEach(sx => {
+        const legFront = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.42, radius * 2.02, 10), steelMat);
+        legFront.position.set(centerX + sx, radius, centerZ - radius * 0.55);
+        legFront.rotation.x = -0.25;
+        loopGroup.add(legFront);
+
+        const legBack = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.42, radius * 2.02, 10), steelMat);
+        legBack.position.set(centerX + sx, radius, centerZ + radius * 0.55);
+        legBack.rotation.x = 0.25;
+        loopGroup.add(legBack);
+    });
+
+    levelGroup.add(loopGroup);
+}
+
+// --- INPUT STATE & ON-SCREEN 4-ARROW PAD BINDINGS ---
 const keys = {
     up: false,
     down: false,
@@ -317,12 +745,26 @@ const keys = {
     right: false
 };
 
+const arrowBtnMap = {
+    up: document.getElementById('btnKeyUp'),
+    down: document.getElementById('btnKeyDown'),
+    left: document.getElementById('btnKeyLeft'),
+    right: document.getElementById('btnKeyRight')
+};
+
+function setControlState(dir, isDown) {
+    keys[dir] = isDown;
+    if (arrowBtnMap[dir]) {
+        arrowBtnMap[dir].classList.toggle('pressed', isDown);
+    }
+}
+
 window.addEventListener('keydown', (e) => {
     const k = e.key.toLowerCase();
-    if (k === 'arrowup' || k === 'w') keys.up = true;
-    if (k === 'arrowdown' || k === 's') keys.down = true;
-    if (k === 'arrowleft' || k === 'a') keys.left = true;
-    if (k === 'arrowright' || k === 'd') keys.right = true;
+    if (k === 'arrowup' || k === 'w') setControlState('up', true);
+    if (k === 'arrowdown' || k === 's') setControlState('down', true);
+    if (k === 'arrowleft' || k === 'a') setControlState('left', true);
+    if (k === 'arrowright' || k === 'd') setControlState('right', true);
 
     if (!state.isRunning) return;
     if (k === 'p') togglePause();
@@ -331,35 +773,32 @@ window.addEventListener('keydown', (e) => {
 
 window.addEventListener('keyup', (e) => {
     const k = e.key.toLowerCase();
-    if (k === 'arrowup' || k === 'w') keys.up = false;
-    if (k === 'arrowdown' || k === 's') keys.down = false;
-    if (k === 'arrowleft' || k === 'a') keys.left = false;
-    if (k === 'arrowright' || k === 'd') keys.right = false;
+    if (k === 'arrowup' || k === 'w') setControlState('up', false);
+    if (k === 'arrowdown' || k === 's') setControlState('down', false);
+    if (k === 'arrowleft' || k === 'a') setControlState('left', false);
+    if (k === 'arrowright' || k === 'd') setControlState('right', false);
 });
 
-function bindTouchControl(btnId, keyProp) {
-    const el = document.getElementById(btnId);
-    if (!el) return;
+function bindArrowButton(btnEl, keyProp) {
+    if (!btnEl) return;
     const press = (e) => {
         e.preventDefault();
-        keys[keyProp] = true;
-        el.classList.add('pressed');
+        setControlState(keyProp, true);
     };
     const release = (e) => {
         e.preventDefault();
-        keys[keyProp] = false;
-        el.classList.remove('pressed');
+        setControlState(keyProp, false);
     };
-    el.addEventListener('pointerdown', press);
-    el.addEventListener('pointerup', release);
-    el.addEventListener('pointerleave', release);
-    el.addEventListener('pointercancel', release);
+    btnEl.addEventListener('pointerdown', press);
+    btnEl.addEventListener('pointerup', release);
+    btnEl.addEventListener('pointerleave', release);
+    btnEl.addEventListener('pointercancel', release);
 }
 
-bindTouchControl('btnSteerLeft', 'left');
-bindTouchControl('btnSteerRight', 'right');
-bindTouchControl('btnGas', 'up');
-bindTouchControl('btnBrake', 'down');
+bindArrowButton(arrowBtnMap.up, 'up');
+bindArrowButton(arrowBtnMap.down, 'down');
+bindArrowButton(arrowBtnMap.left, 'left');
+bindArrowButton(arrowBtnMap.right, 'right');
 
 // --- GAME STATE ---
 const state = {
@@ -381,77 +820,217 @@ const headerBar = document.getElementById('header');
 const uiLevel = document.getElementById('uiLevel');
 const uiPos = document.getElementById('uiPos');
 const uiDist = document.getElementById('uiDist');
+const uiSpeed = document.getElementById('uiSpeed');
+const speedHud = document.getElementById('speedHud');
 const lifeBarBox = document.getElementById('lifeBarBox');
 const lifeBarFill = document.getElementById('lifeBarFill');
 const lifeBarText = document.getElementById('lifeBarText');
 const returnLink = document.getElementById('returnLink');
 const headerControls = document.getElementById('headerControls');
-const mobileControls = document.getElementById('mobileControls');
+const arrowPadControls = document.getElementById('arrowPadControls');
 
-// --- TRACK & ENTITY GENERATION ---
+function clearLevelScene() {
+    while (levelGroup.children.length > 0) {
+        levelGroup.remove(levelGroup.children[0]);
+    }
+}
+
+// --- BUILD CURVING 3D ROAD RIBBON & GUARDRAILS ---
+function buildCurvingRoadAndRails(theme, totalLen, levelNum) {
+    const isAsphalt = (levelNum === 2 || levelNum === 3);
+    const roadTex = createRoadTexture(theme.roadColor, theme.roadAccent, isAsphalt);
+
+    const zStart = 80;
+    const zEnd = -totalLen - 170;
+    const stepZ = 6;
+    const numSteps = Math.ceil((zStart - zEnd) / stepZ);
+
+    const positions = [];
+    const uvs = [];
+    const indices = [];
+
+    for (let i = 0; i <= numSteps; i++) {
+        const z = zStart - i * stepZ;
+        const cx = getRoadCenterX(z, levelNum);
+        const vCoord = (zStart - z) / 24;
+
+        positions.push(cx - TRACK_HALF_W, 0.01, z);
+        uvs.push(0, vCoord);
+
+        positions.push(cx + TRACK_HALF_W, 0.01, z);
+        uvs.push(1, vCoord);
+
+        if (i < numSteps) {
+            const row1 = i * 2;
+            const row2 = (i + 1) * 2;
+            indices.push(row1, row1 + 1, row2);
+            indices.push(row1 + 1, row2 + 1, row2);
+        }
+    }
+
+    const roadGeo = new THREE.BufferGeometry();
+    roadGeo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    roadGeo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+    roadGeo.setIndex(indices);
+    roadGeo.computeVertexNormals();
+
+    const roadMat = new THREE.MeshStandardMaterial({
+        map: roadTex,
+        roughness: isAsphalt ? 0.65 : 0.88
+    });
+    const roadMesh = new THREE.Mesh(roadGeo, roadMat);
+    roadMesh.receiveShadow = true;
+    levelGroup.add(roadMesh);
+
+    // Guardrail posts & continuous segmented guardrails following the curves
+    const railMat = new THREE.MeshStandardMaterial({ color: theme.railColor, roughness: 0.4, metalness: 0.6 });
+    const postMat = new THREE.MeshStandardMaterial({ color: theme.railPost, roughness: 0.5 });
+    const postGeo = new THREE.BoxGeometry(0.24, 0.95, 0.24);
+
+    const railStep = 12;
+    for (let z = 40; z > -totalLen - 90; z -= railStep) {
+        const zNext = z - railStep;
+        const cx1 = getRoadCenterX(z, levelNum);
+        const cx2 = getRoadCenterX(zNext, levelNum);
+
+        [-TRACK_HALF_W - 0.35, TRACK_HALF_W + 0.35].forEach(offset => {
+            const x1 = cx1 + offset;
+            const x2 = cx2 + offset;
+
+            const post = new THREE.Mesh(postGeo, postMat);
+            post.position.set(x1, 0.47, z);
+            levelGroup.add(post);
+
+            const segLen = Math.hypot(x2 - x1, zNext - z) + 0.15;
+            const yaw = Math.atan2(x2 - x1, zNext - z);
+            const rail = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.4, segLen), railMat);
+            rail.position.set((x1 + x2) * 0.5, 0.72, (z + zNext) * 0.5);
+            rail.rotation.y = yaw;
+            levelGroup.add(rail);
+        });
+    }
+}
+
+// --- BUILD 3D TRACK, ENVIRONMENT, LOOPS, HAZARDS & 4 BIKES ---
 function buildLevelTrack(levelNum) {
+    clearLevelScene();
+
     const theme = LEVEL_THEMES[levelNum];
     const totalLen = theme.trackLength;
+
+    scene.background = new THREE.Color(theme.skyTop);
+    scene.fog = new THREE.Fog(theme.fogColor, 95, 420);
+    ambientLight.intensity = theme.ambientIntensity;
+    sunLight.color.setHex(theme.sunColor);
+    sunLight.intensity = theme.sunIntensity;
 
     state.hazards = [];
     state.loops = [];
     state.smokeParticles = [];
 
-    // 4 Dirt Bikes: Player (Blue) + 3 AI Competitors (Red, Orange, Purple)
-    // All 4 line up neatly behind the start checkered line (z = -55)
+    // Ground terrain plane
+    const groundGeo = new THREE.PlaneGeometry(1100, totalLen + 650);
+    groundGeo.rotateX(-Math.PI / 2);
+    const groundMat = new THREE.MeshStandardMaterial({ color: theme.groundColor, roughness: 0.92 });
+    const ground = new THREE.Mesh(groundGeo, groundMat);
+    ground.position.set(0, -0.05, -totalLen * 0.5 + 100);
+    ground.receiveShadow = true;
+    levelGroup.add(ground);
+
+    // Sweeping Curving Road & Guardrails
+    buildCurvingRoadAndRails(theme, totalLen, levelNum);
+
+    // Scenery Props positioned safely outside the curving road
+    buildSceneryProps(theme, totalLen, levelNum);
+
+    // Start Line (z = 0) & Finish Line (z = -totalLen)
+    const checkTex = createCheckeredTexture();
+    const lineGeo = new THREE.PlaneGeometry(TRACK_HALF_W * 2, 3.2);
+    lineGeo.rotateX(-Math.PI / 2);
+    const lineMat = new THREE.MeshBasicMaterial({ map: checkTex });
+
+    const startLine = new THREE.Mesh(lineGeo, lineMat);
+    startLine.position.set(getRoadCenterX(0, levelNum), 0.03, 0);
+    levelGroup.add(startLine);
+
+    const finishCX = getRoadCenterX(-totalLen, levelNum);
+    const finishLine = new THREE.Mesh(lineGeo, lineMat);
+    finishLine.position.set(finishCX, 0.03, -totalLen);
+    levelGroup.add(finishLine);
+
+    // Overhead Finish Archway Banner
+    const archMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.6, roughness: 0.3 });
+    [-TRACK_HALF_W - 0.5, TRACK_HALF_W + 0.5].forEach(ax => {
+        const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.7, 9, 0.7), archMat);
+        pillar.position.set(finishCX + ax, 4.5, -totalLen);
+        levelGroup.add(pillar);
+    });
+    const banner = new THREE.Mesh(new THREE.BoxGeometry(TRACK_HALF_W * 2 + 1.8, 1.8, 0.6), new THREE.MeshBasicMaterial({ map: checkTex }));
+    banner.position.set(finishCX, 8.2, -totalLen);
+    levelGroup.add(banner);
+
+    // Pacing slowed by 2x (each race takes twice as long)
+    // Player baseMaxSpeed = 1.32 (~57 MPH, ~74 MPH on boost)
     const aiProfiles = {
         easy: [
-            { name: 'AI-1', suit: '#ef4444', bike: '#ffffff', baseMax: 16.5, skill: 0.35 },
-            { name: 'AI-2', suit: '#f97316', bike: '#111827', baseMax: 17.2, skill: 0.42 },
-            { name: 'AI-3', suit: '#a855f7', bike: '#f3f4f6', baseMax: 17.8, skill: 0.48 }
+            { name: 'AI-1', suit: 0xef4444, bike: 0xf8fafc, baseMax: 0.98, skill: 0.42 },
+            { name: 'AI-2', suit: 0xf97316, bike: 0x1e293b, baseMax: 1.03, skill: 0.48 },
+            { name: 'AI-3', suit: 0x8b5cf6, bike: 0xf1f5f9, baseMax: 1.06, skill: 0.54 }
         ],
         medium: [
-            { name: 'AI-1', suit: '#ef4444', bike: '#ffffff', baseMax: 19.8, skill: 0.68 },
-            { name: 'AI-2', suit: '#f97316', bike: '#111827', baseMax: 20.5, skill: 0.74 },
-            { name: 'AI-3', suit: '#a855f7', bike: '#f3f4f6', baseMax: 21.1, skill: 0.80 }
+            { name: 'AI-1', suit: 0xef4444, bike: 0xf8fafc, baseMax: 1.16, skill: 0.66 },
+            { name: 'AI-2', suit: 0xf97316, bike: 0x1e293b, baseMax: 1.20, skill: 0.72 },
+            { name: 'AI-3', suit: 0x8b5cf6, bike: 0xf1f5f9, baseMax: 1.23, skill: 0.78 }
         ],
         impossible: [
-            { name: 'AI-1', suit: '#ef4444', bike: '#ffffff', baseMax: 23.2, skill: 0.94 },
-            { name: 'AI-2', suit: '#f97316', bike: '#111827', baseMax: 23.8, skill: 0.97 },
-            { name: 'AI-3', suit: '#a855f7', bike: '#f3f4f6', baseMax: 24.4, skill: 0.99 }
+            { name: 'AI-1', suit: 0xef4444, bike: 0xf8fafc, baseMax: 1.30, skill: 0.90 },
+            { name: 'AI-2', suit: 0xf97316, bike: 0x1e293b, baseMax: 1.33, skill: 0.94 },
+            { name: 'AI-3', suit: 0x8b5cf6, bike: 0xf1f5f9, baseMax: 1.35, skill: 0.97 }
         ]
     };
 
     const chosenAI = aiProfiles[selectedDifficulty];
 
+    // Line up all 4 dirt bikes neatly behind the start line (z = +5.5)
+    // laneOffset is lateral offset relative to the curving road center!
+    const playerModel = createDirtBikeMesh(0x2563eb, 0x38bdf8, true);
+    levelGroup.add(playerModel.mesh);
+
     state.bikes = [
         {
             isPlayer: true,
             label: 'YOU',
-            suitColor: '#2563eb',
-            bikeColor: '#38bdf8',
-            x: -0.22,
-            z: -55,
+            laneOffset: -2.2,
+            x: -2.2,
+            y: 0,
+            z: 5.5,
             speed: 0,
-            baseMaxSpeed: 22.0,
+            baseMaxSpeed: 1.32,
             life: 100,
             boostTimer: 0,
             flatTimer: 0,
             bumpCooldown: 0,
             inLoop: null,
             loopAngle: 0,
-            wheelPhase: 0,
+            loopStartX: 0,
             finished: false,
-            finishTime: 0
+            model: playerModel
         },
         ...chosenAI.map((ai, idx) => {
-            const startX = [-0.68, 0.24, 0.68][idx];
+            const startLane = [-6.2, 2.2, 6.2][idx];
+            const aiModel = createDirtBikeMesh(ai.suit, ai.bike, false);
+            levelGroup.add(aiModel.mesh);
             return {
                 isPlayer: false,
                 label: ai.name,
-                suitColor: ai.suit,
-                bikeColor: ai.bike,
-                x: startX,
-                z: -55,
+                laneOffset: startLane,
+                x: startLane,
+                y: 0,
+                z: 5.5,
                 speed: 0,
-                baseMaxSpeed: ai.baseMax + (levelNum - 1) * 0.35,
+                baseMaxSpeed: ai.baseMax + (levelNum - 1) * 0.012,
                 skill: ai.skill,
-                targetX: startX,
+                targetLaneOffset: startLane,
                 aiDecisionTimer: 0,
                 life: 100,
                 boostTimer: 0,
@@ -459,67 +1038,196 @@ function buildLevelTrack(levelNum) {
                 bumpCooldown: 0,
                 inLoop: null,
                 loopAngle: 0,
-                wheelPhase: 0,
+                loopStartX: 0,
                 finished: false,
-                finishTime: 0
+                model: aiModel
             };
         })
     ];
 
-    // Place 360-degree vertical loops along the track
-    const loopPositions = [
-        Math.round(totalLen * 0.34),
-        Math.round(totalLen * 0.72)
-    ];
-    if (levelNum >= 4) {
-        loopPositions.push(Math.round(totalLen * 0.53));
-    }
+    // Place True 3D 360-Degree Vertical Loops aligned directly on the curving road
+    const loopFractions = levelNum >= 4 ? [0.32, 0.56, 0.78] : [0.36, 0.72];
+    const loopRadius = 15.5;
 
-    loopPositions.forEach(lz => {
+    loopFractions.forEach(frac => {
+        const lz = -Math.round(totalLen * frac);
+        const lcx = getRoadCenterX(lz, levelNum);
         state.loops.push({
+            centerX: lcx,
             z: lz,
-            length: 420,
-            radius: 145
+            radius: loopRadius,
+            helixShift: 1.6
         });
+        build3DVerticalLoop(lcx, lz, loopRadius, theme.loopColor);
 
-        // Speed strip before each 360 loop to help build momentum
-        state.hazards.push({
-            type: 'speed',
-            x: (Math.random() < 0.5 ? -0.35 : 0.35),
-            z: lz - 520,
-            width: 0.36,
-            length: 150
-        });
+        // Place a cyan "^" speed strip right before each 360 loop along the road curve
+        const approachZ = lz + 42;
+        const laneOff = (Math.random() < 0.5 ? -3.2 : 3.2);
+        spawnSpeedStripMesh(laneOff, approachZ, levelNum);
     });
 
-    // Scatter spike strips every ~10 seconds of travel (~4600 units apart) covering ~half a lane
-    let cursorZ = 1400;
+    // Scatter Spike Strips every ~10 seconds of travel (~560 world units at half-speed pacing)
+    const spikeSpacing = 560;
+    let cursorZ = -180;
     let laneToggle = 0;
-    while (cursorZ < totalLen - 1100) {
-        const nearLoop = state.loops.some(lp => Math.abs(cursorZ - lp.z) < 650);
+
+    while (cursorZ > -totalLen + 140) {
+        const nearLoop = state.loops.some(lp => Math.abs(cursorZ - lp.z) < 75);
         if (!nearLoop) {
-            const spikeX = laneToggle % 2 === 0 ? -0.44 : 0.44;
-            state.hazards.push({
-                type: 'spike',
-                x: spikeX,
-                z: cursorZ,
-                width: 0.48,
-                length: 65
-            });
+            const spikeLane = laneToggle % 2 === 0 ? -4.2 : 4.2;
+            spawnSpikeStripMesh(spikeLane, cursorZ, levelNum);
 
             if (laneToggle % 2 === 1) {
-                state.hazards.push({
-                    type: 'speed',
-                    x: -spikeX * 0.85,
-                    z: cursorZ + 450,
-                    width: 0.34,
-                    length: 145
-                });
+                spawnSpeedStripMesh(-spikeLane * 0.85, cursorZ - 55, levelNum);
             }
             laneToggle++;
         }
-        cursorZ += 4600;
+        cursorZ -= spikeSpacing;
     }
+
+    syncBikeMeshes();
+}
+
+function buildSceneryProps(theme, totalLen, levelNum) {
+    if (theme.scenery === 'nyc') {
+        const bldgMat1 = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6 });
+        const bldgMat2 = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.5 });
+        for (let z = 20; z > -totalLen - 120; z -= 42) {
+            const cx = getRoadCenterX(z, levelNum);
+            [-26, 26].forEach((bx, idx) => {
+                const h = 24 + ((Math.abs(z) * 13 + idx * 17) % 38);
+                const b = new THREE.Mesh(new THREE.BoxGeometry(16, h, 24), idx === 0 ? bldgMat1 : bldgMat2);
+                b.position.set(cx + bx, h * 0.5, z);
+                levelGroup.add(b);
+            });
+        }
+    } else if (theme.scenery === 'forest') {
+        const trunkMat = new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.9 });
+        const leafMat = new THREE.MeshStandardMaterial({ color: 0x065f46, roughness: 0.85 });
+        for (let z = 20; z > -totalLen - 100; z -= 26) {
+            const cx = getRoadCenterX(z, levelNum);
+            [-17, 17].forEach((tx, idx) => {
+                const off = ((Math.abs(z) + idx * 9) % 10);
+                const treeX = cx + tx + (tx < 0 ? -off : off);
+                const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.9, 6, 8), trunkMat);
+                trunk.position.set(treeX, 3, z);
+                levelGroup.add(trunk);
+
+                const crown = new THREE.Mesh(new THREE.ConeGeometry(4.2, 13, 8), leafMat);
+                crown.position.set(treeX, 11, z);
+                levelGroup.add(crown);
+            });
+        }
+    } else if (theme.scenery === 'harbor') {
+        // Gentle, non-flashing warm amber highway streetlights for Midnight Harbor Highway
+        const poleMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.7, roughness: 0.3 });
+        const lampMat = new THREE.MeshBasicMaterial({ color: 0xfde68a });
+        for (let z = 10; z > -totalLen - 80; z -= 55) {
+            const cx = getRoadCenterX(z, levelNum);
+            [-11.2, 11.2].forEach(lx => {
+                const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.22, 9, 8), poleMat);
+                pole.position.set(cx + lx, 4.5, z);
+                levelGroup.add(pole);
+
+                const arm = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.16, 0.16), poleMat);
+                arm.position.set(cx + lx + (lx < 0 ? 1.1 : -1.1), 8.9, z);
+                levelGroup.add(arm);
+
+                const bulb = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.18, 0.35), lampMat);
+                bulb.position.set(cx + lx + (lx < 0 ? 2.0 : -2.0), 8.8, z);
+                levelGroup.add(bulb);
+            });
+        }
+    } else {
+        // Canyon / Mesa / Stadium hills
+        const rockMat = new THREE.MeshStandardMaterial({
+            color: theme.scenery === 'mesa' ? 0x9a3412 : 0x78350f,
+            roughness: 0.92
+        });
+        for (let z = 10; z > -totalLen - 120; z -= 65) {
+            const cx = getRoadCenterX(z, levelNum);
+            [-32, 32].forEach((mx, idx) => {
+                const h = 14 + ((Math.abs(z) + idx * 19) % 22);
+                const mesa = new THREE.Mesh(new THREE.CylinderGeometry(8, 16, h, 7), rockMat);
+                mesa.position.set(cx + mx, h * 0.5, z);
+                levelGroup.add(mesa);
+            });
+        }
+    }
+}
+
+function spawnSpeedStripMesh(laneOffset, z, levelNum) {
+    const stripW = 3.4;
+    const stripLen = 14;
+    const worldX = getRoadCenterX(z, levelNum) + laneOffset;
+    const slopeAngle = Math.atan2(
+        getRoadCenterX(z - 4, levelNum) - getRoadCenterX(z + 4, levelNum),
+        -8
+    );
+
+    const tex = createSpeedStripTexture();
+    const geo = new THREE.PlaneGeometry(stripW, stripLen);
+    geo.rotateX(-Math.PI / 2);
+    const mat = new THREE.MeshBasicMaterial({ map: tex });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.position.set(worldX, 0.04, z);
+    mesh.rotation.y = slopeAngle;
+    levelGroup.add(mesh);
+
+    state.hazards.push({
+        type: 'speed',
+        laneOffset,
+        x: worldX,
+        z,
+        halfW: stripW * 0.5,
+        halfLen: stripLen * 0.5
+    });
+}
+
+function spawnSpikeStripMesh(laneOffset, z, levelNum) {
+    // Covers half a lane (~2.6 world units wide)
+    const stripW = 2.6;
+    const stripLen = 2.2;
+    const worldX = getRoadCenterX(z, levelNum) + laneOffset;
+    const slopeAngle = Math.atan2(
+        getRoadCenterX(z - 4, levelNum) - getRoadCenterX(z + 4, levelNum),
+        -8
+    );
+
+    const group = new THREE.Group();
+    group.position.set(worldX, 0.03, z);
+    group.rotation.y = slopeAngle;
+
+    const base = new THREE.Mesh(
+        new THREE.BoxGeometry(stripW, 0.14, stripLen),
+        new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6 })
+    );
+    group.add(base);
+
+    const spikeGeo = new THREE.ConeGeometry(0.14, 0.52, 6);
+    const silverMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, metalness: 0.85, roughness: 0.2 });
+    const redMat = new THREE.MeshStandardMaterial({ color: 0xef4444, metalness: 0.5, roughness: 0.3 });
+
+    const cols = 7;
+    for (let i = 0; i < cols; i++) {
+        const sx = -stripW * 0.42 + (i / (cols - 1)) * (stripW * 0.84);
+        [-0.45, 0.45].forEach(sz => {
+            const spike = new THREE.Mesh(spikeGeo, i % 2 === 0 ? silverMat : redMat);
+            spike.position.set(sx, 0.3, sz);
+            group.add(spike);
+        });
+    }
+
+    levelGroup.add(group);
+
+    state.hazards.push({
+        type: 'spike',
+        laneOffset,
+        x: worldX,
+        z,
+        halfW: stripW * 0.52,
+        halfLen: stripLen * 0.65
+    });
 }
 
 // --- HUD & LIFE BAR UPDATES ---
@@ -548,11 +1256,14 @@ function updateHUD() {
     if (!player) return;
 
     const theme = LEVEL_THEMES[state.level];
-    const progress = Math.max(0, Math.min(100, Math.floor((player.z / theme.trackLength) * 100)));
+    const distanceTraveled = Math.max(0, -player.z);
+    const progress = Math.max(0, Math.min(100, Math.floor((distanceTraveled / theme.trackLength) * 100)));
     uiLevel.textContent = state.level;
     uiDist.textContent = progress;
+    uiSpeed.textContent = Math.round(player.speed * 43);
 
-    const sorted = [...state.bikes].sort((a, b) => b.z - a.z);
+    // Lower z = further ahead down the track
+    const sorted = [...state.bikes].sort((a, b) => a.z - b.z);
     const rank = sorted.findIndex(b => b.isPlayer) + 1;
     uiPos.textContent = getOrdinal(rank);
 
@@ -582,11 +1293,10 @@ function startGame() {
     headerBar.classList.add('in-game');
     returnLink.classList.add('visible');
     headerControls.classList.add('visible');
+    speedHud.style.display = 'block';
+    arrowPadControls.style.display = 'flex';
 
-    const isTouchOrMobile = ('ontouchstart' in window) || navigator.maxTouchPoints > 0 || window.innerWidth <= 900;
-    mobileControls.style.display = isTouchOrMobile ? 'flex' : 'none';
-
-    syncCanvasResolution();
+    syncRendererSize();
 
     if (animationId) cancelAnimationFrame(animationId);
 
@@ -610,12 +1320,12 @@ function showTransition(level) {
     const contentBox = document.getElementById('transitionContent');
     const theme = LEVEL_THEMES[level];
 
-    let html = `<h2 class="fade-in-first" style="color: #d1d5db; letter-spacing: 3px; font-size: clamp(20px, 4.5vw, 30px); margin: 0;">Now entering</h2>`;
-    html += `<h1 class="fade-in-second" style="color: var(--neon-yellow); text-shadow: 0 0 20px var(--neon-yellow); font-size: clamp(40px, 9.5vw, 64px); margin: 0;">Level ${level}</h1>`;
-    html += `<p class="fade-in-second" style="color: var(--neon-cyan); font-size: clamp(16px, 3.8vw, 24px); margin: 6px 0 0 0;">${theme.name}</p>`;
+    let html = `<h2 class="fade-in-first" style="color: #cbd5e1; letter-spacing: 3px; font-size: clamp(20px, 4.5vw, 30px); margin: 0;">Now entering</h2>`;
+    html += `<h1 class="fade-in-second" style="color: var(--accent-gold); font-size: clamp(40px, 9.5vw, 64px); margin: 0;">Level ${level}</h1>`;
+    html += `<p class="fade-in-second" style="color: var(--accent-cyan); font-size: clamp(16px, 3.8vw, 24px); margin: 6px 0 0 0;">${theme.name}</p>`;
 
     if (level === 6) {
-        html += `<h2 class="fade-in-second" style="color: #ff6b81; font-size: clamp(18px, 4vw, 28px); margin: 6px 0 0 0;">Final Level &mdash; Full Throttle!</h2>`;
+        html += `<h2 class="fade-in-second" style="color: #f87171; font-size: clamp(18px, 4vw, 28px); margin: 6px 0 0 0;">Final Level &mdash; Full Throttle!</h2>`;
     }
 
     contentBox.innerHTML = html;
@@ -647,20 +1357,30 @@ function spawnExhaustSmoke(bike) {
     if (bike.life >= 50) return;
     const isHeavy = bike.life <= 10;
     const count = isHeavy ? 2 : (state.frames % 3 === 0 ? 1 : 0);
+
     for (let i = 0; i < count; i++) {
+        const size = isHeavy ? (0.34 + Math.random() * 0.25) : (0.18 + Math.random() * 0.12);
+        const mat = new THREE.MeshBasicMaterial({
+            color: isHeavy ? 0x1f2937 : 0xcbd5e1,
+            transparent: true,
+            opacity: isHeavy ? 0.8 : 0.45
+        });
+        const puff = new THREE.Mesh(new THREE.SphereGeometry(size, 8, 8), mat);
+        puff.position.set(
+            bike.x + (Math.random() - 0.5) * 0.35,
+            bike.y + 1.05,
+            bike.z + 1.4
+        );
+        levelGroup.add(puff);
         state.smokeParticles.push({
-            x: bike.x + (Math.random() - 0.5) * 0.05,
-            z: bike.z - 12,
-            yOffset: 18,
-            vy: 0.7 + Math.random() * 0.8,
-            size: isHeavy ? (10 + Math.random() * 8) : (5 + Math.random() * 4),
-            alpha: isHeavy ? 0.78 : 0.42,
-            dark: isHeavy
+            mesh: puff,
+            vy: 0.05 + Math.random() * 0.04,
+            life: 1.0
         });
     }
 }
 
-// --- SIMULATION UPDATE ---
+// --- 3D PHYSICS WITH S-CURVE STEERING & TRUE 360° LOOPS ---
 function updatePhysics() {
     const theme = LEVEL_THEMES[state.level];
     const totalLen = theme.trackLength;
@@ -678,92 +1398,123 @@ function updatePhysics() {
 
         if (bike.isPlayer) {
             if (keys.up) {
-                bike.speed += 0.38;
+                bike.speed += 0.025;
             } else if (keys.down) {
-                bike.speed -= 0.55;
+                bike.speed -= 0.042;
             } else {
-                bike.speed *= 0.985;
+                bike.speed *= 0.986;
             }
             bike.speed = Math.max(0, Math.min(effectiveMax, bike.speed));
 
-            const steerRate = 0.024 * (0.45 + 0.55 * (bike.speed / 22));
-            if (keys.left) bike.x -= steerRate;
-            if (keys.right) bike.x += steerRate;
-            bike.x = Math.max(-0.84, Math.min(0.84, bike.x));
+            // Player steers in world X, so curves require active left/right steering!
+            const steerSpeed = 0.145 * (0.45 + 0.55 * (bike.speed / 1.32));
+            if (keys.left) bike.x -= steerSpeed;
+            if (keys.right) bike.x += steerSpeed;
 
-            soundFX.updateEngine(bike.speed / 26, true);
+            // Clamp within the curving road guardrails (scrape slows bike if riding the wall)
+            if (!bike.inLoop) {
+                const roadCX = getRoadCenterX(bike.z);
+                const minX = roadCX - TRACK_HALF_W + 1.1;
+                const maxX = roadCX + TRACK_HALF_W - 1.1;
+                if (bike.x < minX) {
+                    bike.x = minX;
+                    bike.speed *= 0.975;
+                } else if (bike.x > maxX) {
+                    bike.x = maxX;
+                    bike.speed *= 0.975;
+                }
+                bike.laneOffset = bike.x - roadCX;
+            }
+
+            soundFX.updateEngine(bike.speed / 1.7, true);
         } else {
             bike.aiDecisionTimer--;
             if (bike.aiDecisionTimer <= 0) {
-                bike.aiDecisionTimer = 25 + Math.floor(Math.random() * 35);
+                bike.aiDecisionTimer = 26 + Math.floor(Math.random() * 34);
 
                 const aheadSpike = state.hazards.find(h =>
-                    h.type === 'spike' && h.z > bike.z && h.z - bike.z < 650 && Math.abs(h.x - bike.x) < h.width * 0.7
+                    h.type === 'spike' && h.z < bike.z && bike.z - h.z < 85 && Math.abs(h.laneOffset - bike.laneOffset) < h.halfW + 1.2
                 );
                 const aheadSpeed = state.hazards.find(h =>
-                    h.type === 'speed' && h.z > bike.z && h.z - bike.z < 750
+                    h.type === 'speed' && h.z < bike.z && bike.z - h.z < 95
                 );
 
                 if (aheadSpike && Math.random() < bike.skill) {
-                    bike.targetX = aheadSpike.x > 0 ? -0.45 : 0.45;
+                    bike.targetLaneOffset = aheadSpike.laneOffset > 0 ? -4.2 : 4.2;
                 } else if (aheadSpeed && Math.random() < bike.skill) {
-                    bike.targetX = aheadSpeed.x;
+                    bike.targetLaneOffset = aheadSpeed.laneOffset;
                 } else {
-                    bike.targetX = Math.max(-0.78, Math.min(0.78, bike.x + (Math.random() - 0.5) * 0.4));
+                    bike.targetLaneOffset = Math.max(-TRACK_HALF_W + 1.5, Math.min(TRACK_HALF_W - 1.5, bike.laneOffset + (Math.random() - 0.5) * 3.2));
                 }
             }
 
-            const dx = bike.targetX - bike.x;
-            bike.x += Math.sign(dx) * Math.min(Math.abs(dx), 0.016);
-            bike.x = Math.max(-0.84, Math.min(0.84, bike.x));
+            const dLane = bike.targetLaneOffset - bike.laneOffset;
+            bike.laneOffset += Math.sign(dLane) * Math.min(Math.abs(dLane), 0.085);
+            bike.laneOffset = Math.max(-TRACK_HALF_W + 1.1, Math.min(TRACK_HALF_W - 1.1, bike.laneOffset));
 
-            const targetCruise = effectiveMax * (0.86 + 0.14 * bike.skill);
+            if (!bike.inLoop) {
+                bike.x = getRoadCenterX(bike.z) + bike.laneOffset;
+            }
+
+            const targetCruise = effectiveMax * (0.88 + 0.12 * bike.skill);
             if (bike.speed < targetCruise) {
-                bike.speed += 0.30;
+                bike.speed += 0.022;
             } else {
-                bike.speed *= 0.98;
+                bike.speed *= 0.985;
             }
         }
 
-        // Check 360-degree vertical loop engagement
+        // Check entry into a literal 3D 360-degree vertical loop
         if (!bike.inLoop) {
-            const loop = state.loops.find(lp => Math.abs(bike.z - lp.z) < 35);
+            const loop = state.loops.find(lp => Math.abs(bike.z - lp.z) < 2.2);
             if (loop) {
                 bike.inLoop = loop;
                 bike.loopAngle = 0;
+                bike.loopStartX = bike.x;
             }
         }
 
         if (bike.inLoop) {
-            const minLoopSpeed = 16.5;
+            const lp = bike.inLoop;
+            const minLoopSpeed = 0.85; // Smoothly cleared at half-speed cruise pace
             if (bike.speed >= minLoopSpeed || !bike.isPlayer) {
-                const angularStep = (Math.max(bike.speed, 17.5) / bike.inLoop.length) * Math.PI * 2;
+                const arcSpeed = Math.max(bike.speed, 1.05);
+                const angularStep = arcSpeed / lp.radius;
                 bike.loopAngle += angularStep;
-                bike.z += bike.speed * 0.45;
+
+                const t = Math.min(1, bike.loopAngle / (Math.PI * 2));
+                bike.y = lp.radius * (1 - Math.cos(bike.loopAngle));
+                bike.z = lp.z - lp.radius * Math.sin(bike.loopAngle);
+                bike.x = bike.loopStartX + (t - 0.5) * lp.helixShift;
+
                 if (bike.loopAngle >= Math.PI * 2) {
                     bike.inLoop = null;
                     bike.loopAngle = 0;
+                    bike.y = 0;
+                    bike.z = lp.z - 2.6;
                     if (bike.isPlayer) soundFX.loopComplete();
                 }
             } else {
-                bike.loopAngle = Math.min(Math.PI * 0.65, bike.loopAngle + 0.06);
-                bike.speed = Math.max(4, bike.speed - 0.35);
-                if (bike.speed <= 4.5) {
-                    bike.z = bike.inLoop.z - 80;
+                // Too slow on the vertical wall: slide back down to entry
+                bike.loopAngle = Math.max(0, bike.loopAngle - 0.04);
+                bike.y = lp.radius * (1 - Math.cos(bike.loopAngle));
+                bike.z = lp.z - lp.radius * Math.sin(bike.loopAngle);
+                if (bike.loopAngle <= 0.02) {
                     bike.inLoop = null;
                     bike.loopAngle = 0;
+                    bike.y = 0;
+                    bike.z = lp.z + 3.0;
                 }
             }
         } else {
-            bike.z += bike.speed;
+            bike.y = 0;
+            bike.z -= bike.speed;
         }
 
-        bike.wheelPhase += bike.speed * 0.05;
-
-        // Hazard detection (Spike Strips & Speed Strips)
+        // Hazard detection (Speed Strips & Spike Strips)
         if (!bike.inLoop) {
             state.hazards.forEach(h => {
-                if (Math.abs(bike.z - h.z) < h.length * 0.55 && Math.abs(bike.x - h.x) < h.width * 0.55) {
+                if (Math.abs(bike.z - h.z) < h.halfLen && Math.abs(bike.x - h.x) < h.halfW) {
                     if (h.type === 'speed' && bike.boostTimer <= 140) {
                         bike.boostTimer = 180; // 3 seconds (+30% speed)
                         if (bike.isPlayer) soundFX.speedBoost();
@@ -778,13 +1529,12 @@ function updatePhysics() {
 
         spawnExhaustSmoke(bike);
 
-        if (!bike.finished && bike.z >= totalLen) {
+        if (!bike.finished && bike.z <= -totalLen) {
             bike.finished = true;
-            bike.finishTime = state.frames;
         }
     });
 
-    // Bike-to-bike collisions (5% damage + lateral bounce)
+    // Bike-to-bike collisions (5% damage + clean lateral separation)
     for (let i = 0; i < state.bikes.length; i++) {
         for (let j = i + 1; j < state.bikes.length; j++) {
             const a = state.bikes[i];
@@ -793,10 +1543,12 @@ function updatePhysics() {
 
             const dz = Math.abs(a.z - b.z);
             const dx = Math.abs(a.x - b.x);
-            if (dz < 36 && dx < 0.16) {
+            if (dz < 2.6 && dx < 1.35) {
                 const pushDir = a.x <= b.x ? -1 : 1;
-                a.x = Math.max(-0.84, Math.min(0.84, a.x + pushDir * 0.08));
-                b.x = Math.max(-0.84, Math.min(0.84, b.x - pushDir * 0.08));
+                a.x += pushDir * 0.75;
+                b.x -= pushDir * 0.75;
+                a.laneOffset += pushDir * 0.75;
+                b.laneOffset -= pushDir * 0.75;
 
                 if (a.bumpCooldown === 0) {
                     a.bumpCooldown = 45;
@@ -812,16 +1564,22 @@ function updatePhysics() {
         }
     }
 
-    // Update smoke particles
+    // Update 3D smoke particles
     for (let i = state.smokeParticles.length - 1; i >= 0; i--) {
         const p = state.smokeParticles[i];
-        p.yOffset += p.vy;
-        p.size += 0.25;
-        p.alpha -= 0.015;
-        if (p.alpha <= 0) state.smokeParticles.splice(i, 1);
+        p.mesh.position.y += p.vy;
+        p.mesh.scale.multiplyScalar(1.03);
+        p.life -= 0.025;
+        p.mesh.material.opacity = Math.max(0, p.life * 0.75);
+        if (p.life <= 0) {
+            levelGroup.remove(p.mesh);
+            state.smokeParticles.splice(i, 1);
+        }
     }
 
-    // Advance level when player crosses the checkered finish line
+    syncBikeMeshes();
+
+    // Advance level when player crosses the finish line
     const player = state.bikes[0];
     if (player && player.finished && state.isRunning) {
         state.level++;
@@ -840,366 +1598,68 @@ function updatePhysics() {
     }
 }
 
-// --- HIGH-DEFINITION 3D PERSPECTIVE RENDERER ---
-function projectTrackPoint(trackX, relZ, camZ, horizonY, roadBottomY, roadTopHalfW, roadBottomHalfW, centerX) {
-    const viewDist = 1400;
-    const clampedZ = Math.max(-140, Math.min(viewDist, relZ));
-    const depth = (clampedZ + 160) / (viewDist + 160);
-    const persp = Math.pow(Math.max(0.01, 1 - depth), 1.45);
+function syncBikeMeshes() {
+    state.bikes.forEach(bike => {
+        const m = bike.model.mesh;
+        m.position.set(bike.x, bike.y, bike.z);
 
-    const screenY = horizonY + persp * (roadBottomY - horizonY);
-    const halfWidth = roadTopHalfW + persp * (roadBottomHalfW - roadTopHalfW);
-    const screenX = centerX + trackX * halfWidth;
-
-    return { x: screenX, y: screenY, scale: persp, halfWidth };
-}
-
-function drawScenery(w, h, horizonY, theme, camZ) {
-    const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY);
-    skyGrad.addColorStop(0, theme.skyTop);
-    skyGrad.addColorStop(1, theme.skyBottom);
-    ctx.fillStyle = skyGrad;
-    ctx.fillRect(0, 0, w, horizonY + 2);
-
-    if (theme.scenery === 'neon') {
-        ctx.save();
-        const sunGrad = ctx.createLinearGradient(0, horizonY - 120, 0, horizonY);
-        sunGrad.addColorStop(0, '#ff00ea');
-        sunGrad.addColorStop(1, '#fffb00');
-        ctx.fillStyle = sunGrad;
-        ctx.beginPath();
-        ctx.arc(w * 0.5, horizonY - 25, Math.min(w, h) * 0.14, Math.PI, 0);
-        ctx.fill();
-
-        ctx.strokeStyle = 'rgba(0, 243, 255, 0.25)';
-        ctx.lineWidth = 2;
-        for (let i = 0; i < 6; i++) {
-            const y = horizonY - i * 16;
-            ctx.beginPath();
-            ctx.moveTo(0, y);
-            ctx.lineTo(w, y);
-            ctx.stroke();
+        // Rotate bike pitch 360 degrees as it climbs & inverts around the vertical loop
+        if (bike.inLoop) {
+            m.rotation.x = bike.loopAngle;
+            m.rotation.z = 0;
+        } else {
+            m.rotation.x = 0;
+            const lean = bike.isPlayer
+                ? (keys.left ? 0.24 : (keys.right ? -0.24 : 0))
+                : 0;
+            m.rotation.z += (lean - m.rotation.z) * 0.2;
         }
-        ctx.restore();
-    } else if (theme.scenery === 'nyc') {
-        const buildings = [
-            { x: 0.04, w: 0.08, h: 0.42 },
-            { x: 0.13, w: 0.07, h: 0.55 },
-            { x: 0.21, w: 0.09, h: 0.36 },
-            { x: 0.31, w: 0.06, h: 0.64 },
-            { x: 0.62, w: 0.08, h: 0.58 },
-            { x: 0.71, w: 0.09, h: 0.44 },
-            { x: 0.81, w: 0.07, h: 0.62 },
-            { x: 0.89, w: 0.08, h: 0.39 }
-        ];
-        buildings.forEach((b, idx) => {
-            const bx = b.x * w;
-            const bw = b.w * w;
-            const bh = b.h * horizonY;
-            const by = horizonY - bh;
-            ctx.fillStyle = idx % 2 === 0 ? '#1e293b' : '#0f172a';
-            ctx.fillRect(bx, by, bw, bh);
 
-            ctx.fillStyle = '#fde047';
-            for (let wy = by + 10; wy < horizonY - 12; wy += 14) {
-                for (let wx = bx + 6; wx < bx + bw - 8; wx += 11) {
-                    if (((wx + wy + idx) % 3) !== 0) {
-                        ctx.fillRect(wx, wy, 5, 7);
-                    }
-                }
-            }
-        });
-    } else if (theme.scenery === 'forest') {
-        ctx.fillStyle = '#064e3b';
-        for (let tx = 0; tx < w; tx += 36) {
-            const treeH = 38 + ((tx * 17) % 34);
-            ctx.beginPath();
-            ctx.moveTo(tx, horizonY);
-            ctx.lineTo(tx + 18, horizonY - treeH);
-            ctx.lineTo(tx + 36, horizonY);
-            ctx.closePath();
-            ctx.fill();
+        // Spin wheels & flatten tires when punctured by spike strips
+        bike.model.rearWheel.rotation.x -= bike.speed * 0.45;
+        bike.model.frontWheel.rotation.x -= bike.speed * 0.45;
+        const tireScaleY = bike.flatTimer > 0 ? 0.65 : 1.0;
+        bike.model.rearWheel.scale.set(1, tireScaleY, tireScaleY);
+        bike.model.frontWheel.scale.set(1, tireScaleY, tireScaleY);
+        bike.model.tireMat.color.setHex(bike.flatTimer > 0 ? 0x7f1d1d : 0x111827);
+
+        // Show speed boost exhaust flame
+        bike.model.boostFlame.visible = bike.boostTimer > 0;
+        if (bike.boostTimer > 0) {
+            bike.model.boostFlame.scale.z = 0.85 + Math.sin(state.frames * 0.9) * 0.3;
         }
-    } else {
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.16)';
-        ctx.beginPath();
-        ctx.moveTo(0, horizonY);
-        for (let x = 0; x <= w; x += 40) {
-            const hill = Math.sin(x * 0.008 + camZ * 0.0002) * 22 + 26;
-            ctx.lineTo(x, horizonY - hill);
-        }
-        ctx.lineTo(w, horizonY);
-        ctx.closePath();
-        ctx.fill();
-    }
-}
+    });
 
-function drawDirtBike(bike, screenX, screenY, scale) {
-    const s = Math.max(0.28, scale * 1.18);
-    ctx.save();
-    ctx.translate(screenX, screenY);
-
-    if (bike.inLoop) {
-        const loopR = 125 * s;
-        const offsetY = -loopR * (1 - Math.cos(bike.loopAngle));
-        const offsetX = Math.sin(bike.loopAngle) * loopR * 0.35;
-        ctx.translate(offsetX, offsetY);
-        ctx.rotate(-bike.loopAngle);
-    }
-
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.38)';
-    ctx.beginPath();
-    ctx.ellipse(0, 6 * s, 26 * s, 8 * s, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    if (bike.boostTimer > 0) {
-        ctx.fillStyle = 'rgba(0, 243, 255, 0.65)';
-        ctx.beginPath();
-        ctx.moveTo(-10 * s, -8 * s);
-        ctx.lineTo(0, (24 + Math.sin(state.frames * 0.8) * 8) * s);
-        ctx.lineTo(10 * s, -8 * s);
-        ctx.closePath();
-        ctx.fill();
-    }
-
-    const tireScaleY = bike.flatTimer > 0 ? 0.62 : 1.0;
-    const tireWidth = (bike.flatTimer > 0 ? 15 : 12) * s;
-    const tireHeight = 28 * s * tireScaleY;
-
-    ctx.fillStyle = '#111827';
-    ctx.strokeStyle = bike.flatTimer > 0 ? '#ef4444' : '#374151';
-    ctx.lineWidth = 2.5 * s;
-    ctx.beginPath();
-    ctx.roundRect(-tireWidth / 2, -tireHeight + 4 * s, tireWidth, tireHeight, 4 * s);
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.strokeStyle = '#6b7280';
-    ctx.lineWidth = 2 * s;
-    const treadY = -tireHeight + 6 * s + ((bike.wheelPhase % 1) * (tireHeight - 8 * s));
-    ctx.beginPath();
-    ctx.moveTo(-tireWidth * 0.35, treadY);
-    ctx.lineTo(tireWidth * 0.35, treadY);
-    ctx.stroke();
-
-    ctx.fillStyle = bike.bikeColor;
-    ctx.beginPath();
-    ctx.moveTo(-11 * s, -22 * s);
-    ctx.lineTo(11 * s, -22 * s);
-    ctx.lineTo(7 * s, -38 * s);
-    ctx.lineTo(-7 * s, -38 * s);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.fillStyle = '#d1d5db';
-    ctx.fillRect(-13 * s, -28 * s, 4 * s, 9 * s);
-    ctx.fillRect(9 * s, -28 * s, 4 * s, 9 * s);
-
-    ctx.fillStyle = bike.suitColor;
-    ctx.beginPath();
-    ctx.roundRect(-14 * s, -58 * s, 28 * s, 26 * s, 7 * s);
-    ctx.fill();
-
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(-12 * s, -48 * s, 24 * s, 5 * s);
-
-    ctx.strokeStyle = bike.suitColor;
-    ctx.lineWidth = 6 * s;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(-13 * s, -52 * s);
-    ctx.lineTo(-22 * s, -38 * s);
-    ctx.moveTo(13 * s, -52 * s);
-    ctx.lineTo(22 * s, -38 * s);
-    ctx.stroke();
-
-    ctx.strokeStyle = '#9ca3af';
-    ctx.lineWidth = 3.5 * s;
-    ctx.beginPath();
-    ctx.moveTo(-24 * s, -39 * s);
-    ctx.lineTo(24 * s, -39 * s);
-    ctx.stroke();
-
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.arc(0, -68 * s, 11 * s, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = bike.suitColor;
-    ctx.fillRect(-3 * s, -79 * s, 6 * s, 20 * s);
-
-    ctx.font = `900 ${Math.max(10, Math.round(12 * s))}px "Courier New", monospace`;
-    ctx.textAlign = 'center';
-    ctx.fillStyle = bike.isPlayer ? '#fffb00' : '#ffffff';
-    ctx.fillText(bike.label, 0, -86 * s);
-
-    ctx.restore();
-}
-
-function drawGame() {
-    const w = canvas.width;
-    const h = canvas.height;
-    const theme = LEVEL_THEMES[state.level];
+    // Unobstructed Upward/Behind Chase Camera
+    // Always keeps the player bike & rider in clear view—even inside 360° loops!
     const player = state.bikes[0];
-    const camZ = player ? player.z - 220 : -260;
+    if (player) {
+        camera.up.lerp(new THREE.Vector3(0, 1, 0), 0.25);
 
-    const horizonY = h * 0.34;
-    const roadBottomY = h;
-    const centerX = w * 0.5;
-    const roadTopHalfW = w * 0.14;
-    const roadBottomHalfW = w * 0.46;
+        if (player.inLoop) {
+            // Elevated behind-and-above chase view tracking the bike's height & loop progression
+            const desiredPos = new THREE.Vector3(
+                player.x,
+                player.y + 6.2,
+                player.z + 13.5
+            );
+            camera.position.lerp(desiredPos, 0.28);
+            camera.lookAt(player.x, player.y + 1.4, player.z - 6.0);
+        } else {
+            const lookAheadX = getRoadCenterX(player.z - 18) * 0.35 + player.x * 0.65;
+            const desiredPos = new THREE.Vector3(
+                player.x,
+                5.4,
+                player.z + 10.5
+            );
+            camera.position.lerp(desiredPos, 0.25);
+            camera.lookAt(lookAheadX, 1.8, player.z - 18);
+        }
 
-    drawScenery(w, h, horizonY, theme, camZ);
-
-    ctx.fillStyle = theme.groundBase;
-    ctx.fillRect(0, horizonY, w, h - horizonY);
-
-    const numSlices = 48;
-    const viewDist = 1400;
-    for (let i = numSlices - 1; i >= 0; i--) {
-        const z1 = (i / numSlices) * viewDist - 140;
-        const z2 = ((i + 1) / numSlices) * viewDist - 140;
-
-        const p1 = projectTrackPoint(0, z1, camZ, horizonY, roadBottomY, roadTopHalfW, roadBottomHalfW, centerX);
-        const p2 = projectTrackPoint(0, z2, camZ, horizonY, roadBottomY, roadTopHalfW, roadBottomHalfW, centerX);
-
-        const worldStripIndex = Math.floor((camZ + z1) / 90);
-        const isAlt = Math.abs(worldStripIndex) % 2 === 0;
-
-        ctx.fillStyle = isAlt ? theme.trackMain : theme.trackStripe;
-        ctx.beginPath();
-        ctx.moveTo(centerX - p1.halfWidth, p1.y);
-        ctx.lineTo(centerX + p1.halfWidth, p1.y);
-        ctx.lineTo(centerX + p2.halfWidth, p2.y);
-        ctx.lineTo(centerX - p2.halfWidth, p2.y);
-        ctx.closePath();
-        ctx.fill();
-
-        ctx.strokeStyle = theme.scenery === 'neon' ? 'rgba(0, 243, 255, 0.32)' : 'rgba(255, 255, 255, 0.16)';
-        ctx.lineWidth = Math.max(1, 2 * p1.scale);
-        [-0.5, 0, 0.5].forEach(laneX => {
-            ctx.beginPath();
-            ctx.moveTo(centerX + laneX * p1.halfWidth, p1.y);
-            ctx.lineTo(centerX + laneX * p2.halfWidth, p2.y);
-            ctx.stroke();
-        });
-
-        const railThick = Math.max(2, 7 * p1.scale);
-        ctx.fillStyle = isAlt ? theme.railColor : theme.railPost;
-        ctx.fillRect(centerX - p1.halfWidth - railThick * 1.4, p1.y - railThick * 1.6, railThick * 1.4, railThick * 1.8);
-        ctx.fillRect(centerX + p1.halfWidth, p1.y - railThick * 1.6, railThick * 1.4, railThick * 1.8);
+        sunLight.position.set(player.x + 35, 85, player.z + 30);
+        sunLight.target.position.set(player.x, 0, player.z - 20);
+        sunLight.target.updateMatrixWorld();
     }
-
-    [0, theme.trackLength].forEach(lineZ => {
-        const relZ = lineZ - camZ;
-        if (relZ > -140 && relZ < viewDist) {
-            const p = projectTrackPoint(0, relZ, camZ, horizonY, roadBottomY, roadTopHalfW, roadBottomHalfW, centerX);
-            const bandH = Math.max(6, 22 * p.scale);
-            const cols = 12;
-            const cellW = (p.halfWidth * 2) / cols;
-            for (let r = 0; r < 2; r++) {
-                for (let c = 0; c < cols; c++) {
-                    ctx.fillStyle = (r + c) % 2 === 0 ? '#ffffff' : '#111827';
-                    ctx.fillRect(
-                        centerX - p.halfWidth + c * cellW,
-                        p.y - bandH + r * (bandH / 2),
-                        cellW + 0.5,
-                        bandH / 2 + 0.5
-                    );
-                }
-            }
-        }
-    });
-
-    state.hazards.forEach(h => {
-        const relZ = h.z - camZ;
-        if (relZ < -120 || relZ > viewDist) return;
-
-        const p = projectTrackPoint(h.x, relZ, camZ, horizonY, roadBottomY, roadTopHalfW, roadBottomHalfW, centerX);
-        const stripW = h.width * p.halfWidth;
-        const stripH = Math.max(8, (h.length * 0.35) * p.scale);
-
-        ctx.save();
-        if (h.type === 'spike') {
-            ctx.fillStyle = '#1f2937';
-            ctx.fillRect(p.x - stripW / 2, p.y - stripH * 0.4, stripW, stripH * 0.5);
-
-            const numSpikes = 9;
-            const step = stripW / numSpikes;
-            for (let s = 0; s < numSpikes; s++) {
-                const sx = p.x - stripW / 2 + s * step;
-                ctx.fillStyle = s % 2 === 0 ? '#f3f4f6' : '#ff1e42';
-                ctx.beginPath();
-                ctx.moveTo(sx, p.y);
-                ctx.lineTo(sx + step * 0.5, p.y - stripH * 1.1);
-                ctx.lineTo(sx + step, p.y);
-                ctx.closePath();
-                ctx.fill();
-            }
-        } else if (h.type === 'speed') {
-            ctx.fillStyle = 'rgba(0, 243, 255, 0.28)';
-            ctx.strokeStyle = '#00f3ff';
-            ctx.lineWidth = Math.max(1.5, 3 * p.scale);
-            ctx.fillRect(p.x - stripW / 2, p.y - stripH, stripW, stripH);
-            ctx.strokeRect(p.x - stripW / 2, p.y - stripH, stripW, stripH);
-
-            ctx.strokeStyle = '#fffb00';
-            ctx.lineWidth = Math.max(2, 4 * p.scale);
-            for (let c = 0; c < 3; c++) {
-                const cy = p.y - stripH * (0.22 + c * 0.28);
-                ctx.beginPath();
-                ctx.moveTo(p.x - stripW * 0.28, cy + stripH * 0.12);
-                ctx.lineTo(p.x, cy - stripH * 0.12);
-                ctx.lineTo(p.x + stripW * 0.28, cy + stripH * 0.12);
-                ctx.stroke();
-            }
-        }
-        ctx.restore();
-    });
-
-    state.loops.forEach(lp => {
-        const relZ = lp.z - camZ;
-        if (relZ < -140 || relZ > viewDist) return;
-
-        const p = projectTrackPoint(0, relZ, camZ, horizonY, roadBottomY, roadTopHalfW, roadBottomHalfW, centerX);
-        const loopRadius = Math.min(p.halfWidth * 0.85, 195 * p.scale);
-
-        ctx.save();
-        ctx.strokeStyle = theme.scenery === 'neon' ? '#00f3ff' : '#f59e0b';
-        ctx.lineWidth = Math.max(6, 18 * p.scale);
-        ctx.beginPath();
-        ctx.arc(centerX, p.y - loopRadius, loopRadius, 0, Math.PI * 2);
-        ctx.stroke();
-
-        ctx.strokeStyle = '#111827';
-        ctx.lineWidth = Math.max(3, 10 * p.scale);
-        ctx.setLineDash([12 * p.scale, 10 * p.scale]);
-        ctx.beginPath();
-        ctx.arc(centerX, p.y - loopRadius, loopRadius, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
-    });
-
-    const sortedBikes = [...state.bikes].sort((a, b) => b.z - a.z);
-    sortedBikes.forEach(bike => {
-        const relZ = bike.z - camZ;
-        if (relZ < -150 || relZ > viewDist) return;
-        const p = projectTrackPoint(bike.x, relZ, camZ, horizonY, roadBottomY, roadTopHalfW, roadBottomHalfW, centerX);
-        drawDirtBike(bike, p.x, p.y, p.scale);
-    });
-
-    state.smokeParticles.forEach(sp => {
-        const relZ = sp.z - camZ;
-        if (relZ < -140 || relZ > viewDist) return;
-        const p = projectTrackPoint(sp.x, relZ, camZ, horizonY, roadBottomY, roadTopHalfW, roadBottomHalfW, centerX);
-        ctx.save();
-        ctx.globalAlpha = Math.max(0, sp.alpha);
-        ctx.fillStyle = sp.dark ? '#1f2937' : '#d1d5db';
-        ctx.beginPath();
-        ctx.arc(p.x, p.y - sp.yOffset * p.scale, sp.size * p.scale, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-    });
 }
 
 function gameLoop() {
@@ -1208,10 +1668,10 @@ function gameLoop() {
     if (!state.isTransitioning && !state.isPaused) {
         state.frames++;
         updatePhysics();
-        if (state.frames % 4 === 0) updateHUD();
+        if (state.frames % 3 === 0) updateHUD();
     }
 
-    drawGame();
+    renderer.render(scene, camera);
     animationId = requestAnimationFrame(gameLoop);
 }
 
