@@ -29,7 +29,7 @@
             background-color: var(--bg-dark);
             color: var(--text-main);
             font-family: 'Courier New', Courier, monospace;
-            font-weight: bold;
+            font-weight: 900;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -60,7 +60,7 @@
 
         .splash-title {
             font-size: clamp(40px, 10vw, 74px);
-            font-weight: bold;
+            font-weight: 900;
             color: var(--neon-cyan);
             letter-spacing: 8px;
             margin: 0 0 24px 0;
@@ -88,10 +88,10 @@
 
         /* --- Main Game Container --- */
         #gameWrapper {
-            width: calc(100% - 12px);
-            max-width: 960px;
-            height: calc(100% - 12px);
-            max-height: 700px;
+            width: calc(100% - 10px);
+            max-width: 1020px;
+            height: calc(100% - 10px);
+            max-height: 720px;
             background-color: var(--panel-bg);
             border: 2px solid #1a1a3a;
             border-radius: 8px;
@@ -102,37 +102,50 @@
             overflow: hidden;
         }
 
-        /* --- Unified Horizontal Header Bar (Enlarged Text & Uniform 36px Button Height) --- */
+        /* --- Compact Left-to-Right Header Bar (No Wasted Space) --- */
         #header {
             display: flex;
-            justify-content: space-between;
+            justify-content: flex-start;
             align-items: center;
-            padding: 8px 12px;
+            padding: 6px 8px;
             background: #111122;
             border-bottom: 2px solid #2a2a4a;
-            font-size: clamp(13px, 3vw, 17px);
-            font-weight: bold;
+            font-size: clamp(14px, 3.4vw, 18px);
+            font-weight: 900;
             flex-wrap: wrap;
-            gap: 8px 12px;
+            gap: 6px 10px;
             flex-shrink: 0;
             z-index: 150;
+        }
+
+        #header.in-game {
+            justify-content: space-between;
+        }
+
+        .hud-item {
+            display: inline-flex;
+            align-items: center;
+            white-space: nowrap;
+            font-weight: 900;
+            letter-spacing: 0.3px;
         }
 
         .back-link {
             color: var(--neon-cyan);
             text-decoration: none;
-            font-weight: bold;
-            font-size: clamp(13px, 2.8vw, 16px);
-            text-shadow: 0 0 8px rgba(0, 243, 255, 0.5);
-            border: 1px solid var(--neon-cyan);
-            padding: 0 11px;
-            height: 36px;
-            border-radius: 4px;
+            font-weight: 900;
+            font-size: clamp(15px, 3.6vw, 19px);
+            letter-spacing: 0.5px;
+            text-shadow: 0 0 10px rgba(0, 243, 255, 0.65);
+            border: 2px solid var(--neon-cyan);
+            padding: 0 10px;
+            height: 38px;
+            border-radius: 5px;
             display: none;
             align-items: center;
-            gap: 8px;
+            gap: 7px;
             transition: all 0.2s;
-            background: rgba(10, 10, 26, 0.9);
+            background: rgba(10, 10, 26, 0.95);
             white-space: nowrap;
         }
 
@@ -141,30 +154,40 @@
         }
 
         .back-link:hover {
-            background: rgba(0, 243, 255, 0.15);
-            box-shadow: 0 0 12px rgba(0, 243, 255, 0.45);
+            background: rgba(0, 243, 255, 0.16);
+            box-shadow: 0 0 14px rgba(0, 243, 255, 0.5);
         }
 
         .back-link img {
-            height: 24px;
+            height: 25px;
             width: auto;
             border-radius: 3px;
             display: block;
         }
 
-        .hud-stats {
-            display: flex;
+        .integrity-group {
+            display: none;
             align-items: center;
-            justify-content: center;
-            flex-wrap: wrap;
-            gap: 6px 15px;
-            font-weight: bold;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        .integrity-group.visible {
+            display: inline-flex;
+        }
+
+        .integrity-group.pre-game-only {
+            display: inline-flex;
         }
 
         .header-controls {
-            display: flex;
+            display: none;
             align-items: center;
-            gap: 8px;
+            gap: 6px;
+        }
+
+        .header-controls.visible {
+            display: inline-flex;
         }
 
         .stat { color: var(--neon-cyan); text-shadow: 0 0 8px var(--neon-cyan); }
@@ -173,15 +196,15 @@
 
         .hud-btn {
             background: transparent;
-            color: #d1d5db;
-            border: 1px solid #9ca3af;
-            padding: 0 12px;
-            height: 36px;
-            border-radius: 4px;
+            color: #f3f4f6;
+            border: 2px solid #9ca3af;
+            padding: 0 10px;
+            height: 38px;
+            border-radius: 5px;
             cursor: pointer;
             font-family: inherit;
-            font-size: clamp(13px, 2.8vw, 16px);
-            font-weight: bold;
+            font-size: clamp(13px, 3vw, 16px);
+            font-weight: 900;
             transition: all 0.2s;
             display: inline-flex;
             align-items: center;
@@ -191,8 +214,8 @@
         .hud-btn:hover { background: #9ca3af; color: #000; }
 
         .sound-icon-btn {
-            padding: 0 10px;
-            height: 36px;
+            padding: 0 9px;
+            height: 38px;
             min-width: 40px;
             border-color: var(--neon-cyan);
             color: var(--neon-cyan);
@@ -212,12 +235,37 @@
             display: block;
         }
 
+        /* Mobile portrait compact packing so items fill rows cleanly left-to-right */
+        @media (max-width: 680px) {
+            #header.in-game {
+                justify-content: flex-start;
+                gap: 6px 8px;
+            }
+            .back-link {
+                height: 34px;
+                padding: 0 8px;
+                font-size: 15px;
+            }
+            .back-link img {
+                height: 22px;
+            }
+            .hud-btn, .sound-icon-btn {
+                height: 34px;
+                padding: 0 8px;
+                font-size: 13px;
+            }
+            .sound-icon-btn {
+                min-width: 36px;
+            }
+        }
+
         #canvasContainer {
             flex: 1;
             min-height: 0;
             position: relative;
             cursor: crosshair;
             touch-action: none;
+            overflow: hidden;
         }
 
         canvas {
@@ -244,16 +292,22 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: center;
-            gap: clamp(8px, 1.8vh, 14px);
+            justify-content: space-evenly;
+            gap: clamp(6px, 1.4vh, 12px);
             width: 100%;
             height: 100%;
             box-sizing: border-box;
         }
 
+        .overlay-header-block {
+            flex-shrink: 0;
+            text-align: center;
+            width: 100%;
+        }
+
         .overlay-screen h1 {
-            font-size: clamp(30px, 6.8vw, 44px);
-            font-weight: bold;
+            font-size: clamp(28px, 6.8vw, 44px);
+            font-weight: 900;
             color: var(--neon-cyan);
             letter-spacing: 5px;
             margin: 0;
@@ -263,18 +317,18 @@
         }
 
         .overlay-screen p.subtitle {
-            font-size: clamp(14px, 3.2vw, 17px);
-            font-weight: bold;
+            font-size: clamp(14px, 3.3vw, 18px);
+            font-weight: 900;
             color: #e5e7eb;
             text-align: center;
             max-width: 720px;
-            line-height: 1.4;
-            margin: 6px 0 0 0;
+            line-height: 1.35;
+            margin: 5px auto 0 auto;
         }
 
         .subtitle-line-two {
             display: block;
-            margin-top: 3px;
+            margin-top: 2px;
         }
 
         .text-vulnerable {
@@ -294,6 +348,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
+            min-height: 0;
         }
 
         .tutorial-page {
@@ -314,7 +369,7 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* --- CSS Mechanics Visual Guide (Thick Bold Close Arrows) --- */
+        /* --- CSS Mechanics Visual Guide --- */
         .visual-guide {
             display: flex;
             flex-wrap: nowrap;
@@ -390,8 +445,8 @@
         }
 
         .vg-label {
-            font-size: clamp(13px, 3vw, 16px);
-            font-weight: bold;
+            font-size: clamp(14px, 3.2vw, 17px);
+            font-weight: 900;
             letter-spacing: 0.5px;
             text-align: center;
             font-family: inherit;
@@ -435,53 +490,53 @@
         .page-cards {
             display: flex;
             flex-direction: column;
-            gap: 10px;
+            gap: clamp(6px, 1.4vh, 10px);
             width: 100%;
             max-width: 660px;
         }
 
         .guide-step {
             background: #111122;
-            padding: 12px 16px;
+            padding: clamp(9px, 1.8vh, 13px) 14px;
             border-radius: 8px;
             text-align: center;
             border: 2px solid #2a2a4a;
         }
 
         .guide-step b.card-title {
-            font-size: clamp(16px, 3.6vw, 19px);
-            font-weight: bold;
+            font-size: clamp(16px, 3.8vw, 20px);
+            font-weight: 900;
             display: block;
-            margin-bottom: 6px;
+            margin-bottom: 4px;
             letter-spacing: 1px;
         }
 
         .guide-step p {
             font-size: clamp(14px, 3.2vw, 16px);
-            font-weight: bold;
+            font-weight: 900;
             color: #f3f4f6;
-            margin: 4px 0;
-            line-height: 1.4;
+            margin: 3px 0;
+            line-height: 1.35;
         }
 
-        /* --- Page Navigation Controls (Enlarged & Bold) --- */
+        /* --- Page Navigation Controls --- */
         .page-nav-bar {
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 14px;
-            margin: 2px 0;
+            gap: 12px;
+            flex-shrink: 0;
         }
 
         .page-btn {
             background: #111122;
             color: var(--neon-cyan);
             border: 2px solid var(--neon-cyan);
-            padding: 8px 18px;
+            padding: 7px 16px;
             border-radius: 5px;
             font-family: inherit;
-            font-size: clamp(15px, 3.5vw, 18px);
-            font-weight: bold;
+            font-size: clamp(15px, 3.6vw, 18px);
+            font-weight: 900;
             cursor: pointer;
             transition: all 0.2s;
         }
@@ -499,21 +554,21 @@
         }
 
         .page-indicator {
-            font-size: clamp(15px, 3.5vw, 18px);
+            font-size: clamp(15px, 3.6vw, 18px);
             color: #ffffff;
-            font-weight: bold;
+            font-weight: 900;
             min-width: 125px;
             text-align: center;
         }
 
         .start-btn {
-            padding: 12px 32px;
-            font-size: clamp(17px, 4vw, 21px);
+            padding: 11px 30px;
+            font-size: clamp(17px, 4.2vw, 22px);
             background: var(--neon-cyan);
             color: #000;
             border: none;
             cursor: pointer;
-            font-weight: bold;
+            font-weight: 900;
             font-family: inherit;
             border-radius: 5px;
             text-transform: uppercase;
@@ -574,154 +629,156 @@
     </div>
 
     <div id="gameWrapper">
-        <!-- Unified Top Bar: Return button appears only after entering the game -->
+        <!-- Left-to-Right Unified Top Bar -->
         <div id="header">
             <a href="index.html" id="returnLink" class="back-link">
                 <span>Return to</span>
                 <img src="clicksyncgameslogo.jpeg" alt="ClickSyncGames">
             </a>
 
-            <div class="hud-stats">
-                <div>LEVEL: <span id="uiLevel" class="stat">1</span>/12</div>
-                <div>TIME: <span id="uiTime" class="stat">00:30</span></div>
-                <div>SCORE: <span id="uiEnergy" class="stat-good">0</span></div>
-                <div>INTEGRITY: <span id="uiIntegrity" class="stat-bad">100</span>%</div>
-            </div>
+            <div class="hud-item">LEVEL:&nbsp;<span id="uiLevel" class="stat">1</span>/12</div>
+            <div class="hud-item">TIME:&nbsp;<span id="uiTime" class="stat">00:30</span></div>
+            <div class="hud-item">SCORE:&nbsp;<span id="uiEnergy" class="stat-good">0</span></div>
 
-            <div class="header-controls">
-                <button id="muteBtn" class="hud-btn sound-icon-btn" title="Toggle Sound (M)" aria-label="Toggle Sound">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
-                        <line class="mute-slash" x1="2" y1="22" x2="22" y2="2" stroke="#ff1e42" stroke-width="3.2"></line>
-                    </svg>
-                </button>
-                <button id="pauseBtn" class="hud-btn">PAUSE (P)</button>
+            <!-- Integrity paired directly with Sound & Pause buttons immediately to its right -->
+            <div class="integrity-group pre-game-only" id="integrityGroup">
+                <div class="hud-item">INTEGRITY:&nbsp;<span id="uiIntegrity" class="stat-bad">100</span>%</div>
+
+                <div id="headerControls" class="header-controls">
+                    <button id="muteBtn" class="hud-btn sound-icon-btn" title="Toggle Sound (M)" aria-label="Toggle Sound">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                            <line class="mute-slash" x1="2" y1="22" x2="22" y2="2" stroke="#ff1e42" stroke-width="3.4"></line>
+                        </svg>
+                    </button>
+                    <button id="pauseBtn" class="hud-btn">PAUSE (P)</button>
+                </div>
             </div>
         </div>
 
         <div id="canvasContainer">
             <canvas id="gameCanvas" width="900" height="588"></canvas>
-        </div>
 
-        <!-- Paginated Instructions & Start Screen -->
-        <div id="startScreen" class="overlay-screen">
-            <div class="overlay-inner">
-                <div>
-                    <h1>SYNCTIME</h1>
-                    <p class="subtitle">
-                        Survive 12 progressive levels (30s each).
-                        <span class="subtitle-line-two">
-                            <span class="text-vulnerable">Endpoints are vulnerable.</span>
-                            <span class="text-lethal">Center line is lethal.</span>
-                        </span>
-                    </p>
-                </div>
+            <!-- Paginated Instructions & Start Screen -->
+            <div id="startScreen" class="overlay-screen">
+                <div class="overlay-inner">
+                    <div class="overlay-header-block">
+                        <h1>SYNCTIME</h1>
+                        <p class="subtitle">
+                            Survive 12 progressive levels (30s each).
+                            <span class="subtitle-line-two">
+                                <span class="text-vulnerable">Endpoints are vulnerable.</span>
+                                <span class="text-lethal">Center line is lethal.</span>
+                            </span>
+                        </p>
+                    </div>
 
-                <div class="tutorial-pages">
-                    <!-- Page 1: Visual Diagram with Bold Close Arrows -->
-                    <div class="tutorial-page active" data-page="1">
-                        <div class="visual-guide">
-                            <div class="vg-col">
-                                <div class="vg-label vg-label-core">
-                                    <span>CORES (Vulnerable)</span>
-                                    <svg class="vg-arrow-svg" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
-                                        <line x1="14" y1="3" x2="14" y2="23"></line>
-                                        <polyline points="6 15 14 23 22 15"></polyline>
-                                    </svg>
+                    <div class="tutorial-pages">
+                        <!-- Page 1: Visual Diagram with Bold Close Arrows -->
+                        <div class="tutorial-page active" data-page="1">
+                            <div class="visual-guide">
+                                <div class="vg-col">
+                                    <div class="vg-label vg-label-core">
+                                        <span>CORES (Vulnerable)</span>
+                                        <svg class="vg-arrow-svg" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+                                            <line x1="14" y1="3" x2="14" y2="23"></line>
+                                            <polyline points="6 15 14 23 22 15"></polyline>
+                                        </svg>
+                                    </div>
+                                    <div class="vg-player">
+                                        <div class="vg-core"></div>
+                                        <div class="vg-tether"></div>
+                                        <div class="vg-core"></div>
+                                    </div>
+                                    <div class="vg-label vg-label-tether">
+                                        <svg class="vg-arrow-svg" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+                                            <line x1="14" y1="25" x2="14" y2="5"></line>
+                                            <polyline points="6 13 14 5 22 13"></polyline>
+                                        </svg>
+                                        <span>TETHER (Lethal)</span>
+                                    </div>
                                 </div>
-                                <div class="vg-player">
-                                    <div class="vg-core"></div>
-                                    <div class="vg-tether"></div>
-                                    <div class="vg-core"></div>
-                                </div>
-                                <div class="vg-label vg-label-tether">
-                                    <svg class="vg-arrow-svg" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
-                                        <line x1="14" y1="25" x2="14" y2="5"></line>
-                                        <polyline points="6 13 14 5 22 13"></polyline>
-                                    </svg>
-                                    <span>TETHER (Lethal)</span>
+                        
+                                <div class="vg-col vg-enemy-row">
+                                    <div class="vg-label vg-label-enemy">
+                                        <span>ENEMY (Target)</span>
+                                        <svg class="vg-arrow-svg" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+                                            <line x1="3" y1="14" x2="23" y2="14"></line>
+                                            <polyline points="15 6 23 14 15 22"></polyline>
+                                        </svg>
+                                    </div>
+                                    <div class="vg-enemy-shape"></div>
                                 </div>
                             </div>
-                    
-                            <div class="vg-col vg-enemy-row">
-                                <div class="vg-label vg-label-enemy">
-                                    <span>ENEMY (Target)</span>
-                                    <svg class="vg-arrow-svg" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
-                                        <line x1="3" y1="14" x2="23" y2="14"></line>
-                                        <polyline points="15 6 23 14 15 22"></polyline>
-                                    </svg>
+                        </div>
+
+                        <!-- Page 2: Tether & Cores Mechanics -->
+                        <div class="tutorial-page" data-page="2">
+                            <div class="page-cards">
+                                <div class="guide-step">
+                                    <b class="card-title" style="color: var(--neon-cyan);">THE TETHER (Weapon)</b>
+                                    <p>The glowing cyan beam connecting your two cores. Slice Magenta enemies with this center line to destroy them and score +10 points.</p>
                                 </div>
-                                <div class="vg-enemy-shape"></div>
+                                <div class="guide-step">
+                                    <b class="card-title" style="color: var(--neon-magenta);">THE CORES (Weakness)</b>
+                                    <p>The yellow-centered circles at each end of your tether. If an enemy touches either Core, you lose 15% Integrity. Hollow enemies actively chase your Cores starting at Level 5!</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Page 3: Controls -->
+                        <div class="tutorial-page" data-page="3">
+                            <div class="page-cards">
+                                <div class="guide-step">
+                                    <b class="card-title" style="color: var(--neon-yellow);">CONTROLS & AUDIO</b>
+                                    <p>Desktop: Move Cursor to Aim Center Point</p>
+                                    <p>Mobile: Drag Finger (Tether Hovers Above Finger)</p>
+                                    <p>Click / Tap: Reverse Spin Direction</p>
+                                    <p>P / M Keys: Pause Game / Mute Audio</p>
+                                </div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Page 2: Tether & Cores Mechanics -->
-                    <div class="tutorial-page" data-page="2">
-                        <div class="page-cards">
-                            <div class="guide-step">
-                                <b class="card-title" style="color: var(--neon-cyan);">THE TETHER (Weapon)</b>
-                                <p>The glowing cyan beam connecting your two cores. Slice Magenta enemies with this center line to destroy them and score +10 points.</p>
-                            </div>
-                            <div class="guide-step">
-                                <b class="card-title" style="color: var(--neon-magenta);">THE CORES (Weakness)</b>
-                                <p>The yellow-centered circles at each end of your tether. If an enemy touches either Core, you lose 15% Integrity. Hollow enemies actively chase your Cores starting at Level 5!</p>
-                            </div>
-                        </div>
+                    <div class="page-nav-bar">
+                        <button type="button" class="page-btn" id="prevPageBtn" disabled>&larr; Prev</button>
+                        <span class="page-indicator" id="pageIndicator">Page 1 of 3</span>
+                        <button type="button" class="page-btn" id="nextPageBtn">Next &rarr;</button>
                     </div>
 
-                    <!-- Page 3: Controls -->
-                    <div class="tutorial-page" data-page="3">
-                        <div class="page-cards">
-                            <div class="guide-step">
-                                <b class="card-title" style="color: var(--neon-yellow);">CONTROLS & AUDIO</b>
-                                <p>Desktop: Move Cursor to Aim Center Point</p>
-                                <p>Mobile: Drag Finger (Tether Hovers Above Finger)</p>
-                                <p>Click / Tap: Reverse Spin Direction</p>
-                                <p>P / M Keys: Pause Game / Mute Audio</p>
-                            </div>
-                        </div>
-                    </div>
+                    <button class="start-btn" id="startBtn">Engage Systems</button>
                 </div>
+            </div>
 
-                <div class="page-nav-bar">
-                    <button type="button" class="page-btn" id="prevPageBtn" disabled>&larr; Prev</button>
-                    <span class="page-indicator" id="pageIndicator">Page 1 of 3</span>
-                    <button type="button" class="page-btn" id="nextPageBtn">Next &rarr;</button>
+            <div id="levelTransitionScreen" class="overlay-screen" style="display: none;">
+                <div class="overlay-inner center-screen-inner" id="transitionContent" style="text-align: center;"></div>
+            </div>
+
+            <div id="pauseScreen" class="overlay-screen" style="display: none;">
+                <div class="overlay-inner center-screen-inner">
+                    <h1 style="color: #9ca3af; text-shadow: none;">PAUSED</h1>
+                    <button class="start-btn" id="continueBtn" style="background: #9ca3af;">Continue</button>
                 </div>
-
-                <button class="start-btn" id="startBtn">Engage Systems</button>
             </div>
-        </div>
 
-        <div id="levelTransitionScreen" class="overlay-screen" style="display: none;">
-            <div class="overlay-inner center-screen-inner" id="transitionContent" style="text-align: center;"></div>
-        </div>
-
-        <div id="pauseScreen" class="overlay-screen" style="display: none;">
-            <div class="overlay-inner center-screen-inner">
-                <h1 style="color: #9ca3af; text-shadow: none;">PAUSED</h1>
-                <button class="start-btn" id="continueBtn" style="background: #9ca3af;">Continue</button>
+            <div id="gameOverScreen" class="overlay-screen" style="display: none;">
+                <div class="overlay-inner center-screen-inner">
+                    <h1 style="color: var(--neon-magenta); text-shadow: 0 0 20px var(--neon-magenta);">SYSTEM BREACH</h1>
+                    <p style="color: #e5e7eb; font-size: 18px; text-align: center; margin: 0;">Integrity compromised.</p>
+                    <p id="survivalText" style="color: var(--neon-cyan); font-size: 24px; text-align: center; margin: 4px 0;">Reached Level: 1</p>
+                    <button class="start-btn" id="restartBtn" style="background: var(--neon-magenta);">Reboot Sequence</button>
+                </div>
             </div>
-        </div>
 
-        <div id="gameOverScreen" class="overlay-screen" style="display: none;">
-            <div class="overlay-inner center-screen-inner">
-                <h1 style="color: var(--neon-magenta); text-shadow: 0 0 20px var(--neon-magenta);">SYSTEM BREACH</h1>
-                <p style="color: #e5e7eb; font-size: 18px; text-align: center; margin: 0;">Integrity compromised.</p>
-                <p id="survivalText" style="color: var(--neon-cyan); font-size: 24px; text-align: center; margin: 4px 0;">Reached Level: 1</p>
-                <button class="start-btn" id="restartBtn" style="background: var(--neon-magenta);">Reboot Sequence</button>
-            </div>
-        </div>
-
-        <div id="victoryScreen" class="overlay-screen" style="display: none;">
-            <div class="overlay-inner center-screen-inner">
-                <h1 style="color: var(--neon-cyan); text-shadow: 0 0 20px var(--neon-cyan);">SYNC COMPLETE</h1>
-                <p style="color: #e5e7eb; font-size: 18px; text-align: center; margin: 0;">You mastered the dual-core mechanics and survived all 12 levels.</p>
-                <p id="finalScoreText" style="color: var(--neon-yellow); font-size: 24px; text-align: center; margin: 4px 0;">Final Score: 0</p>
-                <button class="start-btn" id="playAgainBtn">Play Again</button>
+            <div id="victoryScreen" class="overlay-screen" style="display: none;">
+                <div class="overlay-inner center-screen-inner">
+                    <h1 style="color: var(--neon-cyan); text-shadow: 0 0 20px var(--neon-cyan);">SYNC COMPLETE</h1>
+                    <p style="color: #e5e7eb; font-size: 18px; text-align: center; margin: 0;">You mastered the dual-core mechanics and survived all 12 levels.</p>
+                    <p id="finalScoreText" style="color: var(--neon-yellow); font-size: 24px; text-align: center; margin: 4px 0;">Final Score: 0</p>
+                    <button class="start-btn" id="playAgainBtn">Play Again</button>
+                </div>
             </div>
         </div>
     </div>
@@ -910,11 +967,13 @@
         syncCanvasResolution();
 
         // --- UI ELEMENTS ---
+        const headerBar = document.getElementById('header');
         const uiLevel = document.getElementById('uiLevel');
         const uiTime = document.getElementById('uiTime');
         const uiEnergy = document.getElementById('uiEnergy');
         const uiIntegrity = document.getElementById('uiIntegrity');
         const returnLink = document.getElementById('returnLink');
+        const headerControls = document.getElementById('headerControls');
 
         // --- INPUT HANDLING ---
         function updatePointerPosition(e) {
@@ -948,6 +1007,7 @@
         });
 
         window.addEventListener('keydown', (e) => {
+            if (!state.isRunning) return;
             if (e.key.toLowerCase() === 'p') togglePause();
             if (e.key.toLowerCase() === 'm') soundFX.toggleMute();
         });
@@ -988,8 +1048,10 @@
             document.getElementById('victoryScreen').style.display = 'none';
             document.getElementById('pauseScreen').style.display = 'none';
 
-            // Reveal the "Return to ClickSyncGames" button in the HUD bar once the game starts
+            // Reveal Return, Audio, and Pause buttons once active gameplay begins
+            headerBar.classList.add('in-game');
             returnLink.classList.add('visible');
+            headerControls.classList.add('visible');
 
             syncCanvasResolution();
 
