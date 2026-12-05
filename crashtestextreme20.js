@@ -1268,13 +1268,18 @@ function togglePause() {
     document.getElementById('btnPause').textContent = isPaused ? '▶ Resume' : '⏸ Pause';
 }
 
-// Telemetry Panel Toggle on Mobile
+// Telemetry Panel Toggle on Mobile (Portrait & Landscape)
 const btnToggleTelemetry = document.getElementById('btnToggleTelemetry');
 const telemetryPanel = document.getElementById('telemetryPanel');
 
 btnToggleTelemetry.onclick = () => {
     SoundFX.playUiClick();
-    telemetryPanel.classList.toggle('mobile-visible');
+    const isLandscapeShort = window.matchMedia('(max-height: 520px) and (orientation: landscape)').matches;
+    if (isLandscapeShort) {
+        telemetryPanel.classList.toggle('mobile-hidden-landscape');
+    } else {
+        telemetryPanel.classList.toggle('mobile-visible');
+    }
 };
 
 // ==========================================
