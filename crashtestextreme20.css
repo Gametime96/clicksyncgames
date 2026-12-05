@@ -8,6 +8,7 @@
     --accent-green: #10b981;
     --text-main: #0f172a;
     --text-muted: #64748b;
+    --header-btn-h: 40px;
     --safe-bottom: env(safe-area-inset-bottom, 0px);
     --safe-top: env(safe-area-inset-top, 0px);
     --safe-left: env(safe-area-inset-left, 0px);
@@ -40,13 +41,14 @@ body {
 }
 
 header {
+    position: relative;
     width: 100%;
-    min-height: 54px;
+    min-height: 58px;
     background: rgba(255, 255, 255, 0.94);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border-bottom: 1px solid #e2e8f0;
-    padding: max(6px, var(--safe-top)) max(12px, var(--safe-right)) 6px max(12px, var(--safe-left));
+    padding: max(7px, var(--safe-top)) max(12px, var(--safe-right)) 7px max(12px, var(--safe-left));
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -62,20 +64,22 @@ header {
     gap: 10px;
     min-width: 0;
     flex-shrink: 1;
+    z-index: 2;
 }
 
 .btn-return-csg {
+    height: var(--header-btn-h);
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
     background: #ffffff;
-    border: 1px solid #cbd5e1;
+    border: 1.5px solid #cbd5e1;
     color: #1e293b;
     text-decoration: none;
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 800;
-    padding: 4px 8px;
-    border-radius: 8px;
+    padding: 0 11px;
+    border-radius: 9px;
     white-space: nowrap;
     flex-shrink: 0;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
@@ -93,24 +97,34 @@ header {
 }
 
 .csg-btn-logo {
-    height: 22px;
+    height: 30px;
     width: auto;
     display: block;
-    border-radius: 4px;
+    border-radius: 5px;
     object-fit: contain;
 }
 
-.brand {
+.status-badges {
     display: flex;
     align-items: center;
-    gap: 8px;
-    flex-shrink: 1;
-    overflow: hidden;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.header-center {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    z-index: 1;
 }
 
 header h1 {
     margin: 0;
-    font-size: clamp(13px, 2.6vw, 18px);
+    font-size: clamp(14px, 2.2vw, 20px);
     letter-spacing: -0.5px;
     font-weight: 800;
     color: var(--text-main);
@@ -125,8 +139,8 @@ header h1 span {
     background: #e2e8f0;
     color: #334155;
     font-weight: 800;
-    font-size: 10px;
-    padding: 3px 8px;
+    font-size: 11px;
+    padding: 4px 8px;
     border-radius: 6px;
     letter-spacing: 0.5px;
     white-space: nowrap;
@@ -138,7 +152,7 @@ header h1 span {
     color: #92400e;
     font-weight: 800;
     font-size: 12px;
-    padding: 3px 8px;
+    padding: 3px 9px;
     border-radius: 16px;
     display: flex;
     align-items: center;
@@ -149,30 +163,20 @@ header h1 span {
 .header-controls {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
     flex-shrink: 0;
-}
-
-.hud-phase {
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 0.4px;
-    padding: 4px 10px;
-    border-radius: 16px;
-    background: rgba(37, 99, 235, 0.1);
-    border: 1px solid var(--accent-blue);
-    color: var(--accent-blue);
-    white-space: nowrap;
+    z-index: 2;
 }
 
 .btn-icon {
+    height: var(--header-btn-h);
     background: #ffffff;
-    border: 1px solid #cbd5e1;
+    border: 1.5px solid #cbd5e1;
     color: #334155;
-    font-size: 11px;
-    font-weight: 700;
-    padding: 6px 10px;
-    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 800;
+    padding: 0 13px;
+    border-radius: 9px;
     cursor: pointer;
     touch-action: manipulation;
     transition: 0.15s ease;
@@ -180,6 +184,7 @@ header h1 span {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
 }
 
 .btn-icon:hover {
@@ -192,9 +197,9 @@ header h1 span {
 }
 
 .btn-sound {
-    min-width: 34px;
-    padding: 6px 8px;
-    font-size: 13px;
+    min-width: 44px;
+    padding: 0 11px;
+    font-size: 17px;
     line-height: 1;
 }
 
@@ -686,24 +691,42 @@ header h1 span {
    RESPONSIVE ADAPTATIONS: MOBILE PORTRAIT & LANDSCAPE
    ========================================================= */
 
-/* Mobile Portrait or Small Screens */
-@media (max-width: 960px) {
-    .hud-phase {
-        display: none;
+@media (max-width: 1060px) {
+    .header-center {
+        position: static;
+        transform: none;
     }
 }
 
+/* Mobile Portrait or Small Screens */
 @media (max-width: 860px) {
+    :root {
+        --header-btn-h: 36px;
+    }
+
     .btn-hud-toggle {
         display: inline-flex;
     }
 
-    .btn-return-csg span {
-        display: none;
+    .btn-return-csg {
+        padding: 0 8px;
+        gap: 5px;
+        font-size: 11px;
     }
 
-    .btn-return-csg {
-        padding: 4px 6px;
+    .csg-btn-logo {
+        height: 24px;
+    }
+
+    .btn-icon {
+        padding: 0 9px;
+        font-size: 11px;
+    }
+
+    .btn-sound {
+        min-width: 38px;
+        padding: 0 8px;
+        font-size: 15px;
     }
 
     header h1 {
@@ -768,12 +791,27 @@ header h1 span {
     }
 }
 
+/* Very narrow mobile portrait screens */
+@media (max-width: 560px) {
+    .btn-return-csg span {
+        display: none;
+    }
+
+    .header-center {
+        display: none;
+    }
+}
+
 /* Mobile Landscape (Short height, wide width) */
 @media (max-height: 520px) and (orientation: landscape) {
+    :root {
+        --header-btn-h: 32px;
+    }
+
     header {
-        min-height: 42px;
-        padding-top: max(3px, var(--safe-top));
-        padding-bottom: 3px;
+        min-height: 44px;
+        padding-top: max(4px, var(--safe-top));
+        padding-bottom: 4px;
     }
 
     header h1 {
@@ -781,7 +819,7 @@ header h1 span {
     }
 
     .csg-btn-logo {
-        height: 18px;
+        height: 22px;
     }
 
     .level-indicator, .points-badge {
