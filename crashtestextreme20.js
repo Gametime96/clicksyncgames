@@ -1024,7 +1024,6 @@ function initLevel(lvl) {
     document.getElementById('gameOverModal').style.display = 'none';
     document.getElementById('pauseModal').style.display = 'none';
     document.getElementById('btnPause').textContent = '⏸ Pause';
-    document.getElementById('phaseDisplay').textContent = 'COLLECT COINS & EVADE';
 
     spawnCoins(20);
     spawnObstaclesForLevel(lvl);
