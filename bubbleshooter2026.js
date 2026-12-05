@@ -9,6 +9,166 @@ window.addEventListener("load", function() {
     let gameState = 'MENU'; 
     let isPaused = false;
 
+    // --- Web Audio API Sound Manager ---
+    let isMuted = false;
+    let audioCtx = null;
+
+    function initAudio() {
+        if (!audioCtx) {
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            if (AudioContext) {
+                audioCtx = new AudioContext();
+            }
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume();
+        }
+    }
+
+    function playSound(type, count = 1) {
+        if (isMuted) return;
+        initAudio();
+        if (!audioCtx) return;
+
+        const now = audioCtx.currentTime;
+
+        if (type === 'shoot') {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(280, now);
+            osc.frequency.exponentialRampToValueAtTime(680, now + 0.12);
+            gain.gain.setValueAtTime(0.22, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.13);
+        } 
+        else if (type === 'bounce') {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(520, now);
+            osc.frequency.exponentialRampToValueAtTime(340, now + 0.08);
+            gain.gain.setValueAtTime(0.18, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.09);
+        } 
+        else if (type === 'snap') {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(190, now);
+            osc.frequency.exponentialRampToValueAtTime(110, now + 0.08);
+            gain.gain.setValueAtTime(0.22, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.09);
+        } 
+        else if (type === 'pop') {
+            const pops = Math.min(count, 8);
+            for (let i = 0; i < pops; i++) {
+                const startTime = now + (i * 0.045);
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                const baseFreq = 440 + (i * 75);
+                osc.frequency.setValueAtTime(baseFreq, startTime);
+                osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.6, startTime + 0.09);
+                gain.gain.setValueAtTime(0.22, startTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.1);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(startTime);
+                osc.stop(startTime + 0.1);
+            }
+        } 
+        else if (type === 'drop') {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(620, now);
+            osc.frequency.exponentialRampToValueAtTime(220, now + 0.35);
+            gain.gain.setValueAtTime(0.22, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.36);
+        } 
+        else if (type === 'newrow') {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(110, now);
+            osc.frequency.exponentialRampToValueAtTime(65, now + 0.14);
+            gain.gain.setValueAtTime(0.12, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.15);
+        } 
+        else if (type === 'levelup') {
+            const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+            notes.forEach((freq, idx) => {
+                const startTime = now + idx * 0.09;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(freq, startTime);
+                gain.gain.setValueAtTime(0.24, startTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.25);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(startTime);
+                osc.stop(startTime + 0.26);
+            });
+        } 
+        else if (type === 'gameover') {
+            const notes = [392.00, 349.23, 311.13, 261.63]; // G4, F4, Eb4, C4
+            notes.forEach((freq, idx) => {
+                const startTime = now + idx * 0.15;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(freq, startTime);
+                gain.gain.setValueAtTime(0.16, startTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.28);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(startTime);
+                osc.stop(startTime + 0.3);
+            });
+        }
+    }
+
+    const muteBtn = document.getElementById('mute-btn');
+    function toggleMute() {
+        isMuted = !isMuted;
+        if (muteBtn) {
+            muteBtn.textContent = isMuted ? '🔇' : '🔊';
+            muteBtn.classList.toggle('muted', isMuted);
+        }
+        if (!isMuted) {
+            initAudio();
+            playSound('bounce');
+        }
+    }
+
+    if (muteBtn) {
+        muteBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            toggleMute();
+        });
+    }
+
     // Bubble Grid
     const ROW_COUNT = 16; 
     const COL_COUNT = 14; 
@@ -82,8 +242,16 @@ window.addEventListener("load", function() {
             if (this.isMoving) {
                 this.x += this.vx; this.y += this.vy;
                 
-                if (this.x - this.radius <= 0) { this.x = this.radius; this.vx *= -1; } 
-                else if (this.x + this.radius >= canvas.width) { this.x = canvas.width - this.radius; this.vx *= -1; }
+                if (this.x - this.radius <= 0) { 
+                    this.x = this.radius; 
+                    this.vx *= -1; 
+                    playSound('bounce');
+                } 
+                else if (this.x + this.radius >= canvas.width) { 
+                    this.x = canvas.width - this.radius; 
+                    this.vx *= -1; 
+                    playSound('bounce');
+                }
 
                 if (this.y - this.radius <= 0) {
                     this.y = this.radius; this.snapToGrid();
@@ -157,8 +325,11 @@ window.addEventListener("load", function() {
             if (cluster.length >= 3) {
                 score += cluster.length * 10;
                 updateHUD();
+                playSound('pop', cluster.length);
                 cluster.forEach(b => { grid[b.row][b.col] = null; createExplosion(b.x, b.y, b.color); });
                 dropFloaters();
+            } else {
+                playSound('snap');
             }
 
             if (checkDangerLine()) {
@@ -168,6 +339,7 @@ window.addEventListener("load", function() {
 
             if (isBoardEmpty()) {
                 level++; score += 1000 * level;
+                playSound('levelup');
                 startLevel(); return;
             }
 
@@ -219,6 +391,7 @@ window.addEventListener("load", function() {
     }
 
     function initGame(difficultyStr) {
+        initAudio();
         if(difficultyStr === 'easy') activeColors = 3;
         else if(difficultyStr === 'medium') activeColors = 4;
         else activeColors = 5;
@@ -248,6 +421,7 @@ window.addEventListener("load", function() {
         
         updateHUD();
         menuOverlay.classList.add('hidden'); gameOverOverlay.classList.add('hidden'); pauseOverlay.classList.add('hidden');
+        isPaused = false;
         gameState = 'PLAYING';
     }
 
@@ -308,7 +482,10 @@ window.addEventListener("load", function() {
                 }
             }
         }
-        if(droppedCount > 0) updateHUD();
+        if(droppedCount > 0) {
+            playSound('drop');
+            updateHUD();
+        }
     }
 
     function addNewRowToTop() {
@@ -339,6 +516,7 @@ window.addEventListener("load", function() {
             newGrid.push(shiftedRow);
         }
         grid = newGrid;
+        playSound('newrow');
         
         if (checkDangerLine()) {
             triggerGameOver(false);
@@ -398,6 +576,7 @@ window.addEventListener("load", function() {
         currentBubble.vx = (dx / dist) * BUBBLE_SPEED;
         currentBubble.vy = (dy / dist) * BUBBLE_SPEED;
         currentBubble.isMoving = true;
+        playSound('shoot');
     }
 
     function togglePause() {
@@ -410,7 +589,9 @@ window.addEventListener("load", function() {
     }
 
     document.addEventListener('keydown', (e) => {
-        if (e.key.toLowerCase() === 'p') togglePause();
+        const key = e.key.toLowerCase();
+        if (key === 'p') togglePause();
+        if (key === 'm') toggleMute();
     });
 
     window.addEventListener('mousemove', handlePointerMove);
@@ -435,6 +616,7 @@ window.addEventListener("load", function() {
 
     function triggerGameOver(win) {
         gameState = 'GAMEOVER';
+        if (!win) playSound('gameover');
         endTitle.textContent = win ? "LEVEL CLEARED!" : "GAME OVER";
         endTitle.style.color = win ? "#facc15" : "#ef4444";
         endMessage.textContent = win ? "You cleared the board!" : "The bubbles reached the danger zone.";
