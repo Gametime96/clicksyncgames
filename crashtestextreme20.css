@@ -56,6 +56,50 @@ header {
     gap: 8px;
 }
 
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex-shrink: 1;
+}
+
+.btn-return-csg {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    color: #1e293b;
+    text-decoration: none;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 4px 8px;
+    border-radius: 8px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    touch-action: manipulation;
+}
+
+.btn-return-csg:hover {
+    background: #f8fafc;
+    border-color: #94a3b8;
+}
+
+.btn-return-csg:active {
+    transform: scale(0.96);
+}
+
+.csg-btn-logo {
+    height: 22px;
+    width: auto;
+    display: block;
+    border-radius: 4px;
+    object-fit: contain;
+}
+
 .brand {
     display: flex;
     align-items: center;
@@ -66,7 +110,7 @@ header {
 
 header h1 {
     margin: 0;
-    font-size: clamp(14px, 3.2vw, 19px);
+    font-size: clamp(13px, 2.6vw, 18px);
     letter-spacing: -0.5px;
     font-weight: 800;
     color: var(--text-main);
@@ -105,7 +149,7 @@ header h1 span {
 .header-controls {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     flex-shrink: 0;
 }
 
@@ -133,11 +177,31 @@ header h1 span {
     touch-action: manipulation;
     transition: 0.15s ease;
     white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .btn-icon:hover {
     background: #f8fafc;
     border-color: #94a3b8;
+}
+
+.btn-icon:active {
+    transform: scale(0.96);
+}
+
+.btn-sound {
+    min-width: 34px;
+    padding: 6px 8px;
+    font-size: 13px;
+    line-height: 1;
+}
+
+.btn-sound.muted {
+    background: #fef2f2;
+    border-color: #fca5a5;
+    color: #dc2626;
 }
 
 .btn-hud-toggle {
@@ -623,13 +687,27 @@ header h1 span {
    ========================================================= */
 
 /* Mobile Portrait or Small Screens */
-@media (max-width: 860px) {
-    .btn-hud-toggle {
-        display: inline-block;
-    }
-
+@media (max-width: 960px) {
     .hud-phase {
         display: none;
+    }
+}
+
+@media (max-width: 860px) {
+    .btn-hud-toggle {
+        display: inline-flex;
+    }
+
+    .btn-return-csg span {
+        display: none;
+    }
+
+    .btn-return-csg {
+        padding: 4px 6px;
+    }
+
+    header h1 {
+        font-size: 13px;
     }
 
     .telemetry-panel {
@@ -700,6 +778,10 @@ header h1 span {
 
     header h1 {
         font-size: 13px;
+    }
+
+    .csg-btn-logo {
+        height: 18px;
     }
 
     .level-indicator, .points-badge {
