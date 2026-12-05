@@ -3,9 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Dirt Bike Mania | Free 3D Arcade Racing Game</title>
-    <meta name="description" content="Race across 6 high-definition tracks with vertical 360 loops, speed strips, spike hazards, and 3 difficulty modes in Dirt Bike Mania.">
+    <title>Dirt Bike Mania | 3D HD Motocross Racing</title>
+    <meta name="description" content="High-definition 3D motocross racing across 6 curving tracks with true 360-degree vertical loops, speed strips, spike hazards, and 3 difficulty modes.">
     <link rel="stylesheet" href="dirtbikemania.css">
+    <!-- Three.js High-Definition 3D WebGL Engine -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
 <body>
 
@@ -49,17 +51,23 @@
         </div>
 
         <div id="canvasContainer">
-            <canvas id="gameCanvas" width="900" height="588"></canvas>
+            <!-- WebGL 3D Renderer Mounts Here -->
+            <div id="webglMount"></div>
 
-            <!-- Touch Steering / Throttle Overlay for Mobile (Portrait & Landscape) -->
-            <div id="mobileControls" class="mobile-controls" style="display: none;">
-                <div class="touch-cluster touch-left">
-                    <button type="button" class="touch-btn" id="btnSteerLeft" aria-label="Steer Left">&larr;</button>
-                    <button type="button" class="touch-btn" id="btnSteerRight" aria-label="Steer Right">&rarr;</button>
+            <!-- Live Speedometer Pill (Top-Right of 3D Viewport during race) -->
+            <div id="speedHud" class="speed-hud" style="display: none;">
+                <span id="uiSpeed">0</span> <small>MPH</small>
+            </div>
+
+            <!-- Bottom-Right 4-Arrow Key Cluster (Desktop Mouse + Mobile Touch) -->
+            <div id="arrowPadControls" class="arrow-pad-controls" style="display: none;">
+                <div class="arrow-pad-row">
+                    <button type="button" class="arrow-key-btn" id="btnKeyUp" aria-label="Accelerate (Up Arrow)" title="Accelerate (Up / W)">&#9650;</button>
                 </div>
-                <div class="touch-cluster touch-right">
-                    <button type="button" class="touch-btn touch-brake" id="btnBrake" aria-label="Brake">BRAKE</button>
-                    <button type="button" class="touch-btn touch-gas" id="btnGas" aria-label="Gas">GAS</button>
+                <div class="arrow-pad-row">
+                    <button type="button" class="arrow-key-btn" id="btnKeyLeft" aria-label="Steer Left (Left Arrow)" title="Steer Left (Left / A)">&#9664;</button>
+                    <button type="button" class="arrow-key-btn" id="btnKeyDown" aria-label="Slow Down (Down Arrow)" title="Slow Down (Down / S)">&#9660;</button>
+                    <button type="button" class="arrow-key-btn" id="btnKeyRight" aria-label="Steer Right (Right Arrow)" title="Steer Right (Right / D)">&#9654;</button>
                 </div>
             </div>
 
@@ -69,10 +77,10 @@
                     <div class="overlay-header-block">
                         <h1>DIRT BIKE MANIA</h1>
                         <p class="subtitle">
-                            Race 3 rivals across 6 high-definition tracks.
+                            Race 3 rivals across 6 curving 3D tracks.
                             <span class="subtitle-line-two">
-                                <span class="text-vulnerable">Avoid spike strips &amp; collisions.</span>
-                                <span class="text-lethal">Hit speed strips for 360&deg; loops!</span>
+                                <span class="text-vulnerable">Steer turns &amp; dodge spike strips.</span>
+                                <span class="text-lethal">Hit speed strips &amp; ride 360&deg; loops!</span>
                             </span>
                         </p>
                     </div>
@@ -85,7 +93,7 @@
                                     <div class="vg-item-badge vg-speed-badge">
                                         <span>&Hat; &Hat; &Hat;</span>
                                     </div>
-                                    <div class="vg-label" style="color: var(--neon-cyan);">SPEED STRIP</div>
+                                    <div class="vg-label" style="color: var(--accent-cyan);">SPEED STRIP</div>
                                     <div class="vg-sub">+30% Speed (3s)</div>
                                 </div>
 
@@ -93,7 +101,7 @@
                                     <div class="vg-item-badge vg-spike-badge">
                                         <span>&#9650;&#9650;&#9650;&#9650;</span>
                                     </div>
-                                    <div class="vg-label" style="color: #ff3b5c;">SPIKE STRIP</div>
+                                    <div class="vg-label" style="color: #ff4d6d;">SPIKE STRIP</div>
                                     <div class="vg-sub">-5% Life &amp; Flat Tires (4s)</div>
                                 </div>
 
@@ -101,8 +109,8 @@
                                     <div class="vg-item-badge vg-loop-badge">
                                         <span>360&deg;</span>
                                     </div>
-                                    <div class="vg-label" style="color: var(--neon-yellow);">VERTICAL LOOP</div>
-                                    <div class="vg-sub">Keep High Speed!</div>
+                                    <div class="vg-label" style="color: var(--accent-gold);">3D TRACK LOOP</div>
+                                    <div class="vg-sub">Ride Upside Down!</div>
                                 </div>
                             </div>
                         </div>
@@ -111,12 +119,12 @@
                         <div class="tutorial-page" data-page="2">
                             <div class="page-cards">
                                 <div class="guide-step">
-                                    <b class="card-title" style="color: var(--neon-cyan);">TRACK HAZARDS &amp; 360&deg; LOOPS</b>
-                                    <p>Spike strips cover half a lane every ~10 seconds—hitting one deals 5% damage and deflates both tires (-30% speed for 4s). Build momentum or hit cyan &ldquo;&Hat;&rdquo; speed strips before 360&deg; vertical loops so you don't stall out!</p>
+                                    <b class="card-title" style="color: var(--accent-cyan);">CURVING ROADS, HAZARDS &amp; 360&deg; LOOPS</b>
+                                    <p>Steer through sweeping S-curves or you will scrape the guardrails! Spike strips span half a lane every ~10 seconds (-5% life &amp; -30% speed for 4s). Hit &ldquo;&Hat;&rdquo; speed strips for +30% speed and climb straight through the 360&deg; vertical loop!</p>
                                 </div>
                                 <div class="guide-step">
-                                    <b class="card-title" style="color: var(--neon-yellow);">BIKE INTEGRITY &amp; COLLISIONS</b>
-                                    <p>Bumping rival bikes costs 5% life. Below 50% life, your engine smokes lightly; at or below 10% life, heavy smoke pours out and your life bar flashes &ldquo;!&rdquo;. Life resets to 100% after each level.</p>
+                                    <b class="card-title" style="color: var(--accent-gold);">BIKE INTEGRITY &amp; COLLISIONS</b>
+                                    <p>Bumping rival bikes costs 5% life. Below 50% life, your engine smokes lightly; at or below 10% life, heavy dark smoke pours out and your life bar flashes &ldquo;!&rdquo;. Life resets to 100% each level.</p>
                                 </div>
                             </div>
                         </div>
@@ -125,10 +133,10 @@
                         <div class="tutorial-page" data-page="3">
                             <div class="page-cards">
                                 <div class="guide-step">
-                                    <b class="card-title" style="color: var(--neon-yellow);">CONTROLS &amp; AUDIO</b>
-                                    <p>Desktop: Up / W = Accelerate &bull; Down / S = Brake</p>
-                                    <p>Desktop: Left / Right (or A / D) = Steer Lanes</p>
-                                    <p>Mobile: On-Screen Left/Right &amp; Brake/Gas Pedals</p>
+                                    <b class="card-title" style="color: var(--accent-gold);">CONTROLS &amp; AUDIO</b>
+                                    <p>Keyboard: Up / W = Go Forward &bull; Down / S = Slow Down</p>
+                                    <p>Keyboard: Left / Right (or A / D) = Steer Curves</p>
+                                    <p>On-Screen: Bottom-Right 4-Arrow Key Pad (Click or Touch)</p>
                                     <p>P / M Keys: Pause Game / Mute Audio</p>
                                 </div>
                             </div>
@@ -160,17 +168,17 @@
             <!-- Pause Screen -->
             <div id="pauseScreen" class="overlay-screen" style="display: none;">
                 <div class="overlay-inner center-screen-inner">
-                    <h1 style="color: #9ca3af; text-shadow: none;">PAUSED</h1>
-                    <button class="start-btn" id="continueBtn" style="background: #9ca3af;">Continue</button>
+                    <h1 style="color: #cbd5e1; text-shadow: none;">PAUSED</h1>
+                    <button class="start-btn" id="continueBtn" style="background: #cbd5e1;">Continue</button>
                 </div>
             </div>
 
             <!-- Game Over Screen -->
             <div id="gameOverScreen" class="overlay-screen" style="display: none;">
                 <div class="overlay-inner center-screen-inner">
-                    <h1 style="color: #ff1e42; text-shadow: 0 0 20px #ff1e42;">BIKE WRECKED</h1>
+                    <h1 style="color: #ff1e42; text-shadow: 0 2px 16px rgba(255,30,66,0.65);">BIKE WRECKED</h1>
                     <p style="color: #e5e7eb; font-size: 18px; text-align: center; margin: 0;">Your dirt bike reached 0% life.</p>
-                    <p id="survivalText" style="color: var(--neon-cyan); font-size: 22px; text-align: center; margin: 4px 0;">Reached Level: 1</p>
+                    <p id="survivalText" style="color: var(--accent-cyan); font-size: 21px; text-align: center; margin: 4px 0;">Reached Level: 1</p>
                     <button class="start-btn" id="restartBtn" style="background: #ff1e42; color: #fff;">Restart Game</button>
                 </div>
             </div>
@@ -178,9 +186,9 @@
             <!-- Victory Screen -->
             <div id="victoryScreen" class="overlay-screen" style="display: none;">
                 <div class="overlay-inner center-screen-inner">
-                    <h1 style="color: var(--neon-cyan); text-shadow: 0 0 20px var(--neon-cyan);">CHAMPIONSHIP WON</h1>
+                    <h1 style="color: var(--accent-gold); text-shadow: 0 2px 18px rgba(250,204,21,0.5);">CHAMPIONSHIP WON</h1>
                     <p style="color: #e5e7eb; font-size: 18px; text-align: center; margin: 0;">You conquered all 6 levels of Dirt Bike Mania!</p>
-                    <p id="finalScoreText" style="color: var(--neon-yellow); font-size: 22px; text-align: center; margin: 4px 0;">Difficulty: EASY</p>
+                    <p id="finalScoreText" style="color: var(--accent-cyan); font-size: 21px; text-align: center; margin: 4px 0;">Difficulty: EASY</p>
                     <button class="start-btn" id="playAgainBtn">Play Again</button>
                 </div>
             </div>
