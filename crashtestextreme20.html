@@ -10,23 +10,22 @@
 </head>
 <body>
 
-    <header>
-        <div class="header-left">
-            <a href="index.html" class="btn-return-csg" title="Return to ClickSyncGames">
-                <span>Return to</span>
-                <img src="clicksyncgameslogo.jpeg" alt="ClickSyncGames Logo" class="csg-btn-logo">
-            </a>
-            <div class="status-badges">
-                <span class="level-indicator" id="levelDisplay">TIER 1 / 7</span>
-                <div class="points-badge" id="pointsDisplay">
-                    <span class="coin-icon">🪙</span>
-                    <span id="scoreText">0</span> <small>PTS</small>
-                </div>
-            </div>
+    <header id="gameHeader">
+        <a href="index.html" class="btn-return-csg" title="Return to ClickSyncGames">
+            <span>Return to</span>
+            <img src="clicksyncgameslogo.jpeg" alt="ClickSyncGames Logo" class="csg-btn-logo">
+        </a>
+
+        <div class="header-title-wrap">
+            <h1>Crash Test <span>Extreme 2.0</span></h1>
         </div>
 
-        <div class="header-center">
-            <h1>Crash Test <span>Extreme 2.0</span></h1>
+        <div class="status-badges">
+            <span class="level-indicator" id="levelDisplay">TIER 1 / 7</span>
+            <div class="points-badge" id="pointsDisplay">
+                <span class="coin-icon">🪙</span>
+                <span id="scoreText">0</span> <small>PTS</small>
+            </div>
         </div>
 
         <div class="header-controls">
@@ -36,7 +35,7 @@
         </div>
     </header>
 
-    <div class="main-stage">
+    <div class="main-stage" id="mainStage">
         <div id="webgl-container"></div>
         <div id="floatingLayer"></div>
 
