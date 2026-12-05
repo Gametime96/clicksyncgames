@@ -102,18 +102,18 @@
             overflow: hidden;
         }
 
-        /* --- Unified Horizontal Header Bar --- */
+        /* --- Unified Horizontal Header Bar (Enlarged Text & Uniform 36px Button Height) --- */
         #header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 7px 10px;
+            padding: 8px 12px;
             background: #111122;
             border-bottom: 2px solid #2a2a4a;
-            font-size: clamp(12px, 2.7vw, 15px);
+            font-size: clamp(13px, 3vw, 17px);
             font-weight: bold;
             flex-wrap: wrap;
-            gap: 6px 10px;
+            gap: 8px 12px;
             flex-shrink: 0;
             z-index: 150;
         }
@@ -122,14 +122,15 @@
             color: var(--neon-cyan);
             text-decoration: none;
             font-weight: bold;
-            font-size: clamp(11px, 2.4vw, 14px);
+            font-size: clamp(13px, 2.8vw, 16px);
             text-shadow: 0 0 8px rgba(0, 243, 255, 0.5);
             border: 1px solid var(--neon-cyan);
-            padding: 3px 8px;
+            padding: 0 11px;
+            height: 36px;
             border-radius: 4px;
             display: none;
             align-items: center;
-            gap: 6px;
+            gap: 8px;
             transition: all 0.2s;
             background: rgba(10, 10, 26, 0.9);
             white-space: nowrap;
@@ -145,7 +146,7 @@
         }
 
         .back-link img {
-            height: 20px;
+            height: 24px;
             width: auto;
             border-radius: 3px;
             display: block;
@@ -156,7 +157,7 @@
             align-items: center;
             justify-content: center;
             flex-wrap: wrap;
-            gap: 6px 14px;
+            gap: 6px 15px;
             font-weight: bold;
         }
 
@@ -174,25 +175,27 @@
             background: transparent;
             color: #d1d5db;
             border: 1px solid #9ca3af;
-            padding: 4px 10px;
+            padding: 0 12px;
+            height: 36px;
             border-radius: 4px;
             cursor: pointer;
             font-family: inherit;
-            font-size: clamp(12px, 2.5vw, 14px);
+            font-size: clamp(13px, 2.8vw, 16px);
             font-weight: bold;
             transition: all 0.2s;
             display: inline-flex;
             align-items: center;
             justify-content: center;
+            white-space: nowrap;
         }
         .hud-btn:hover { background: #9ca3af; color: #000; }
 
         .sound-icon-btn {
-            padding: 4px 8px;
+            padding: 0 10px;
+            height: 36px;
+            min-width: 40px;
             border-color: var(--neon-cyan);
             color: var(--neon-cyan);
-            min-width: 36px;
-            height: 30px;
         }
         .sound-icon-btn:hover {
             background: rgba(0, 243, 255, 0.16);
@@ -223,7 +226,7 @@
             height: 100%;
         }
 
-        /* --- System Screens (Tightened Layout, Larger Bold Text) --- */
+        /* --- System Screens --- */
         .overlay-screen {
             position: absolute;
             inset: 0;
@@ -265,14 +268,23 @@
             color: #e5e7eb;
             text-align: center;
             max-width: 720px;
-            line-height: 1.35;
-            margin: 4px 0 0 0;
+            line-height: 1.4;
+            margin: 6px 0 0 0;
         }
 
-        .subtitle-highlight {
-            color: var(--neon-yellow);
+        .subtitle-line-two {
             display: block;
-            margin-top: 2px;
+            margin-top: 3px;
+        }
+
+        .text-vulnerable {
+            color: var(--neon-yellow);
+            text-shadow: 0 0 10px rgba(255, 251, 0, 0.45);
+        }
+
+        .text-lethal {
+            color: var(--neon-cyan);
+            text-shadow: 0 0 12px rgba(0, 243, 255, 0.65);
         }
 
         /* --- Paginated Instructions --- */
@@ -534,7 +546,9 @@
         /* Landscape mobile compact adjustments */
         @media (max-height: 460px) {
             #gameWrapper { height: calc(100% - 6px); width: calc(100% - 6px); }
-            #header { padding: 4px 8px; }
+            #header { padding: 4px 8px; font-size: 13px; }
+            .back-link, .hud-btn, .sound-icon-btn { height: 30px; font-size: 13px; }
+            .back-link img { height: 20px; }
             .overlay-screen { padding: 6px 8px; }
             .overlay-inner { gap: 4px; }
             .overlay-screen h1 { font-size: 24px; }
@@ -596,7 +610,13 @@
             <div class="overlay-inner">
                 <div>
                     <h1>SYNCTIME</h1>
-                    <p class="subtitle">Survive 12 progressive levels (30s each). Your pointer is the center point.<span class="subtitle-highlight">Endpoints are vulnerable. Center line is lethal.</span></p>
+                    <p class="subtitle">
+                        Survive 12 progressive levels (30s each).
+                        <span class="subtitle-line-two">
+                            <span class="text-vulnerable">Endpoints are vulnerable.</span>
+                            <span class="text-lethal">Center line is lethal.</span>
+                        </span>
+                    </p>
                 </div>
 
                 <div class="tutorial-pages">
@@ -660,7 +680,7 @@
                                 <p>Desktop: Move Cursor to Aim Center Point</p>
                                 <p>Mobile: Drag Finger (Tether Hovers Above Finger)</p>
                                 <p>Click / Tap: Reverse Spin Direction</p>
-                                <p>Spacebar (Hold): Expand Tether Radius</p>
+                                <p>P / M Keys: Pause Game / Mute Audio</p>
                             </div>
                         </div>
                     </div>
@@ -801,9 +821,6 @@
                 reverseSpin() {
                     playTone(320, 540, 0.08, 'triangle', 0.1);
                 },
-                expandTether() {
-                    playTone(180, 360, 0.14, 'sine', 0.08);
-                },
                 sliceEnemy() {
                     playTone(620, 1240, 0.11, 'sawtooth', 0.11);
                     playTone(930, 1560, 0.09, 'sine', 0.08, 0.02);
@@ -835,7 +852,6 @@
         document.getElementById('muteBtn').addEventListener('click', () => soundFX.toggleMute());
 
         // --- CANVAS & RESPONSIVE ASPECT-LOCKED SIZING ---
-        // Prevents mobile portrait stretching so tether radius stays uniform on desktop and mobile
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
         const canvasContainer = document.getElementById('canvasContainer');
@@ -868,16 +884,13 @@
             energy: 0,
             frames: 0,
             levelFrames: 0,
-            isExpanded: false,
 
             mouseX: 450,
             mouseY: 294,
             angle: 0,
             spinSpeed: 0.05,
             spinDirection: 1,
-            baseRadius: 56,
-            targetRadius: 56,
-            currentRadius: 56,
+            tetherRadius: 56,
 
             enemies: [],
             particles: []
@@ -935,23 +948,8 @@
         });
 
         window.addEventListener('keydown', (e) => {
-            if (e.code === 'Space') {
-                e.preventDefault();
-                if (!state.isExpanded && state.isRunning && !state.isPaused && !state.isTransitioning) {
-                    soundFX.expandTether();
-                }
-                state.isExpanded = true;
-                state.targetRadius = 140;
-            }
             if (e.key.toLowerCase() === 'p') togglePause();
             if (e.key.toLowerCase() === 'm') soundFX.toggleMute();
-        });
-
-        window.addEventListener('keyup', (e) => {
-            if (e.code === 'Space') {
-                state.isExpanded = false;
-                state.targetRadius = 56;
-            }
         });
 
         // --- MATH HELPERS ---
@@ -1011,9 +1009,7 @@
 
             state.mouseX = canvas.width / 2;
             state.mouseY = canvas.height / 2;
-            state.targetRadius = 56;
-            state.currentRadius = 56;
-            state.isExpanded = false;
+            state.tetherRadius = 56;
 
             updateUI();
             showTransition(state.level);
@@ -1103,16 +1099,15 @@
         }
 
         function updateMechanics() {
-            state.currentRadius += (state.targetRadius - state.currentRadius) * 0.1;
             state.angle += state.spinSpeed * state.spinDirection;
 
             const core1 = {
-                x: state.mouseX + Math.cos(state.angle) * state.currentRadius,
-                y: state.mouseY + Math.sin(state.angle) * state.currentRadius
+                x: state.mouseX + Math.cos(state.angle) * state.tetherRadius,
+                y: state.mouseY + Math.sin(state.angle) * state.tetherRadius
             };
             const core2 = {
-                x: state.mouseX + Math.cos(state.angle + Math.PI) * state.currentRadius,
-                y: state.mouseY + Math.sin(state.angle + Math.PI) * state.currentRadius
+                x: state.mouseX + Math.cos(state.angle + Math.PI) * state.tetherRadius,
+                y: state.mouseY + Math.sin(state.angle + Math.PI) * state.tetherRadius
             };
 
             const spawnInterval = Math.max(25, 180 - (state.level * 15));
@@ -1186,12 +1181,12 @@
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
             const core1 = {
-                x: state.mouseX + Math.cos(state.angle) * state.currentRadius,
-                y: state.mouseY + Math.sin(state.angle) * state.currentRadius
+                x: state.mouseX + Math.cos(state.angle) * state.tetherRadius,
+                y: state.mouseY + Math.sin(state.angle) * state.tetherRadius
             };
             const core2 = {
-                x: state.mouseX + Math.cos(state.angle + Math.PI) * state.currentRadius,
-                y: state.mouseY + Math.sin(state.angle + Math.PI) * state.currentRadius
+                x: state.mouseX + Math.cos(state.angle + Math.PI) * state.tetherRadius,
+                y: state.mouseY + Math.sin(state.angle + Math.PI) * state.tetherRadius
             };
 
             ctx.beginPath();
