@@ -1,7 +1,7 @@
 /* =========================================================
    DIRT BIKE MANIA — High-Definition 3D WebGL Motocross Racer
-   Curving Tracks, Bottom-Right 4-Arrow Pad, Balanced Pacing,
-   and Unobstructed Overhead Chase Camera Inside 360° Loops
+   Full Mobile & Desktop Web Audio Engine + Curving Tracks +
+   Bottom-Right 4-Arrow Pad + Unobstructed 360° Loops
    ========================================================= */
 
 // --- SPLASH SCREEN SEQUENCE ---
@@ -17,6 +17,258 @@ window.addEventListener('DOMContentLoaded', () => {
         }, 450);
     }, 4000);
 });
+
+// --- WEB AUDIO SYNTHESIZER (Mobile Safari/Chrome + Desktop Unlocked) ---
+const soundFX = (() => {
+    let audioCtx = null;
+    let isMuted = false;
+    let engineOsc1 = null;
+    let engineOsc2 = null;
+    let engineGain = null;
+    let engineShouldRun = false;
+    let iosHtmlAudioPrimed = false;
+
+    // Prime HTML5 audio session so iOS Safari routes WebAudio even when ring switch is muted
+    function primeMobileAudioSession() {
+        if (iosHtmlAudioPrimed) return;
+        iosHtmlAudioPrimed = true;
+        try {
+            const silentWav = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+            const el = new Audio(silentWav);
+            el.setAttribute('playsinline', '');
+            el.loop = true;
+            el.volume = 0.01;
+            const p = el.play();
+            if (p && typeof p.catch === 'function') p.catch(() => {});
+        } catch (e) {}
+    }
+
+    function ensureCtx() {
+        if (!audioCtx) {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (AudioContextClass) {
+                audioCtx = new AudioContextClass();
+            }
+        }
+        if (audioCtx && (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted')) {
+            audioCtx.resume().then(() => {
+                if (engineShouldRun && !engineOsc1 && !isMuted) {
+                    buildEngineNodes();
+                }
+            }).catch(() => {});
+        }
+        return audioCtx;
+    }
+
+    function unlockAudio() {
+        primeMobileAudioSession();
+        const ctx = ensureCtx();
+        if (!ctx) return;
+
+        try {
+            const buffer = ctx.createBuffer(1, 1, 22050);
+            const source = ctx.createBufferSource();
+            source.buffer = buffer;
+            source.connect(ctx.destination);
+            source.start(0);
+        } catch (e) {}
+
+        if (ctx.state === 'suspended' || ctx.state === 'interrupted') {
+            ctx.resume().then(() => {
+                if (engineShouldRun && !engineOsc1 && !isMuted) {
+                    buildEngineNodes();
+                }
+            }).catch(() => {});
+        } else if (engineShouldRun && !engineOsc1 && !isMuted) {
+            buildEngineNodes();
+        }
+    }
+
+    function buildEngineNodes() {
+        if (!audioCtx || engineOsc1 || isMuted) return;
+        try {
+            const filter = audioCtx.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(360, audioCtx.currentTime);
+
+            engineOsc1 = audioCtx.createOscillator();
+            engineOsc2 = audioCtx.createOscillator();
+            engineGain = audioCtx.createGain();
+
+            engineOsc1.type = 'sawtooth';
+            engineOsc2.type = 'triangle';
+            engineOsc1.frequency.setValueAtTime(42, audioCtx.currentTime);
+            engineOsc2.frequency.setValueAtTime(84, audioCtx.currentTime);
+
+            engineGain.gain.setValueAtTime(0.03, audioCtx.currentTime);
+
+            engineOsc1.connect(filter);
+            engineOsc2.connect(filter);
+            filter.connect(engineGain);
+            engineGain.connect(audioCtx.destination);
+
+            engineOsc1.start(0);
+            engineOsc2.start(0);
+        } catch (e) {
+            engineOsc1 = null;
+            engineOsc2 = null;
+            engineGain = null;
+        }
+    }
+
+    function playTone(freq, endFreq, duration, type = 'sine', volume = 0.16, delay = 0) {
+        if (isMuted) return;
+        const ctx = ensureCtx();
+        if (!ctx) return;
+
+        const startAt = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, startAt);
+        if (endFreq !== freq) {
+            osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), startAt + duration);
+        }
+
+        gain.gain.setValueAtTime(volume, startAt);
+        gain.gain.exponentialRampToValueAtTime(0.001, startAt + duration);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start(startAt);
+        osc.stop(startAt + duration);
+    }
+
+    function playNoiseBurst(duration, volume = 0.24) {
+        if (isMuted) return;
+        const ctx = ensureCtx();
+        if (!ctx) return;
+
+        const bufferSize = Math.floor(ctx.sampleRate * duration);
+        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+            data[i] = Math.random() * 2 - 1;
+        }
+
+        const noise = ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(880, ctx.currentTime);
+        filter.frequency.exponentialRampToValueAtTime(120, ctx.currentTime + duration);
+
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(volume, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+
+        noise.start(0);
+    }
+
+    ['touchstart', 'touchend', 'pointerdown', 'mousedown', 'keydown'].forEach(evt => {
+        window.addEventListener(evt, unlockAudio, { passive: true });
+    });
+
+    return {
+        unlock: unlockAudio,
+        toggleMute() {
+            unlockAudio();
+            isMuted = !isMuted;
+            const muteBtn = document.getElementById('muteBtn');
+            if (isMuted) {
+                muteBtn.classList.add('is-muted');
+                if (engineGain && audioCtx) {
+                    engineGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.03);
+                }
+            } else {
+                muteBtn.classList.remove('is-muted');
+                if (engineShouldRun && !engineOsc1) {
+                    buildEngineNodes();
+                }
+                this.uiClick();
+            }
+        },
+        startEngine() {
+            engineShouldRun = true;
+            unlockAudio();
+            if (!isMuted && !engineOsc1) {
+                buildEngineNodes();
+            }
+        },
+        updateEngine(speedRatio, active) {
+            if (!audioCtx) return;
+            if (engineShouldRun && !engineOsc1 && !isMuted && audioCtx.state === 'running') {
+                buildEngineNodes();
+            }
+            if (!engineOsc1 || !engineGain) return;
+            if (isMuted || !active) {
+                engineGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.05);
+                return;
+            }
+            const baseFreq = 38 + speedRatio * 74;
+            const targetVol = 0.028 + speedRatio * 0.042;
+            engineOsc1.frequency.setTargetAtTime(baseFreq, audioCtx.currentTime, 0.06);
+            engineOsc2.frequency.setTargetAtTime(baseFreq * 2.02, audioCtx.currentTime, 0.06);
+            engineGain.gain.setTargetAtTime(targetVol, audioCtx.currentTime, 0.06);
+        },
+        stopEngine() {
+            engineShouldRun = false;
+            if (engineOsc1) {
+                try { engineOsc1.stop(); } catch (e) {}
+                try { engineOsc2.stop(); } catch (e) {}
+                engineOsc1.disconnect();
+                engineOsc2.disconnect();
+                engineOsc1 = null;
+                engineOsc2 = null;
+                engineGain = null;
+            }
+        },
+        uiClick() {
+            playTone(520, 680, 0.06, 'sine', 0.1);
+        },
+        speedBoost() {
+            playTone(240, 740, 0.25, 'sawtooth', 0.14);
+            playTone(380, 960, 0.25, 'triangle', 0.11, 0.04);
+        },
+        spikeHit() {
+            playNoiseBurst(0.28, 0.26);
+            playTone(190, 58, 0.26, 'sawtooth', 0.19);
+        },
+        bikeBump() {
+            playNoiseBurst(0.18, 0.22);
+            playTone(145, 52, 0.18, 'square', 0.17);
+        },
+        loopComplete() {
+            playTone(392, 587, 0.14, 'triangle', 0.13, 0);
+            playTone(587, 880, 0.20, 'triangle', 0.15, 0.1);
+        },
+        levelUp() {
+            playTone(440, 440, 0.1, 'triangle', 0.13, 0);
+            playTone(554, 554, 0.1, 'triangle', 0.13, 0.09);
+            playTone(659, 659, 0.12, 'triangle', 0.13, 0.18);
+            playTone(880, 880, 0.22, 'triangle', 0.15, 0.27);
+        },
+        gameOver() {
+            playNoiseBurst(0.45, 0.28);
+            playTone(250, 48, 0.45, 'sawtooth', 0.2);
+        },
+        victory() {
+            const notes = [523.25, 659.25, 783.99, 1046.50];
+            notes.forEach((n, idx) => {
+                playTone(n, n, 0.18, 'triangle', 0.15, idx * 0.11);
+            });
+        }
+    };
+})();
+
+document.getElementById('muteBtn').addEventListener('click', () => soundFX.toggleMute());
 
 // --- PAGINATED INSTRUCTIONS ---
 let currentTutorialPage = 1;
@@ -51,188 +303,7 @@ document.querySelectorAll('.diff-btn').forEach(btn => {
     });
 });
 
-// --- WEB AUDIO SYNTHESIZER (Realistic 4-Stroke Engine, Crashes, Boosts) ---
-const soundFX = (() => {
-    let audioCtx = null;
-    let isMuted = false;
-    let engineOsc1 = null;
-    let engineOsc2 = null;
-    let engineGain = null;
-
-    function ensureCtx() {
-        if (!audioCtx) {
-            const AudioContext = window.AudioContext || window.webkitAudioContext;
-            if (AudioContext) audioCtx = new AudioContext();
-        }
-        if (audioCtx && audioCtx.state === 'suspended') {
-            audioCtx.resume();
-        }
-    }
-
-    function playTone(freq, endFreq, duration, type = 'sine', volume = 0.14, delay = 0) {
-        if (isMuted) return;
-        ensureCtx();
-        if (!audioCtx) return;
-
-        const now = audioCtx.currentTime + delay;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, now);
-        if (endFreq !== freq) {
-            osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
-        }
-
-        gain.gain.setValueAtTime(volume, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-
-        osc.start(now);
-        osc.stop(now + duration);
-    }
-
-    function playNoiseBurst(duration, volume = 0.22) {
-        if (isMuted) return;
-        ensureCtx();
-        if (!audioCtx) return;
-
-        const bufferSize = Math.floor(audioCtx.sampleRate * duration);
-        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-        const data = buffer.getChannelData(0);
-        for (let i = 0; i < bufferSize; i++) {
-            data[i] = Math.random() * 2 - 1;
-        }
-
-        const noise = audioCtx.createBufferSource();
-        noise.buffer = buffer;
-
-        const filter = audioCtx.createBiquadFilter();
-        filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(880, audioCtx.currentTime);
-        filter.frequency.exponentialRampToValueAtTime(120, audioCtx.currentTime + duration);
-
-        const gain = audioCtx.createGain();
-        gain.gain.setValueAtTime(volume, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-
-        noise.connect(filter);
-        filter.connect(gain);
-        gain.connect(audioCtx.destination);
-
-        noise.start();
-    }
-
-    return {
-        toggleMute() {
-            isMuted = !isMuted;
-            const muteBtn = document.getElementById('muteBtn');
-            if (isMuted) {
-                muteBtn.classList.add('is-muted');
-                if (engineGain && audioCtx) {
-                    engineGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.03);
-                }
-            } else {
-                muteBtn.classList.remove('is-muted');
-                ensureCtx();
-                this.uiClick();
-            }
-        },
-        startEngine() {
-            if (isMuted) return;
-            ensureCtx();
-            if (!audioCtx || engineOsc1) return;
-
-            const filter = audioCtx.createBiquadFilter();
-            filter.type = 'lowpass';
-            filter.frequency.setValueAtTime(340, audioCtx.currentTime);
-
-            engineOsc1 = audioCtx.createOscillator();
-            engineOsc2 = audioCtx.createOscillator();
-            engineGain = audioCtx.createGain();
-
-            engineOsc1.type = 'sawtooth';
-            engineOsc2.type = 'triangle';
-            engineOsc1.frequency.setValueAtTime(42, audioCtx.currentTime);
-            engineOsc2.frequency.setValueAtTime(84, audioCtx.currentTime);
-
-            engineGain.gain.setValueAtTime(0.025, audioCtx.currentTime);
-
-            engineOsc1.connect(filter);
-            engineOsc2.connect(filter);
-            filter.connect(engineGain);
-            engineGain.connect(audioCtx.destination);
-
-            engineOsc1.start();
-            engineOsc2.start();
-        },
-        updateEngine(speedRatio, active) {
-            if (!audioCtx || !engineOsc1 || !engineGain) return;
-            if (isMuted || !active) {
-                engineGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.05);
-                return;
-            }
-            const baseFreq = 38 + speedRatio * 74;
-            const targetVol = 0.022 + speedRatio * 0.035;
-            engineOsc1.frequency.setTargetAtTime(baseFreq, audioCtx.currentTime, 0.06);
-            engineOsc2.frequency.setTargetAtTime(baseFreq * 2.02, audioCtx.currentTime, 0.06);
-            engineGain.gain.setTargetAtTime(targetVol, audioCtx.currentTime, 0.06);
-        },
-        stopEngine() {
-            if (engineOsc1) {
-                try { engineOsc1.stop(); } catch (e) {}
-                try { engineOsc2.stop(); } catch (e) {}
-                engineOsc1.disconnect();
-                engineOsc2.disconnect();
-                engineOsc1 = null;
-                engineOsc2 = null;
-                engineGain = null;
-            }
-        },
-        uiClick() {
-            playTone(520, 680, 0.06, 'sine', 0.08);
-        },
-        speedBoost() {
-            playTone(240, 740, 0.25, 'sawtooth', 0.12);
-            playTone(380, 960, 0.25, 'triangle', 0.09, 0.04);
-        },
-        spikeHit() {
-            playNoiseBurst(0.28, 0.25);
-            playTone(190, 58, 0.26, 'sawtooth', 0.17);
-        },
-        bikeBump() {
-            playNoiseBurst(0.18, 0.2);
-            playTone(145, 52, 0.18, 'square', 0.15);
-        },
-        loopComplete() {
-            playTone(392, 587, 0.14, 'triangle', 0.11, 0);
-            playTone(587, 880, 0.20, 'triangle', 0.13, 0.1);
-        },
-        levelUp() {
-            playTone(440, 440, 0.1, 'triangle', 0.11, 0);
-            playTone(554, 554, 0.1, 'triangle', 0.11, 0.09);
-            playTone(659, 659, 0.12, 'triangle', 0.11, 0.18);
-            playTone(880, 880, 0.22, 'triangle', 0.13, 0.27);
-        },
-        gameOver() {
-            playNoiseBurst(0.45, 0.28);
-            playTone(250, 48, 0.45, 'sawtooth', 0.19);
-        },
-        victory() {
-            const notes = [523.25, 659.25, 783.99, 1046.50];
-            notes.forEach((n, idx) => {
-                playTone(n, n, 0.18, 'triangle', 0.13, idx * 0.11);
-            });
-        }
-    };
-})();
-
-document.getElementById('muteBtn').addEventListener('click', () => soundFX.toggleMute());
-
 // --- 6 HIGH-DEFINITION REALISTIC LEVEL THEMES WITH CURVING PATHS ---
-// Pacing slowed by 2x so each race takes twice as long and curves require active steering
 const LEVEL_THEMES = {
     1: {
         name: 'Dust Bowl Motocross',
@@ -366,7 +437,6 @@ function createRoadTexture(baseHex, accentHex, isAsphalt) {
     g.fillStyle = baseHex;
     g.fillRect(0, 0, 512, 512);
 
-    // High-definition gravel / asphalt aggregate grain
     for (let i = 0; i < 9000; i++) {
         const x = Math.random() * 512;
         const y = Math.random() * 512;
@@ -375,7 +445,6 @@ function createRoadTexture(baseHex, accentHex, isAsphalt) {
         g.fillRect(x, y, r, r);
     }
 
-    // Tire ruts & longitudinal wear tracks
     g.fillStyle = accentHex;
     g.globalAlpha = 0.35;
     [95, 195, 315, 415].forEach(rx => {
@@ -383,7 +452,6 @@ function createRoadTexture(baseHex, accentHex, isAsphalt) {
     });
     g.globalAlpha = 1.0;
 
-    // Lane divider markings
     g.fillStyle = isAsphalt ? 'rgba(250, 204, 21, 0.75)' : 'rgba(255, 255, 255, 0.28)';
     [128, 256, 384].forEach((lx, idx) => {
         for (let y = 16; y < 512; y += 64) {
@@ -391,7 +459,6 @@ function createRoadTexture(baseHex, accentHex, isAsphalt) {
         }
     });
 
-    // Edge shoulder rumble strips
     for (let y = 0; y < 512; y += 32) {
         g.fillStyle = (y / 32) % 2 === 0 ? '#dc2626' : '#f8fafc';
         g.fillRect(0, y, 14, 32);
@@ -494,21 +561,17 @@ if (window.ResizeObserver) {
 }
 syncRendererSize();
 
-// World group cleared & rebuilt on each level
 let levelGroup = new THREE.Group();
 scene.add(levelGroup);
 
-const TRACK_HALF_W = 9.0; // Total road width = 18 world units (-9 to +9 relative to road center)
+const TRACK_HALF_W = 9.0;
 
-// --- CONTINUOUS S-CURVE ROAD CENTER FUNCTION ---
-// Keeps start/finish straight and flattens gently at 360° loops so loops align cleanly
 function getRoadCenterX(z, levelNum = state.level) {
     const theme = LEVEL_THEMES[levelNum];
     if (!theme) return 0;
     const dist = -z;
     if (dist <= 25) return 0;
 
-    // Smoothly ramp curve amplitude in after the start line and out near finish line
     const startRamp = Math.min(1, (dist - 25) / 90);
     const endRamp = Math.min(1, Math.max(0, (theme.trackLength - dist) / 90));
     const envelope = startRamp * endRamp;
@@ -530,7 +593,6 @@ function createDirtBikeMesh(suitHex, bikeHex, isPlayer) {
     const helmetMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.25, metalness: 0.2 });
     const visorMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.1, metalness: 0.9 });
 
-    // Rear & Front Tires
     const wheelGeo = new THREE.CylinderGeometry(0.62, 0.62, 0.32, 20);
     wheelGeo.rotateZ(Math.PI / 2);
 
@@ -544,7 +606,6 @@ function createDirtBikeMesh(suitHex, bikeHex, isPlayer) {
     frontWheel.castShadow = true;
     root.add(frontWheel);
 
-    // Metallic Rims
     const rimGeo = new THREE.CylinderGeometry(0.36, 0.36, 0.34, 14);
     rimGeo.rotateZ(Math.PI / 2);
     const rearRim = new THREE.Mesh(rimGeo, rimMat);
@@ -554,26 +615,22 @@ function createDirtBikeMesh(suitHex, bikeHex, isPlayer) {
     frontRim.position.copy(frontWheel.position);
     root.add(frontRim);
 
-    // Chassis / Engine Block
     const engine = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.52, 1.15), chromeMat);
     engine.position.set(0, 0.85, 0);
     engine.castShadow = true;
     root.add(engine);
 
-    // Fairing & Fuel Tank
     const body = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.42, 1.65), frameMat);
     body.position.set(0, 1.22, -0.08);
     body.rotation.x = 0.08;
     body.castShadow = true;
     root.add(body);
 
-    // Rear Fender
     const rearFender = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.12, 0.85), frameMat);
     rearFender.position.set(0, 1.32, 1.05);
     rearFender.rotation.x = -0.25;
     root.add(rearFender);
 
-    // Dual Chrome Exhaust Pipes
     const pipeGeo = new THREE.CylinderGeometry(0.07, 0.08, 1.05, 10);
     pipeGeo.rotateX(Math.PI / 2 - 0.18);
     [-0.26, 0.26].forEach(px => {
@@ -582,7 +639,6 @@ function createDirtBikeMesh(suitHex, bikeHex, isPlayer) {
         root.add(pipe);
     });
 
-    // Front Suspension Forks
     [-0.2, 0.2].forEach(fx => {
         const fork = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 1.15, 10), chromeMat);
         fork.position.set(fx, 1.12, -1.02);
@@ -590,20 +646,17 @@ function createDirtBikeMesh(suitHex, bikeHex, isPlayer) {
         root.add(fork);
     });
 
-    // Handlebars
     const bars = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 1.05, 10), chromeMat);
     bars.rotation.z = Math.PI / 2;
     bars.position.set(0, 1.62, -0.78);
     root.add(bars);
 
-    // Articulated Motocross Rider
     const torso = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.78, 0.38), suitMat);
     torso.position.set(0, 1.78, 0.12);
     torso.rotation.x = 0.32;
     torso.castShadow = true;
     root.add(torso);
 
-    // Rider Arms gripping handlebars
     [-0.36, 0.36].forEach(ax => {
         const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.08, 0.76, 10), suitMat);
         arm.position.set(ax, 1.76, -0.34);
@@ -611,7 +664,6 @@ function createDirtBikeMesh(suitHex, bikeHex, isPlayer) {
         root.add(arm);
     });
 
-    // Rider Legs
     [-0.28, 0.28].forEach(lx => {
         const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.09, 0.78, 10), suitMat);
         leg.position.set(lx, 1.18, 0.15);
@@ -619,7 +671,6 @@ function createDirtBikeMesh(suitHex, bikeHex, isPlayer) {
         root.add(leg);
     });
 
-    // Motocross Helmet & Tinted Visor
     const head = new THREE.Mesh(new THREE.SphereGeometry(0.28, 18, 18), helmetMat);
     head.position.set(0, 2.32, -0.06);
     head.castShadow = true;
@@ -629,7 +680,6 @@ function createDirtBikeMesh(suitHex, bikeHex, isPlayer) {
     visor.position.set(0, 2.32, -0.25);
     root.add(visor);
 
-    // Boost Flame Cone (hidden unless speed strip active)
     const flameGeo = new THREE.ConeGeometry(0.28, 1.35, 14);
     flameGeo.rotateX(Math.PI / 2);
     const flameMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.85 });
@@ -638,7 +688,6 @@ function createDirtBikeMesh(suitHex, bikeHex, isPlayer) {
     boostFlame.visible = false;
     root.add(boostFlame);
 
-    // Subtle Player Beacon Marker above helmet so you always spot yourself clearly
     if (isPlayer) {
         const marker = new THREE.Mesh(
             new THREE.ConeGeometry(0.22, 0.38, 4),
@@ -659,8 +708,6 @@ function createDirtBikeMesh(suitHex, bikeHex, isPlayer) {
 }
 
 // --- TRUE 3D VERTICAL 360° LOOP-DE-LOOP BUILDER ---
-// Built with transparent/open upper visibility and elevated chase camera clearance
-// so the rider never disappears behind the structure!
 function build3DVerticalLoop(centerX, centerZ, radius, loopColorHex) {
     const loopGroup = new THREE.Group();
     const width = TRACK_HALF_W * 1.85;
@@ -712,7 +759,6 @@ function build3DVerticalLoop(centerX, centerZ, radius, loopColorHex) {
         segMesh.receiveShadow = true;
         loopGroup.add(segMesh);
 
-        // Side guard rails on the 360 loop
         [-width * 0.5, width * 0.5].forEach(sideX => {
             const rail = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.75, segLen), trimMat);
             rail.position.set(midX + sideX, midY, midZ);
@@ -721,7 +767,6 @@ function build3DVerticalLoop(centerX, centerZ, radius, loopColorHex) {
         });
     }
 
-    // Structural A-frame steel support towers set outside the track edges so sightlines stay clear
     [-width * 0.58, width * 0.58].forEach(sx => {
         const legFront = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.42, radius * 2.02, 10), steelMat);
         legFront.position.set(centerX + sx, radius, centerZ - radius * 0.55);
@@ -753,6 +798,7 @@ const arrowBtnMap = {
 };
 
 function setControlState(dir, isDown) {
+    if (isDown) soundFX.unlock();
     keys[dir] = isDown;
     if (arrowBtnMap[dir]) {
         arrowBtnMap[dir].classList.toggle('pressed', isDown);
@@ -783,6 +829,7 @@ function bindArrowButton(btnEl, keyProp) {
     if (!btnEl) return;
     const press = (e) => {
         e.preventDefault();
+        soundFX.unlock();
         setControlState(keyProp, true);
     };
     const release = (e) => {
@@ -793,6 +840,9 @@ function bindArrowButton(btnEl, keyProp) {
     btnEl.addEventListener('pointerup', release);
     btnEl.addEventListener('pointerleave', release);
     btnEl.addEventListener('pointercancel', release);
+    btnEl.addEventListener('touchstart', press, { passive: false });
+    btnEl.addEventListener('touchend', release, { passive: false });
+    btnEl.addEventListener('touchcancel', release, { passive: false });
 }
 
 bindArrowButton(arrowBtnMap.up, 'up');
@@ -882,7 +932,6 @@ function buildCurvingRoadAndRails(theme, totalLen, levelNum) {
     roadMesh.receiveShadow = true;
     levelGroup.add(roadMesh);
 
-    // Guardrail posts & continuous segmented guardrails following the curves
     const railMat = new THREE.MeshStandardMaterial({ color: theme.railColor, roughness: 0.4, metalness: 0.6 });
     const postMat = new THREE.MeshStandardMaterial({ color: theme.railPost, roughness: 0.5 });
     const postGeo = new THREE.BoxGeometry(0.24, 0.95, 0.24);
@@ -928,7 +977,6 @@ function buildLevelTrack(levelNum) {
     state.loops = [];
     state.smokeParticles = [];
 
-    // Ground terrain plane
     const groundGeo = new THREE.PlaneGeometry(1100, totalLen + 650);
     groundGeo.rotateX(-Math.PI / 2);
     const groundMat = new THREE.MeshStandardMaterial({ color: theme.groundColor, roughness: 0.92 });
@@ -937,13 +985,9 @@ function buildLevelTrack(levelNum) {
     ground.receiveShadow = true;
     levelGroup.add(ground);
 
-    // Sweeping Curving Road & Guardrails
     buildCurvingRoadAndRails(theme, totalLen, levelNum);
-
-    // Scenery Props positioned safely outside the curving road
     buildSceneryProps(theme, totalLen, levelNum);
 
-    // Start Line (z = 0) & Finish Line (z = -totalLen)
     const checkTex = createCheckeredTexture();
     const lineGeo = new THREE.PlaneGeometry(TRACK_HALF_W * 2, 3.2);
     lineGeo.rotateX(-Math.PI / 2);
@@ -958,7 +1002,6 @@ function buildLevelTrack(levelNum) {
     finishLine.position.set(finishCX, 0.03, -totalLen);
     levelGroup.add(finishLine);
 
-    // Overhead Finish Archway Banner
     const archMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.6, roughness: 0.3 });
     [-TRACK_HALF_W - 0.5, TRACK_HALF_W + 0.5].forEach(ax => {
         const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.7, 9, 0.7), archMat);
@@ -969,30 +1012,27 @@ function buildLevelTrack(levelNum) {
     banner.position.set(finishCX, 8.2, -totalLen);
     levelGroup.add(banner);
 
-    // Pacing slowed by 2x (each race takes twice as long)
-    // Player baseMaxSpeed = 1.32 (~57 MPH, ~74 MPH on boost)
+    // Slowed down by ~20% across Player and all AI difficulty profiles
     const aiProfiles = {
         easy: [
-            { name: 'AI-1', suit: 0xef4444, bike: 0xf8fafc, baseMax: 0.98, skill: 0.42 },
-            { name: 'AI-2', suit: 0xf97316, bike: 0x1e293b, baseMax: 1.03, skill: 0.48 },
-            { name: 'AI-3', suit: 0x8b5cf6, bike: 0xf1f5f9, baseMax: 1.06, skill: 0.54 }
+            { name: 'AI-1', suit: 0xef4444, bike: 0xf8fafc, baseMax: 0.78, skill: 0.42 },
+            { name: 'AI-2', suit: 0xf97316, bike: 0x1e293b, baseMax: 0.82, skill: 0.48 },
+            { name: 'AI-3', suit: 0x8b5cf6, bike: 0xf1f5f9, baseMax: 0.85, skill: 0.54 }
         ],
         medium: [
-            { name: 'AI-1', suit: 0xef4444, bike: 0xf8fafc, baseMax: 1.16, skill: 0.66 },
-            { name: 'AI-2', suit: 0xf97316, bike: 0x1e293b, baseMax: 1.20, skill: 0.72 },
-            { name: 'AI-3', suit: 0x8b5cf6, bike: 0xf1f5f9, baseMax: 1.23, skill: 0.78 }
+            { name: 'AI-1', suit: 0xef4444, bike: 0xf8fafc, baseMax: 0.93, skill: 0.66 },
+            { name: 'AI-2', suit: 0xf97316, bike: 0x1e293b, baseMax: 0.96, skill: 0.72 },
+            { name: 'AI-3', suit: 0x8b5cf6, bike: 0xf1f5f9, baseMax: 0.98, skill: 0.78 }
         ],
         impossible: [
-            { name: 'AI-1', suit: 0xef4444, bike: 0xf8fafc, baseMax: 1.30, skill: 0.90 },
-            { name: 'AI-2', suit: 0xf97316, bike: 0x1e293b, baseMax: 1.33, skill: 0.94 },
-            { name: 'AI-3', suit: 0x8b5cf6, bike: 0xf1f5f9, baseMax: 1.35, skill: 0.97 }
+            { name: 'AI-1', suit: 0xef4444, bike: 0xf8fafc, baseMax: 1.04, skill: 0.90 },
+            { name: 'AI-2', suit: 0xf97316, bike: 0x1e293b, baseMax: 1.06, skill: 0.94 },
+            { name: 'AI-3', suit: 0x8b5cf6, bike: 0xf1f5f9, baseMax: 1.08, skill: 0.97 }
         ]
     };
 
     const chosenAI = aiProfiles[selectedDifficulty];
 
-    // Line up all 4 dirt bikes neatly behind the start line (z = +5.5)
-    // laneOffset is lateral offset relative to the curving road center!
     const playerModel = createDirtBikeMesh(0x2563eb, 0x38bdf8, true);
     levelGroup.add(playerModel.mesh);
 
@@ -1005,7 +1045,7 @@ function buildLevelTrack(levelNum) {
             y: 0,
             z: 5.5,
             speed: 0,
-            baseMaxSpeed: 1.32,
+            baseMaxSpeed: 1.06,
             life: 100,
             boostTimer: 0,
             flatTimer: 0,
@@ -1028,7 +1068,7 @@ function buildLevelTrack(levelNum) {
                 y: 0,
                 z: 5.5,
                 speed: 0,
-                baseMaxSpeed: ai.baseMax + (levelNum - 1) * 0.012,
+                baseMaxSpeed: ai.baseMax + (levelNum - 1) * 0.010,
                 skill: ai.skill,
                 targetLaneOffset: startLane,
                 aiDecisionTimer: 0,
@@ -1045,7 +1085,6 @@ function buildLevelTrack(levelNum) {
         })
     ];
 
-    // Place True 3D 360-Degree Vertical Loops aligned directly on the curving road
     const loopFractions = levelNum >= 4 ? [0.32, 0.56, 0.78] : [0.36, 0.72];
     const loopRadius = 15.5;
 
@@ -1060,14 +1099,12 @@ function buildLevelTrack(levelNum) {
         });
         build3DVerticalLoop(lcx, lz, loopRadius, theme.loopColor);
 
-        // Place a cyan "^" speed strip right before each 360 loop along the road curve
         const approachZ = lz + 42;
         const laneOff = (Math.random() < 0.5 ? -3.2 : 3.2);
         spawnSpeedStripMesh(laneOff, approachZ, levelNum);
     });
 
-    // Scatter Spike Strips every ~10 seconds of travel (~560 world units at half-speed pacing)
-    const spikeSpacing = 560;
+    const spikeSpacing = 450;
     let cursorZ = -180;
     let laneToggle = 0;
 
@@ -1119,7 +1156,6 @@ function buildSceneryProps(theme, totalLen, levelNum) {
             });
         }
     } else if (theme.scenery === 'harbor') {
-        // Gentle, non-flashing warm amber highway streetlights for Midnight Harbor Highway
         const poleMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.7, roughness: 0.3 });
         const lampMat = new THREE.MeshBasicMaterial({ color: 0xfde68a });
         for (let z = 10; z > -totalLen - 80; z -= 55) {
@@ -1139,7 +1175,6 @@ function buildSceneryProps(theme, totalLen, levelNum) {
             });
         }
     } else {
-        // Canyon / Mesa / Stadium hills
         const rockMat = new THREE.MeshStandardMaterial({
             color: theme.scenery === 'mesa' ? 0x9a3412 : 0x78350f,
             roughness: 0.92
@@ -1185,7 +1220,6 @@ function spawnSpeedStripMesh(laneOffset, z, levelNum) {
 }
 
 function spawnSpikeStripMesh(laneOffset, z, levelNum) {
-    // Covers half a lane (~2.6 world units wide)
     const stripW = 2.6;
     const stripLen = 2.2;
     const worldX = getRoadCenterX(z, levelNum) + laneOffset;
@@ -1262,7 +1296,6 @@ function updateHUD() {
     uiDist.textContent = progress;
     uiSpeed.textContent = Math.round(player.speed * 43);
 
-    // Lower z = further ahead down the track
     const sorted = [...state.bikes].sort((a, b) => a.z - b.z);
     const rank = sorted.findIndex(b => b.isPlayer) + 1;
     uiPos.textContent = getOrdinal(rank);
@@ -1282,6 +1315,7 @@ function togglePause() {
 }
 
 function startGame() {
+    soundFX.unlock();
     soundFX.uiClick();
     soundFX.startEngine();
 
@@ -1398,20 +1432,18 @@ function updatePhysics() {
 
         if (bike.isPlayer) {
             if (keys.up) {
-                bike.speed += 0.025;
+                bike.speed += 0.020;
             } else if (keys.down) {
-                bike.speed -= 0.042;
+                bike.speed -= 0.034;
             } else {
                 bike.speed *= 0.986;
             }
             bike.speed = Math.max(0, Math.min(effectiveMax, bike.speed));
 
-            // Player steers in world X, so curves require active left/right steering!
-            const steerSpeed = 0.145 * (0.45 + 0.55 * (bike.speed / 1.32));
+            const steerSpeed = 0.116 * (0.45 + 0.55 * (bike.speed / 1.06));
             if (keys.left) bike.x -= steerSpeed;
             if (keys.right) bike.x += steerSpeed;
 
-            // Clamp within the curving road guardrails (scrape slows bike if riding the wall)
             if (!bike.inLoop) {
                 const roadCX = getRoadCenterX(bike.z);
                 const minX = roadCX - TRACK_HALF_W + 1.1;
@@ -1426,7 +1458,7 @@ function updatePhysics() {
                 bike.laneOffset = bike.x - roadCX;
             }
 
-            soundFX.updateEngine(bike.speed / 1.7, true);
+            soundFX.updateEngine(bike.speed / 1.38, true);
         } else {
             bike.aiDecisionTimer--;
             if (bike.aiDecisionTimer <= 0) {
@@ -1449,7 +1481,7 @@ function updatePhysics() {
             }
 
             const dLane = bike.targetLaneOffset - bike.laneOffset;
-            bike.laneOffset += Math.sign(dLane) * Math.min(Math.abs(dLane), 0.085);
+            bike.laneOffset += Math.sign(dLane) * Math.min(Math.abs(dLane), 0.068);
             bike.laneOffset = Math.max(-TRACK_HALF_W + 1.1, Math.min(TRACK_HALF_W - 1.1, bike.laneOffset));
 
             if (!bike.inLoop) {
@@ -1458,13 +1490,12 @@ function updatePhysics() {
 
             const targetCruise = effectiveMax * (0.88 + 0.12 * bike.skill);
             if (bike.speed < targetCruise) {
-                bike.speed += 0.022;
+                bike.speed += 0.018;
             } else {
                 bike.speed *= 0.985;
             }
         }
 
-        // Check entry into a literal 3D 360-degree vertical loop
         if (!bike.inLoop) {
             const loop = state.loops.find(lp => Math.abs(bike.z - lp.z) < 2.2);
             if (loop) {
@@ -1476,9 +1507,9 @@ function updatePhysics() {
 
         if (bike.inLoop) {
             const lp = bike.inLoop;
-            const minLoopSpeed = 0.85; // Smoothly cleared at half-speed cruise pace
+            const minLoopSpeed = 0.68;
             if (bike.speed >= minLoopSpeed || !bike.isPlayer) {
-                const arcSpeed = Math.max(bike.speed, 1.05);
+                const arcSpeed = Math.max(bike.speed, 0.84);
                 const angularStep = arcSpeed / lp.radius;
                 bike.loopAngle += angularStep;
 
@@ -1495,8 +1526,7 @@ function updatePhysics() {
                     if (bike.isPlayer) soundFX.loopComplete();
                 }
             } else {
-                // Too slow on the vertical wall: slide back down to entry
-                bike.loopAngle = Math.max(0, bike.loopAngle - 0.04);
+                bike.loopAngle = Math.max(0, bike.loopAngle - 0.032);
                 bike.y = lp.radius * (1 - Math.cos(bike.loopAngle));
                 bike.z = lp.z - lp.radius * Math.sin(bike.loopAngle);
                 if (bike.loopAngle <= 0.02) {
@@ -1511,15 +1541,14 @@ function updatePhysics() {
             bike.z -= bike.speed;
         }
 
-        // Hazard detection (Speed Strips & Spike Strips)
         if (!bike.inLoop) {
             state.hazards.forEach(h => {
                 if (Math.abs(bike.z - h.z) < h.halfLen && Math.abs(bike.x - h.x) < h.halfW) {
                     if (h.type === 'speed' && bike.boostTimer <= 140) {
-                        bike.boostTimer = 180; // 3 seconds (+30% speed)
+                        bike.boostTimer = 180;
                         if (bike.isPlayer) soundFX.speedBoost();
                     } else if (h.type === 'spike' && bike.flatTimer <= 180) {
-                        bike.flatTimer = 240; // 4 seconds (-30% speed, deflated tires)
+                        bike.flatTimer = 240;
                         applyDamage(bike, 5);
                         if (bike.isPlayer) soundFX.spikeHit();
                     }
@@ -1534,7 +1563,6 @@ function updatePhysics() {
         }
     });
 
-    // Bike-to-bike collisions (5% damage + clean lateral separation)
     for (let i = 0; i < state.bikes.length; i++) {
         for (let j = i + 1; j < state.bikes.length; j++) {
             const a = state.bikes[i];
@@ -1564,7 +1592,6 @@ function updatePhysics() {
         }
     }
 
-    // Update 3D smoke particles
     for (let i = state.smokeParticles.length - 1; i >= 0; i--) {
         const p = state.smokeParticles[i];
         p.mesh.position.y += p.vy;
@@ -1579,7 +1606,6 @@ function updatePhysics() {
 
     syncBikeMeshes();
 
-    // Advance level when player crosses the finish line
     const player = state.bikes[0];
     if (player && player.finished && state.isRunning) {
         state.level++;
@@ -1603,7 +1629,6 @@ function syncBikeMeshes() {
         const m = bike.model.mesh;
         m.position.set(bike.x, bike.y, bike.z);
 
-        // Rotate bike pitch 360 degrees as it climbs & inverts around the vertical loop
         if (bike.inLoop) {
             m.rotation.x = bike.loopAngle;
             m.rotation.z = 0;
@@ -1615,7 +1640,6 @@ function syncBikeMeshes() {
             m.rotation.z += (lean - m.rotation.z) * 0.2;
         }
 
-        // Spin wheels & flatten tires when punctured by spike strips
         bike.model.rearWheel.rotation.x -= bike.speed * 0.45;
         bike.model.frontWheel.rotation.x -= bike.speed * 0.45;
         const tireScaleY = bike.flatTimer > 0 ? 0.65 : 1.0;
@@ -1623,21 +1647,17 @@ function syncBikeMeshes() {
         bike.model.frontWheel.scale.set(1, tireScaleY, tireScaleY);
         bike.model.tireMat.color.setHex(bike.flatTimer > 0 ? 0x7f1d1d : 0x111827);
 
-        // Show speed boost exhaust flame
         bike.model.boostFlame.visible = bike.boostTimer > 0;
         if (bike.boostTimer > 0) {
             bike.model.boostFlame.scale.z = 0.85 + Math.sin(state.frames * 0.9) * 0.3;
         }
     });
 
-    // Unobstructed Upward/Behind Chase Camera
-    // Always keeps the player bike & rider in clear view—even inside 360° loops!
     const player = state.bikes[0];
     if (player) {
         camera.up.lerp(new THREE.Vector3(0, 1, 0), 0.25);
 
         if (player.inLoop) {
-            // Elevated behind-and-above chase view tracking the bike's height & loop progression
             const desiredPos = new THREE.Vector3(
                 player.x,
                 player.y + 6.2,
