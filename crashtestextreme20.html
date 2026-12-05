@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Crash Test Extreme 2.0 - IIHS Crash Facility</title>
-    <link rel="stylesheet" href="crashtestextreme20.css?v=20261205">
+    <link rel="stylesheet" href="crashtestextreme20.css?v=20261205b">
     <!-- Three.js 3D Engine -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
@@ -110,16 +110,19 @@
     <!-- Intermission / Workshop Modal -->
     <div id="workshopModal" class="overlay-modal">
         <div class="modal-card workshop-card">
-            <h2 id="workshopHeadline">TEST FACILITY INTERMISSION</h2>
-            <p class="workshop-subtext">Spend points to repair structural damage and treat occupants before the next trial.</p>
-            
-            <div class="workshop-balance">
-                <span>Available Funds:</span>
-                <strong id="shopPointsText">0 PTS</strong>
+            <div class="workshop-top-bar">
+                <div class="workshop-heading-group">
+                    <h2 id="workshopHeadline">TEST FACILITY INTERMISSION</h2>
+                    <p class="workshop-subtext">Spend points to repair structural damage and treat occupants before the next trial.</p>
+                </div>
+                <div class="workshop-balance">
+                    <span>Available Funds:</span>
+                    <strong id="shopPointsText">0 PTS</strong>
+                </div>
             </div>
 
-            <div class="shop-grid">
-                <div class="shop-item">
+            <div class="shop-grid" id="shopGrid">
+                <div class="shop-item shop-item-vehicle">
                     <div class="shop-info">
                         <strong>🧰 Rebuild Vehicle & Glass</strong>
                         <span>Restores 100% chassis and windows</span>
@@ -145,6 +148,6 @@
         </div>
     </div>
 
-    <script src="crashtestextreme20.js?v=20261205"></script>
+    <script src="crashtestextreme20.js?v=20261205b"></script>
 </body>
 </html>
