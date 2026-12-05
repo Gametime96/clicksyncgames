@@ -1,4 +1,365 @@
 // ==========================================
+// WEB AUDIO API SOUND ENGINE
+// ==========================================
+const SoundFX = (() => {
+    let ctx = null;
+    let isMuted = false;
+    let engineOsc = null;
+    let engineGain = null;
+    let noiseBuffer = null;
+
+    function init() {
+        if (!ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) {
+                ctx = new AudioCtx();
+                createNoiseBuffer();
+                setupEngineHum();
+            }
+        }
+        if (ctx && ctx.state === 'suspended' && !isMuted) {
+            ctx.resume().catch(() => {});
+        }
+    }
+
+    function createNoiseBuffer() {
+        if (!ctx) return;
+        const sampleRate = ctx.sampleRate;
+        const length = sampleRate * 1.5;
+        noiseBuffer = ctx.createBuffer(1, length, sampleRate);
+        const data = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < length; i++) {
+            data[i] = Math.random() * 2 - 1;
+        }
+    }
+
+    function setupEngineHum() {
+        if (!ctx || engineOsc) return;
+        engineOsc = ctx.createOscillator();
+        const filter = ctx.createBiquadFilter();
+        engineGain = ctx.createGain();
+
+        engineOsc.type = 'sawtooth';
+        engineOsc.frequency.value = 48;
+
+        filter.type = 'lowpass';
+        filter.frequency.value = 180;
+
+        engineGain.gain.value = 0.0;
+
+        engineOsc.connect(filter);
+        filter.connect(engineGain);
+        engineGain.connect(ctx.destination);
+        engineOsc.start();
+    }
+
+    function updateEngine(speedRatio, active) {
+        if (!ctx || !engineOsc || !engineGain) return;
+        const now = ctx.currentTime;
+        if (isMuted || !active || ctx.state !== 'running') {
+            engineGain.gain.setTargetAtTime(0, now, 0.08);
+            return;
+        }
+        const clamped = Math.min(1, Math.max(0, speedRatio));
+        const targetFreq = 46 + clamped * 92;
+        const targetGain = 0.025 + clamped * 0.045;
+        engineOsc.frequency.setTargetAtTime(targetFreq, now, 0.08);
+        engineGain.gain.setTargetAtTime(targetGain, now, 0.08);
+    }
+
+    function toggleMute() {
+        init();
+        isMuted = !isMuted;
+        const btn = document.getElementById('btnMute');
+        if (btn) {
+            btn.textContent = isMuted ? '🔇' : '🔊';
+            btn.classList.toggle('muted', isMuted);
+            btn.setAttribute('aria-label', isMuted ? 'Unmute Sound' : 'Mute Sound');
+        }
+        if (ctx && engineGain) {
+            if (isMuted) {
+                engineGain.gain.setTargetAtTime(0, ctx.currentTime, 0.03);
+            } else if (ctx.state === 'suspended') {
+                ctx.resume().catch(() => {});
+            }
+        }
+        if (!isMuted) {
+            playUiClick();
+        }
+        return isMuted;
+    }
+
+    function playUiClick() {
+        if (isMuted) return;
+        init();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(580, now);
+        osc.frequency.exponentialRampToValueAtTime(820, now + 0.06);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.07);
+    }
+
+    function playCoin() {
+        if (isMuted) return;
+        init();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        const osc1 = ctx.createOscillator();
+        const osc2 = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc1.type = 'triangle';
+        osc2.type = 'sine';
+
+        osc1.frequency.setValueAtTime(987.77, now); // B5
+        osc1.frequency.setValueAtTime(1318.51, now + 0.065); // E6
+
+        osc2.frequency.setValueAtTime(1975.53, now);
+        osc2.frequency.setValueAtTime(2637.02, now + 0.065);
+
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+
+        osc1.connect(gain);
+        osc2.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc1.start(now);
+        osc2.start(now);
+        osc1.stop(now + 0.28);
+        osc2.stop(now + 0.28);
+    }
+
+    function playJump() {
+        if (isMuted) return;
+        init();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(160, now);
+        osc.frequency.exponentialRampToValueAtTime(440, now + 0.18);
+
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.2);
+    }
+
+    function playTirePop() {
+        if (isMuted) return;
+        init();
+        if (!ctx || !noiseBuffer) return;
+        const now = ctx.currentTime;
+
+        // Sharp pop burst + air hiss
+        const noise = ctx.createBufferSource();
+        noise.buffer = noiseBuffer;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(1400, now);
+        filter.frequency.exponentialRampToValueAtTime(3200, now + 0.25);
+        filter.Q.value = 1.5;
+
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.24, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        noise.start(now);
+        noise.stop(now + 0.28);
+    }
+
+    function playBump() {
+        if (isMuted) return;
+        init();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(135, now);
+        osc.frequency.exponentialRampToValueAtTime(55, now + 0.14);
+
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.15);
+    }
+
+    function playWallHit() {
+        if (isMuted) return;
+        init();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(110, now);
+        osc.frequency.exponentialRampToValueAtTime(36, now + 0.24);
+
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.26);
+    }
+
+    function playCrashImpact() {
+        if (isMuted) return;
+        init();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        // Heavy low metal thud
+        const bassOsc = ctx.createOscillator();
+        const bassGain = ctx.createGain();
+        bassOsc.type = 'sawtooth';
+        bassOsc.frequency.setValueAtTime(125, now);
+        bassOsc.frequency.exponentialRampToValueAtTime(28, now + 0.42);
+        bassGain.gain.setValueAtTime(0.32, now);
+        bassGain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+        bassOsc.connect(bassGain);
+        bassGain.connect(ctx.destination);
+        bassOsc.start(now);
+        bassOsc.stop(now + 0.45);
+
+        // Metallic crunch + glass shatter noise
+        if (noiseBuffer) {
+            const noise = ctx.createBufferSource();
+            noise.buffer = noiseBuffer;
+
+            const highFilter = ctx.createBiquadFilter();
+            highFilter.type = 'highpass';
+            highFilter.frequency.setValueAtTime(1800, now);
+
+            const nGain = ctx.createGain();
+            nGain.gain.setValueAtTime(0.26, now);
+            nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+
+            noise.connect(highFilter);
+            highFilter.connect(nGain);
+            nGain.connect(ctx.destination);
+            noise.start(now);
+            noise.stop(now + 0.36);
+        }
+    }
+
+    function playRepair() {
+        if (isMuted) return;
+        init();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+        notes.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            const start = now + idx * 0.055;
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, start);
+            gain.gain.setValueAtTime(0.12, start);
+            gain.gain.exponentialRampToValueAtTime(0.001, start + 0.18);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(start);
+            osc.stop(start + 0.18);
+        });
+    }
+
+    function playTierComplete() {
+        if (isMuted) return;
+        init();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const notes = [440, 554.37, 659.25, 880]; // A major arpeggio
+        notes.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            const start = now + idx * 0.08;
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, start);
+            gain.gain.setValueAtTime(0.14, start);
+            gain.gain.exponentialRampToValueAtTime(0.001, start + 0.3);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(start);
+            osc.stop(start + 0.3);
+        });
+    }
+
+    function playGameOver() {
+        if (isMuted) return;
+        init();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const notes = [349.23, 311.13, 277.18, 220.0];
+        notes.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            const start = now + idx * 0.14;
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(freq, start);
+            gain.gain.setValueAtTime(0.12, start);
+            gain.gain.exponentialRampToValueAtTime(0.001, start + 0.25);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(start);
+            osc.stop(start + 0.25);
+        });
+    }
+
+    return {
+        init,
+        toggleMute,
+        updateEngine,
+        playUiClick,
+        playCoin,
+        playJump,
+        playTirePop,
+        playBump,
+        playWallHit,
+        playCrashImpact,
+        playRepair,
+        playTierComplete,
+        playGameOver
+    };
+})();
+
+// Unlock Web Audio on first user interaction
+['pointerdown', 'keydown'].forEach(evt => {
+    window.addEventListener(evt, () => SoundFX.init(), { once: true });
+});
+
+document.getElementById('btnMute').addEventListener('click', (e) => {
+    e.stopPropagation();
+    SoundFX.toggleMute();
+});
+
+// ==========================================
 // SCENE, CAMERA & LIGHTING INITIALIZATION
 // ==========================================
 const container = document.getElementById('webgl-container');
@@ -563,6 +924,7 @@ let gameState = 'DRIVE';
 let vehicleHealth = 100;
 let survivalTimer = 10.0;
 let activeFloatingTexts = [];
+let wallHitCooldown = 0;
 
 const keysPressed = {};
 let carVelocity = 0;
@@ -613,6 +975,7 @@ function initLevel(lvl) {
     rollVelocity = 0;
     hazardStunTimer = 0;
     hazardRecoilSpeed = 0;
+    wallHitCooldown = 0;
 
     for (let k in wheelRigMap) {
         wheelRigMap[k].popped = false;
@@ -660,6 +1023,7 @@ function initLevel(lvl) {
     document.getElementById('workshopModal').style.display = 'none';
     document.getElementById('gameOverModal').style.display = 'none';
     document.getElementById('pauseModal').style.display = 'none';
+    document.getElementById('btnPause').textContent = '⏸ Pause';
     document.getElementById('phaseDisplay').textContent = 'COLLECT COINS & EVADE';
 
     spawnCoins(20);
@@ -703,6 +1067,8 @@ function applyLocalizedDentAndGlassFracture(localHitPoint) {
 function triggerZeroInterceptionImpact(contactNormal) {
     if (hazardStunTimer > 0) return;
 
+    SoundFX.playCrashImpact();
+
     const invRot = vehicleRig.quaternion.clone().invert();
     const localHitPoint = crashCart.position.clone().sub(vehicleRig.position).applyQuaternion(invRot);
 
@@ -736,11 +1102,14 @@ function checkGameOver() {
     const allAxed = Object.values(seatData).every(s => !s.occupant || s.occupant.isAxed);
     if (vehicleHealth <= 0 || allAxed) {
         gameState = 'RESOLVED';
+        SoundFX.updateEngine(0, false);
+        SoundFX.playGameOver();
         document.getElementById('gameOverModal').style.display = 'flex';
     }
 }
 
 function triggerCoinCollection(worldPos) {
+    SoundFX.playCoin();
     totalPoints += 10;
     document.getElementById('scoreText').textContent = totalPoints;
 
@@ -787,6 +1156,8 @@ function spawnLevitatingDamage(worldPos, text) {
 
 function openWorkshop() {
     gameState = 'RESOLVED';
+    SoundFX.updateEngine(0, false);
+    SoundFX.playTierComplete();
     document.getElementById('shopPointsText').textContent = `${totalPoints} PTS`;
 
     const dummyList = document.getElementById('shopDummyList');
@@ -810,6 +1181,7 @@ function openWorkshop() {
             btn.disabled = totalPoints < 20 || s.occupant.health >= 100;
             btn.onclick = () => {
                 if (totalPoints >= 20 && s.occupant.health < 100) {
+                    SoundFX.playRepair();
                     totalPoints -= 20;
                     s.occupant.health = 100;
                     s.occupant.isAxed = false;
@@ -825,6 +1197,7 @@ function openWorkshop() {
     btnCar.disabled = totalPoints < 50 || (vehicleHealth >= 100 && Object.values(windowMap).every(w => !w.material.map));
     btnCar.onclick = () => {
         if (totalPoints >= 50) {
+            SoundFX.playRepair();
             totalPoints -= 50;
             vehicleHealth = 100;
             for (let winKey in windowMap) {
@@ -840,11 +1213,13 @@ function openWorkshop() {
 }
 
 document.getElementById('btnStartNextTier').onclick = () => {
+    SoundFX.playUiClick();
     if (currentLevel < 2) initLevel(2);
     else initLevel(1);
 };
 
 document.getElementById('btnRetryLevel').onclick = () => {
+    SoundFX.playUiClick();
     initLevel(currentLevel);
 };
 
@@ -879,6 +1254,8 @@ function updateUI() {
 function togglePause() {
     if (gameState === 'RESOLVED') return;
     isPaused = !isPaused;
+    SoundFX.playUiClick();
+    if (isPaused) SoundFX.updateEngine(0, false);
     document.getElementById('pauseModal').style.display = isPaused ? 'flex' : 'none';
     document.getElementById('btnPause').textContent = isPaused ? '▶ Resume' : '⏸ Pause';
 }
@@ -888,6 +1265,7 @@ const btnToggleTelemetry = document.getElementById('btnToggleTelemetry');
 const telemetryPanel = document.getElementById('telemetryPanel');
 
 btnToggleTelemetry.onclick = () => {
+    SoundFX.playUiClick();
     telemetryPanel.classList.toggle('mobile-visible');
 };
 
@@ -895,15 +1273,26 @@ btnToggleTelemetry.onclick = () => {
 // CONTROLS & BINDINGS (RELIABLE MULTI-TOUCH)
 // ==========================================
 window.addEventListener('keydown', (e) => {
-    if (e.key === 'p' || e.key === 'P') togglePause();
-    
+    if (e.repeat) return;
     const k = e.key.toLowerCase();
+
+    if (k === 'm') {
+        SoundFX.toggleMute();
+        return;
+    }
+
+    if (k === 'p') {
+        togglePause();
+        return;
+    }
+
     keysPressed[k] = true;
     keysPressed[e.code] = true;
 
-    if (e.key === ' ' && carYPos === 0) {
+    if (e.key === ' ' && carYPos === 0 && !isPaused && gameState === 'DRIVE') {
         e.preventDefault();
         carYVelocity = JUMP_IMPULSE;
+        SoundFX.playJump();
     }
 });
 
@@ -917,6 +1306,7 @@ document.getElementById('btnJump').addEventListener('pointerdown', (e) => {
     e.preventDefault();
     if (carYPos === 0 && !isPaused && gameState === 'DRIVE') {
         carYVelocity = JUMP_IMPULSE;
+        SoundFX.playJump();
     }
 });
 
@@ -1002,6 +1392,7 @@ function animate() {
     const delta = Math.min(clock.getDelta(), 0.1);
 
     if (isPaused) {
+        SoundFX.updateEngine(0, false);
         renderer.render(scene, camera);
         return;
     }
@@ -1017,6 +1408,8 @@ function animate() {
 
     if (gameState === 'DRIVE') {
         survivalTimer -= delta;
+        if (wallHitCooldown > 0) wallHitCooldown -= delta;
+
         document.getElementById('survivalTimerText').textContent = `${Math.max(0, survivalTimer).toFixed(1)}s`;
         if (survivalTimer <= 0) {
             openWorkshop();
@@ -1047,6 +1440,9 @@ function animate() {
             if (carVelocity > 0) carVelocity = Math.max(0, carVelocity - FRICTION * delta);
             else if (carVelocity < 0) carVelocity = Math.min(0, carVelocity + FRICTION * delta);
         }
+
+        // Update continuous engine hum proportional to speed
+        SoundFX.updateEngine(Math.abs(carVelocity) / BASE_MAX_SPEED, true);
 
         const fwdX = Math.sin(carAngle);
         const fwdZ = Math.cos(carAngle);
@@ -1092,6 +1488,7 @@ function animate() {
                             wheelRigMap[k].mesh.scale.set(1, 0.4, 1);
                             document.getElementById(`tire${k}`).className = 'tire-indicator popped';
                             document.getElementById(`tire${k}`).textContent = `${k}: POPPED`;
+                            SoundFX.playTirePop();
                         }
                     }
                 }
@@ -1104,6 +1501,7 @@ function animate() {
                 if (vehicleRig.position.distanceTo(bump.position) < 2.8) {
                     if (Math.abs(carVelocity) > 10.0 && carYPos === 0) {
                         carYVelocity = 6.5;
+                        SoundFX.playBump();
                     }
                 }
             });
@@ -1114,6 +1512,10 @@ function animate() {
             if (vehicleRig.position.distanceTo(wall.position) < 3.8) {
                 carVelocity = -carVelocity * 0.5;
                 vehicleHealth = Math.max(0, vehicleHealth - 5);
+                if (wallHitCooldown <= 0) {
+                    SoundFX.playWallHit();
+                    wallHitCooldown = 0.35;
+                }
                 updateUI();
                 checkGameOver();
             }
@@ -1198,6 +1600,8 @@ function animate() {
         }
 
         updateUI();
+    } else {
+        SoundFX.updateEngine(0, false);
     }
 
     for (let i = activeFloatingTexts.length - 1; i >= 0; i--) {
