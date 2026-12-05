@@ -11,17 +11,24 @@
 <body>
 
     <header>
-        <div class="brand">
-            <h1>Crash Test <span>Extreme 2.0</span></h1>
-            <span class="level-indicator" id="levelDisplay">TIER 1 / 7</span>
-            <div class="points-badge" id="pointsDisplay">
-                <span class="coin-icon">🪙</span>
-                <span id="scoreText">0</span> <small>PTS</small>
+        <div class="header-left">
+            <a href="index.html" class="btn-return-csg" title="Return to ClickSyncGames">
+                <span>Return to</span>
+                <img src="clicksyncgameslogo.jpeg" alt="ClickSyncGames Logo" class="csg-btn-logo">
+            </a>
+            <div class="brand">
+                <h1>Crash Test <span>Extreme 2.0</span></h1>
+                <span class="level-indicator" id="levelDisplay">TIER 1 / 7</span>
+                <div class="points-badge" id="pointsDisplay">
+                    <span class="coin-icon">🪙</span>
+                    <span id="scoreText">0</span> <small>PTS</small>
+                </div>
             </div>
         </div>
         <div class="header-controls">
             <div id="phaseDisplay" class="hud-phase">COLLECT COINS & EVADE</div>
             <button id="btnToggleTelemetry" class="btn-icon btn-hud-toggle" title="Toggle HUD">📊 HUD</button>
+            <button id="btnMute" class="btn-icon btn-sound" title="Mute / Unmute Sound (M)" aria-label="Mute or Unmute Sound">🔊</button>
             <button id="btnPause" class="btn-icon" title="Pause Game (P)">⏸ Pause</button>
         </div>
     </header>
