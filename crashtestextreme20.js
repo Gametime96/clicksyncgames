@@ -359,9 +359,18 @@ document.getElementById('btnMute').addEventListener('click', (e) => {
 // ==========================================
 // SCENE, CAMERA & LIGHTING INITIALIZATION
 // ==========================================
+const gameHeader = document.getElementById('gameHeader');
 const mainStage = document.getElementById('mainStage');
 const container = document.getElementById('webgl-container');
 const scene = new THREE.Scene();
+
+function syncHeaderHeight() {
+    if (!gameHeader) return;
+    const h = Math.round(gameHeader.getBoundingClientRect().height);
+    if (h > 0) {
+        document.documentElement.style.setProperty('--header-height', `${h}px`);
+    }
+}
 
 function getStageDimensions() {
     const rect = mainStage.getBoundingClientRect();
@@ -371,6 +380,7 @@ function getStageDimensions() {
     };
 }
 
+syncHeaderHeight();
 const initDims = getStageDimensions();
 const camera = new THREE.PerspectiveCamera(45, initDims.width / initDims.height, 0.1, 1000);
 const CAMERA_DISTANCE = 16.0;
@@ -1109,6 +1119,7 @@ function checkGameOver() {
     const allAxed = Object.values(seatData).every(s => !s.occupant || s.occupant.isAxed);
     if (vehicleHealth <= 0 || allAxed) {
         gameState = 'RESOLVED';
+        syncHeaderHeight();
         SoundFX.updateEngine(0, false);
         SoundFX.playGameOver();
         document.getElementById('gameOverModal').style.display = 'flex';
@@ -1164,6 +1175,7 @@ function spawnLevitatingDamage(worldPos, text) {
 
 function openWorkshop() {
     gameState = 'RESOLVED';
+    syncHeaderHeight();
     SoundFX.updateEngine(0, false);
     SoundFX.playTierComplete();
     document.getElementById('shopPointsText').textContent = `${totalPoints} PTS`;
@@ -1262,6 +1274,7 @@ function updateUI() {
 function togglePause() {
     if (gameState === 'RESOLVED') return;
     isPaused = !isPaused;
+    syncHeaderHeight();
     SoundFX.playUiClick();
     if (isPaused) SoundFX.updateEngine(0, false);
     document.getElementById('pauseModal').style.display = isPaused ? 'flex' : 'none';
@@ -1641,6 +1654,7 @@ function animate() {
 }
 
 function handleResize() {
+    syncHeaderHeight();
     const dims = getStageDimensions();
     camera.aspect = dims.width / dims.height;
     camera.updateProjectionMatrix();
@@ -1651,6 +1665,7 @@ function handleResize() {
 if (typeof ResizeObserver !== 'undefined') {
     const stageObserver = new ResizeObserver(() => handleResize());
     stageObserver.observe(mainStage);
+    if (gameHeader) stageObserver.observe(gameHeader);
 }
 
 window.addEventListener('resize', handleResize);
