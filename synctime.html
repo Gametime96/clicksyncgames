@@ -12,7 +12,7 @@
             --neon-cyan: #00f3ff;
             --neon-magenta: #ff00ea;
             --neon-yellow: #fffb00;
-            --text-main: #e5e7eb;
+            --text-main: #f3f4f6;
         }
 
         * {
@@ -29,10 +29,11 @@
             background-color: var(--bg-dark);
             color: var(--text-main);
             font-family: 'Courier New', Courier, monospace;
+            font-weight: bold;
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: flex-start;
+            justify-content: center;
             user-select: none;
             -webkit-user-select: none;
             -webkit-touch-callout: none;
@@ -58,7 +59,8 @@
         }
 
         .splash-title {
-            font-size: clamp(36px, 9vw, 68px);
+            font-size: clamp(40px, 10vw, 74px);
+            font-weight: bold;
             color: var(--neon-cyan);
             letter-spacing: 8px;
             margin: 0 0 24px 0;
@@ -69,12 +71,12 @@
         }
 
         .splash-logo {
-            max-width: min(260px, 65vw);
-            max-height: 140px;
+            max-width: min(280px, 70vw);
+            max-height: 150px;
             height: auto;
             border-radius: 10px;
-            border: 1px solid rgba(0, 243, 255, 0.45);
-            box-shadow: 0 0 25px rgba(0, 243, 255, 0.25);
+            border: 2px solid rgba(0, 243, 255, 0.55);
+            box-shadow: 0 0 25px rgba(0, 243, 255, 0.3);
             opacity: 0;
             animation: splashFadeIn 0.7s ease-out 1s forwards;
         }
@@ -84,79 +86,84 @@
             to { opacity: 1; transform: translateY(0) scale(1); }
         }
 
-        /* --- Top Navigation --- */
-        .top-nav {
-            width: 100%;
-            max-width: 900px;
-            padding: 8px 12px;
-            text-align: left;
+        /* --- Main Game Container --- */
+        #gameWrapper {
+            width: calc(100% - 12px);
+            max-width: 960px;
+            height: calc(100% - 12px);
+            max-height: 700px;
+            background-color: var(--panel-bg);
+            border: 2px solid #1a1a3a;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 0 50px rgba(0, 243, 255, 0.12);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* --- Unified Horizontal Header Bar --- */
+        #header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 7px 10px;
+            background: #111122;
+            border-bottom: 2px solid #2a2a4a;
+            font-size: clamp(12px, 2.7vw, 15px);
+            font-weight: bold;
+            flex-wrap: wrap;
+            gap: 6px 10px;
             flex-shrink: 0;
+            z-index: 150;
         }
 
         .back-link {
             color: var(--neon-cyan);
             text-decoration: none;
             font-weight: bold;
-            font-size: 14px;
-            text-shadow: 0 0 8px rgba(0,243,255,0.5);
+            font-size: clamp(11px, 2.4vw, 14px);
+            text-shadow: 0 0 8px rgba(0, 243, 255, 0.5);
             border: 1px solid var(--neon-cyan);
-            padding: 5px 12px;
+            padding: 3px 8px;
             border-radius: 4px;
-            display: inline-flex;
+            display: none;
             align-items: center;
-            gap: 8px;
+            gap: 6px;
             transition: all 0.2s;
-            background: rgba(10, 10, 26, 0.85);
+            background: rgba(10, 10, 26, 0.9);
+            white-space: nowrap;
+        }
+
+        .back-link.visible {
+            display: inline-flex;
         }
 
         .back-link:hover {
-            background: rgba(0, 243, 255, 0.12);
-            box-shadow: 0 0 15px rgba(0, 243, 255, 0.4);
+            background: rgba(0, 243, 255, 0.15);
+            box-shadow: 0 0 12px rgba(0, 243, 255, 0.45);
         }
 
         .back-link img {
-            height: 22px;
+            height: 20px;
             width: auto;
             border-radius: 3px;
             display: block;
         }
 
-        /* --- Main Game Container --- */
-        #gameWrapper {
-            width: calc(100% - 16px);
-            max-width: 900px;
-            flex: 1;
-            min-height: 0;
-            max-height: 650px;
-            margin-bottom: 10px;
-            background-color: var(--panel-bg);
-            border: 2px solid #1a1a3a;
-            border-radius: 8px;
+        .hud-stats {
             display: flex;
-            flex-direction: column;
-            box-shadow: 0 0 50px rgba(0, 243, 255, 0.1);
-            position: relative;
-            overflow: hidden;
-        }
-
-        #header {
-            display: flex;
-            justify-content: space-between;
             align-items: center;
-            padding: 8px 12px;
-            background: #111122;
-            border-bottom: 2px solid #2a2a4a;
-            font-size: clamp(11px, 2.6vw, 14px);
-            font-weight: bold;
+            justify-content: center;
             flex-wrap: wrap;
-            gap: 6px 10px;
-            flex-shrink: 0;
+            gap: 6px 14px;
+            font-weight: bold;
         }
 
         .header-controls {
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: 8px;
         }
 
         .stat { color: var(--neon-cyan); text-shadow: 0 0 8px var(--neon-cyan); }
@@ -165,24 +172,41 @@
 
         .hud-btn {
             background: transparent;
-            color: #9ca3af;
+            color: #d1d5db;
             border: 1px solid #9ca3af;
             padding: 4px 10px;
             border-radius: 4px;
             cursor: pointer;
             font-family: inherit;
-            font-size: clamp(11px, 2.4vw, 13px);
+            font-size: clamp(12px, 2.5vw, 14px);
             font-weight: bold;
             transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
         }
         .hud-btn:hover { background: #9ca3af; color: #000; }
-        .hud-btn.sound-active {
-            color: var(--neon-cyan);
+
+        .sound-icon-btn {
+            padding: 4px 8px;
             border-color: var(--neon-cyan);
+            color: var(--neon-cyan);
+            min-width: 36px;
+            height: 30px;
         }
-        .hud-btn.sound-active:hover {
-            background: var(--neon-cyan);
-            color: #000;
+        .sound-icon-btn:hover {
+            background: rgba(0, 243, 255, 0.16);
+            color: var(--neon-cyan);
+        }
+        .sound-icon-btn.is-muted {
+            border-color: #ef4444;
+            color: #9ca3af;
+        }
+        .sound-icon-btn .mute-slash {
+            display: none;
+        }
+        .sound-icon-btn.is-muted .mute-slash {
+            display: block;
         }
 
         #canvasContainer {
@@ -199,55 +223,62 @@
             height: 100%;
         }
 
-        /* --- System Screens (Zero Scroll) --- */
+        /* --- System Screens (Tightened Layout, Larger Bold Text) --- */
         .overlay-screen {
             position: absolute;
             inset: 0;
-            background: rgba(5, 5, 16, 0.96);
+            background: rgba(5, 5, 16, 0.97);
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
             z-index: 100;
             overflow: hidden;
-            padding: 12px;
+            padding: 10px 12px;
         }
 
         .overlay-inner {
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: space-between;
+            justify-content: center;
+            gap: clamp(8px, 1.8vh, 14px);
             width: 100%;
             height: 100%;
-            max-height: 540px;
             box-sizing: border-box;
         }
 
         .overlay-screen h1 {
-            font-size: clamp(26px, 6vw, 38px);
+            font-size: clamp(30px, 6.8vw, 44px);
+            font-weight: bold;
             color: var(--neon-cyan);
             letter-spacing: 5px;
             margin: 0;
             text-shadow: 0 0 20px var(--neon-cyan);
             text-align: center;
+            line-height: 1.05;
         }
 
         .overlay-screen p.subtitle {
-            font-size: clamp(12px, 2.8vw, 14px);
-            color: #9ca3af;
+            font-size: clamp(14px, 3.2vw, 17px);
+            font-weight: bold;
+            color: #e5e7eb;
             text-align: center;
-            max-width: 640px;
-            line-height: 1.4;
-            margin: 6px 0 8px 0;
+            max-width: 720px;
+            line-height: 1.35;
+            margin: 4px 0 0 0;
+        }
+
+        .subtitle-highlight {
+            color: var(--neon-yellow);
+            display: block;
+            margin-top: 2px;
         }
 
         /* --- Paginated Instructions --- */
         .tutorial-pages {
             width: 100%;
-            max-width: 680px;
-            flex: 1;
-            min-height: 0;
+            max-width: 720px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -271,33 +302,33 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* --- CSS Mechanics Visual Guide --- */
+        /* --- CSS Mechanics Visual Guide (Thick Bold Close Arrows) --- */
         .visual-guide {
             display: flex;
             flex-wrap: nowrap;
             justify-content: space-evenly;
             align-items: center;
             width: 100%;
-            max-width: 560px;
+            max-width: 660px;
             background: #0a0a1a;
-            border: 1px solid #2a2a4a;
+            border: 2px solid #2a2a4a;
             border-radius: 8px;
-            padding: 12px 10px;
-            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.5);
-            gap: 12px;
+            padding: 12px 14px;
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.6);
+            gap: 14px;
         }
 
         .vg-col {
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 4px;
+            gap: 2px;
         }
 
         .vg-enemy-row {
             flex-direction: row;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
         }
 
         .vg-player {
@@ -305,12 +336,12 @@
             flex-direction: column;
             align-items: center;
             transform: rotate(60deg);
-            margin: 6px 0;
+            margin: 2px 0;
         }
 
         .vg-core {
-            width: 26px;
-            height: 26px;
+            width: 30px;
+            height: 30px;
             border-radius: 50%;
             background: #0a0a1a;
             border: 4px solid var(--neon-cyan);
@@ -322,56 +353,70 @@
 
         .vg-core::after {
             content: '';
-            width: 10px;
-            height: 10px;
+            width: 12px;
+            height: 12px;
             background: var(--neon-yellow);
             border-radius: 50%;
         }
 
         .vg-tether {
-            width: 6px;
-            height: 54px;
+            width: 7px;
+            height: 60px;
             background: var(--neon-cyan);
-            box-shadow: 0 0 10px var(--neon-cyan);
+            box-shadow: 0 0 12px var(--neon-cyan);
             margin: -2px 0;
             z-index: 1;
         }
 
         .vg-enemy-shape {
-            width: 26px;
-            height: 26px;
+            width: 30px;
+            height: 30px;
             background: var(--neon-magenta);
-            box-shadow: 0 0 15px var(--neon-magenta);
+            box-shadow: 0 0 16px var(--neon-magenta);
             transform: rotate(45deg);
             flex-shrink: 0;
         }
 
         .vg-label {
-            font-size: clamp(11px, 2.6vw, 13px);
+            font-size: clamp(13px, 3vw, 16px);
             font-weight: bold;
             letter-spacing: 0.5px;
             text-align: center;
             font-family: inherit;
+            line-height: 1.15;
         }
 
-        .vg-label span {
+        .vg-arrow-svg {
             display: block;
-            font-size: 16px;
-            margin: 1px 0;
+            width: 28px;
+            height: 28px;
         }
 
-        .vg-label-core { color: var(--neon-yellow); }
-        .vg-label-core span { transform: translateX(20px); }
-        .vg-label-tether { color: var(--neon-cyan); }
+        .vg-label-core {
+            color: var(--neon-yellow);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .vg-label-core .vg-arrow-svg {
+            transform: translateX(22px) translateY(2px);
+        }
+
+        .vg-label-tether {
+            color: var(--neon-cyan);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .vg-label-tether .vg-arrow-svg {
+            transform: translateY(-4px);
+        }
+
         .vg-label-enemy {
             color: var(--neon-magenta);
             display: flex;
             align-items: center;
-            gap: 8px;
-        }
-        .vg-label-enemy span {
-            display: inline;
-            margin: 0;
+            gap: 6px;
         }
 
         /* --- Instruction Cards for Pages 2 & 3 --- */
@@ -380,56 +425,58 @@
             flex-direction: column;
             gap: 10px;
             width: 100%;
-            max-width: 560px;
+            max-width: 660px;
         }
 
         .guide-step {
             background: #111122;
-            padding: 12px 14px;
+            padding: 12px 16px;
             border-radius: 8px;
             text-align: center;
-            border: 1px solid #2a2a4a;
+            border: 2px solid #2a2a4a;
         }
 
         .guide-step b.card-title {
-            font-size: clamp(13px, 3vw, 15px);
+            font-size: clamp(16px, 3.6vw, 19px);
+            font-weight: bold;
             display: block;
-            margin-bottom: 5px;
+            margin-bottom: 6px;
             letter-spacing: 1px;
         }
 
         .guide-step p {
-            font-size: clamp(12px, 2.8vw, 13px);
-            color: #d1d5db;
+            font-size: clamp(14px, 3.2vw, 16px);
+            font-weight: bold;
+            color: #f3f4f6;
             margin: 4px 0;
-            line-height: 1.45;
+            line-height: 1.4;
         }
 
-        /* --- Page Navigation Controls --- */
+        /* --- Page Navigation Controls (Enlarged & Bold) --- */
         .page-nav-bar {
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 12px;
-            margin: 8px 0;
+            gap: 14px;
+            margin: 2px 0;
         }
 
         .page-btn {
             background: #111122;
             color: var(--neon-cyan);
-            border: 1px solid var(--neon-cyan);
-            padding: 6px 14px;
-            border-radius: 4px;
+            border: 2px solid var(--neon-cyan);
+            padding: 8px 18px;
+            border-radius: 5px;
             font-family: inherit;
-            font-size: 13px;
+            font-size: clamp(15px, 3.5vw, 18px);
             font-weight: bold;
             cursor: pointer;
             transition: all 0.2s;
         }
 
         .page-btn:hover:not(:disabled) {
-            background: rgba(0, 243, 255, 0.15);
-            box-shadow: 0 0 10px rgba(0, 243, 255, 0.35);
+            background: rgba(0, 243, 255, 0.18);
+            box-shadow: 0 0 12px rgba(0, 243, 255, 0.4);
         }
 
         .page-btn:disabled {
@@ -440,24 +487,25 @@
         }
 
         .page-indicator {
-            font-size: 13px;
-            color: #9ca3af;
+            font-size: clamp(15px, 3.5vw, 18px);
+            color: #ffffff;
             font-weight: bold;
-            min-width: 95px;
+            min-width: 125px;
             text-align: center;
         }
 
         .start-btn {
-            padding: 11px 28px;
-            font-size: clamp(15px, 3.5vw, 18px);
+            padding: 12px 32px;
+            font-size: clamp(17px, 4vw, 21px);
             background: var(--neon-cyan);
             color: #000;
             border: none;
             cursor: pointer;
             font-weight: bold;
             font-family: inherit;
-            border-radius: 4px;
+            border-radius: 5px;
             text-transform: uppercase;
+            letter-spacing: 1px;
             transition: 0.2s;
             flex-shrink: 0;
         }
@@ -485,19 +533,21 @@
 
         /* Landscape mobile compact adjustments */
         @media (max-height: 460px) {
-            .top-nav { padding: 4px 10px; }
-            .back-link { padding: 3px 8px; font-size: 12px; }
-            .back-link img { height: 18px; }
-            #gameWrapper { margin-bottom: 4px; }
-            #header { padding: 4px 10px; }
-            .overlay-screen { padding: 6px; }
-            .overlay-screen h1 { font-size: 22px; }
-            .overlay-screen p.subtitle { margin: 2px 0 4px 0; font-size: 11px; }
-            .visual-guide { padding: 6px; }
-            .vg-tether { height: 38px; }
-            .guide-step { padding: 7px 10px; }
-            .page-nav-bar { margin: 4px 0; }
-            .start-btn { padding: 7px 20px; font-size: 14px; }
+            #gameWrapper { height: calc(100% - 6px); width: calc(100% - 6px); }
+            #header { padding: 4px 8px; }
+            .overlay-screen { padding: 6px 8px; }
+            .overlay-inner { gap: 4px; }
+            .overlay-screen h1 { font-size: 24px; }
+            .overlay-screen p.subtitle { font-size: 12px; margin-top: 2px; }
+            .visual-guide { padding: 6px 10px; }
+            .vg-tether { height: 40px; }
+            .vg-core, .vg-enemy-shape { width: 22px; height: 22px; }
+            .guide-step { padding: 6px 10px; }
+            .guide-step b.card-title { font-size: 14px; margin-bottom: 2px; }
+            .guide-step p { font-size: 12px; margin: 2px 0; }
+            .page-btn { padding: 4px 12px; font-size: 13px; }
+            .page-indicator { font-size: 13px; min-width: 100px; }
+            .start-btn { padding: 7px 22px; font-size: 15px; }
         }
     </style>
 </head>
@@ -509,22 +559,30 @@
         <img src="clicksyncgameslogo.jpeg" alt="ClickSyncGames Logo" class="splash-logo">
     </div>
 
-    <!-- Top Navigation with Return to + Logo -->
-    <div class="top-nav">
-        <a href="index.html" class="back-link">
-            <span>Return to</span>
-            <img src="clicksyncgameslogo.jpeg" alt="ClickSyncGames">
-        </a>
-    </div>
-
     <div id="gameWrapper">
+        <!-- Unified Top Bar: Return button appears only after entering the game -->
         <div id="header">
-            <div>LEVEL: <span id="uiLevel" class="stat">1</span>/12</div>
-            <div>TIME: <span id="uiTime" class="stat">00:30</span></div>
-            <div>SCORE: <span id="uiEnergy" class="stat-good">0</span></div>
-            <div>INTEGRITY: <span id="uiIntegrity" class="stat-bad">100</span>%</div>
+            <a href="index.html" id="returnLink" class="back-link">
+                <span>Return to</span>
+                <img src="clicksyncgameslogo.jpeg" alt="ClickSyncGames">
+            </a>
+
+            <div class="hud-stats">
+                <div>LEVEL: <span id="uiLevel" class="stat">1</span>/12</div>
+                <div>TIME: <span id="uiTime" class="stat">00:30</span></div>
+                <div>SCORE: <span id="uiEnergy" class="stat-good">0</span></div>
+                <div>INTEGRITY: <span id="uiIntegrity" class="stat-bad">100</span>%</div>
+            </div>
+
             <div class="header-controls">
-                <button id="muteBtn" class="hud-btn sound-active" title="Toggle Sound (M)">SOUND: ON</button>
+                <button id="muteBtn" class="hud-btn sound-icon-btn" title="Toggle Sound (M)" aria-label="Toggle Sound">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                        <line class="mute-slash" x1="2" y1="22" x2="22" y2="2" stroke="#ff1e42" stroke-width="3.2"></line>
+                    </svg>
+                </button>
                 <button id="pauseBtn" class="hud-btn">PAUSE (P)</button>
             </div>
         </div>
@@ -538,25 +596,43 @@
             <div class="overlay-inner">
                 <div>
                     <h1>SYNCTIME</h1>
-                    <p class="subtitle">Survive 12 progressive levels (30s each). Your pointer is the center point.<br><b>Endpoints are vulnerable. Center line is lethal.</b></p>
+                    <p class="subtitle">Survive 12 progressive levels (30s each). Your pointer is the center point.<span class="subtitle-highlight">Endpoints are vulnerable. Center line is lethal.</span></p>
                 </div>
 
                 <div class="tutorial-pages">
-                    <!-- Page 1: Visual Diagram -->
+                    <!-- Page 1: Visual Diagram with Bold Close Arrows -->
                     <div class="tutorial-page active" data-page="1">
                         <div class="visual-guide">
                             <div class="vg-col">
-                                <div class="vg-label vg-label-core">CORES (Vulnerable)<br><span>↓</span></div>
+                                <div class="vg-label vg-label-core">
+                                    <span>CORES (Vulnerable)</span>
+                                    <svg class="vg-arrow-svg" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+                                        <line x1="14" y1="3" x2="14" y2="23"></line>
+                                        <polyline points="6 15 14 23 22 15"></polyline>
+                                    </svg>
+                                </div>
                                 <div class="vg-player">
                                     <div class="vg-core"></div>
                                     <div class="vg-tether"></div>
                                     <div class="vg-core"></div>
                                 </div>
-                                <div class="vg-label vg-label-tether"><span>↑</span><br>TETHER (Lethal)</div>
+                                <div class="vg-label vg-label-tether">
+                                    <svg class="vg-arrow-svg" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+                                        <line x1="14" y1="25" x2="14" y2="5"></line>
+                                        <polyline points="6 13 14 5 22 13"></polyline>
+                                    </svg>
+                                    <span>TETHER (Lethal)</span>
+                                </div>
                             </div>
                     
                             <div class="vg-col vg-enemy-row">
-                                <div class="vg-label vg-label-enemy">ENEMY (Target) <span>→</span></div>
+                                <div class="vg-label vg-label-enemy">
+                                    <span>ENEMY (Target)</span>
+                                    <svg class="vg-arrow-svg" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+                                        <line x1="3" y1="14" x2="23" y2="14"></line>
+                                        <polyline points="15 6 23 14 15 22"></polyline>
+                                    </svg>
+                                </div>
                                 <div class="vg-enemy-shape"></div>
                             </div>
                         </div>
@@ -581,10 +657,10 @@
                         <div class="page-cards">
                             <div class="guide-step">
                                 <b class="card-title" style="color: var(--neon-yellow);">CONTROLS & AUDIO</b>
-                                <p><b>Mouse / Touch Drag:</b> Move Center Point</p>
-                                <p><b>Click / Tap:</b> Reverse Spin Direction</p>
-                                <p><b>Spacebar (Hold):</b> Expand Tether Radius</p>
-                                <p><b>P / M Keys:</b> Pause Game / Mute Audio</p>
+                                <p>Desktop: Move Cursor to Aim Center Point</p>
+                                <p>Mobile: Drag Finger (Tether Hovers Above Finger)</p>
+                                <p>Click / Tap: Reverse Spin Direction</p>
+                                <p>Spacebar (Hold): Expand Tether Radius</p>
                             </div>
                         </div>
                     </div>
@@ -614,8 +690,8 @@
         <div id="gameOverScreen" class="overlay-screen" style="display: none;">
             <div class="overlay-inner center-screen-inner">
                 <h1 style="color: var(--neon-magenta); text-shadow: 0 0 20px var(--neon-magenta);">SYSTEM BREACH</h1>
-                <p style="color: #9ca3af; text-align: center; margin: 0;">Integrity compromised.</p>
-                <p id="survivalText" style="color: var(--neon-cyan); font-size: 22px; text-align: center; margin: 6px 0;">Reached Level: 1</p>
+                <p style="color: #e5e7eb; font-size: 18px; text-align: center; margin: 0;">Integrity compromised.</p>
+                <p id="survivalText" style="color: var(--neon-cyan); font-size: 24px; text-align: center; margin: 4px 0;">Reached Level: 1</p>
                 <button class="start-btn" id="restartBtn" style="background: var(--neon-magenta);">Reboot Sequence</button>
             </div>
         </div>
@@ -623,8 +699,8 @@
         <div id="victoryScreen" class="overlay-screen" style="display: none;">
             <div class="overlay-inner center-screen-inner">
                 <h1 style="color: var(--neon-cyan); text-shadow: 0 0 20px var(--neon-cyan);">SYNC COMPLETE</h1>
-                <p style="color: #9ca3af; text-align: center; margin: 0;">You have mastered the dual-core mechanics and survived all 12 levels.</p>
-                <p id="finalScoreText" style="color: var(--neon-yellow); font-size: 22px; text-align: center; margin: 6px 0;">Final Score: 0</p>
+                <p style="color: #e5e7eb; font-size: 18px; text-align: center; margin: 0;">You mastered the dual-core mechanics and survived all 12 levels.</p>
+                <p id="finalScoreText" style="color: var(--neon-yellow); font-size: 24px; text-align: center; margin: 4px 0;">Final Score: 0</p>
                 <button class="start-btn" id="playAgainBtn">Play Again</button>
             </div>
         </div>
@@ -634,7 +710,7 @@
         // --- SPLASH SCREEN SEQUENCE ---
         // 0s: SYNCTIME fades in
         // 1s: clicksyncgameslogo.jpeg fades in beneath it
-        // +2s later (at 3.0s total): fades out to reveal the game screen
+        // +2s later (at 3.0s total): fades out to reveal instructions
         window.addEventListener('DOMContentLoaded', () => {
             const splash = document.getElementById('splashScreen');
             setTimeout(() => {
@@ -712,11 +788,9 @@
                     isMuted = !isMuted;
                     const muteBtn = document.getElementById('muteBtn');
                     if (isMuted) {
-                        muteBtn.textContent = 'MUTED';
-                        muteBtn.classList.remove('sound-active');
+                        muteBtn.classList.add('is-muted');
                     } else {
-                        muteBtn.textContent = 'SOUND: ON';
-                        muteBtn.classList.add('sound-active');
+                        muteBtn.classList.remove('is-muted');
                         ensureCtx();
                         this.uiClick();
                     }
@@ -760,10 +834,31 @@
 
         document.getElementById('muteBtn').addEventListener('click', () => soundFX.toggleMute());
 
-        // --- CANVAS & GAME STATE ---
+        // --- CANVAS & RESPONSIVE ASPECT-LOCKED SIZING ---
+        // Prevents mobile portrait stretching so tether radius stays uniform on desktop and mobile
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
+        const canvasContainer = document.getElementById('canvasContainer');
 
+        function syncCanvasResolution() {
+            const rect = canvasContainer.getBoundingClientRect();
+            if (!rect.width || !rect.height) return;
+
+            const oldW = canvas.width || rect.width;
+            const oldH = canvas.height || rect.height;
+
+            const newW = Math.round(rect.width);
+            const newH = Math.round(rect.height);
+
+            if (canvas.width !== newW || canvas.height !== newH) {
+                canvas.width = newW;
+                canvas.height = newH;
+                state.mouseX = (state.mouseX / oldW) * newW;
+                state.mouseY = (state.mouseY / oldH) * newH;
+            }
+        }
+
+        // --- GAME STATE ---
         const state = {
             isRunning: false,
             isTransitioning: false,
@@ -775,8 +870,8 @@
             levelFrames: 0,
             isExpanded: false,
 
-            mouseX: canvas.width / 2,
-            mouseY: canvas.height / 2,
+            mouseX: 450,
+            mouseY: 294,
             angle: 0,
             spinSpeed: 0.05,
             spinDirection: 1,
@@ -791,27 +886,47 @@
         const FRAMES_PER_LEVEL = 1800;
         let animationId = null;
 
+        // Touch offset in screen pixels so the tether always stays clearly above the finger/thumb
+        const TOUCH_OFFSET_Y = 95;
+
+        if (window.ResizeObserver) {
+            new ResizeObserver(() => syncCanvasResolution()).observe(canvasContainer);
+        } else {
+            window.addEventListener('resize', syncCanvasResolution);
+        }
+        syncCanvasResolution();
+
         // --- UI ELEMENTS ---
         const uiLevel = document.getElementById('uiLevel');
         const uiTime = document.getElementById('uiTime');
         const uiEnergy = document.getElementById('uiEnergy');
         const uiIntegrity = document.getElementById('uiIntegrity');
+        const returnLink = document.getElementById('returnLink');
 
         // --- INPUT HANDLING ---
-        canvas.addEventListener('pointermove', (e) => {
+        function updatePointerPosition(e) {
             const rect = canvas.getBoundingClientRect();
             const scaleX = canvas.width / rect.width;
             const scaleY = canvas.height / rect.height;
-            state.mouseX = (e.clientX - rect.left) * scaleX;
-            state.mouseY = (e.clientY - rect.top) * scaleY;
+
+            const rawX = (e.clientX - rect.left) * scaleX;
+            let rawY = (e.clientY - rect.top) * scaleY;
+
+            // On mobile/touch input, keep tether strictly above the player's finger/thumb
+            if (e.pointerType === 'touch') {
+                rawY = rawY - (TOUCH_OFFSET_Y * scaleY);
+            }
+
+            state.mouseX = Math.max(0, Math.min(canvas.width, rawX));
+            state.mouseY = Math.max(0, Math.min(canvas.height, rawY));
+        }
+
+        canvas.addEventListener('pointermove', (e) => {
+            updatePointerPosition(e);
         });
 
         canvas.addEventListener('pointerdown', (e) => {
-            const rect = canvas.getBoundingClientRect();
-            const scaleX = canvas.width / rect.width;
-            const scaleY = canvas.height / rect.height;
-            state.mouseX = (e.clientX - rect.left) * scaleX;
-            state.mouseY = (e.clientY - rect.top) * scaleY;
+            updatePointerPosition(e);
 
             if (state.isRunning && !state.isPaused && !state.isTransitioning) {
                 state.spinDirection *= -1;
@@ -875,6 +990,11 @@
             document.getElementById('victoryScreen').style.display = 'none';
             document.getElementById('pauseScreen').style.display = 'none';
 
+            // Reveal the "Return to ClickSyncGames" button in the HUD bar once the game starts
+            returnLink.classList.add('visible');
+
+            syncCanvasResolution();
+
             if (animationId) {
                 cancelAnimationFrame(animationId);
             }
@@ -906,11 +1026,11 @@
             const screen = document.getElementById('levelTransitionScreen');
             const contentBox = document.getElementById('transitionContent');
 
-            let html = `<h2 class="fade-in-first" style="color: #9ca3af; letter-spacing: 4px; font-size: clamp(20px, 4.5vw, 28px); margin: 0;">Now entering</h2>`;
-            html += `<h1 class="fade-in-second" style="color: var(--neon-yellow); text-shadow: 0 0 20px var(--neon-yellow); font-size: clamp(42px, 10vw, 64px); margin: 0;">Level ${level}</h1>`;
+            let html = `<h2 class="fade-in-first" style="color: #d1d5db; letter-spacing: 4px; font-size: clamp(22px, 5vw, 32px); margin: 0;">Now entering</h2>`;
+            html += `<h1 class="fade-in-second" style="color: var(--neon-yellow); text-shadow: 0 0 20px var(--neon-yellow); font-size: clamp(46px, 11vw, 70px); margin: 0;">Level ${level}</h1>`;
 
             if (level === 12) {
-                html += `<h2 class="fade-in-second" style="color: var(--neon-cyan); text-shadow: 0 0 15px var(--neon-cyan); font-size: clamp(20px, 4.5vw, 32px); margin: 8px 0 0 0;">Final level. Good luck!</h2>`;
+                html += `<h2 class="fade-in-second" style="color: var(--neon-cyan); text-shadow: 0 0 15px var(--neon-cyan); font-size: clamp(22px, 5vw, 34px); margin: 8px 0 0 0;">Final level. Good luck!</h2>`;
             }
 
             contentBox.innerHTML = html;
@@ -1076,7 +1196,7 @@
 
             ctx.beginPath();
             ctx.arc(state.mouseX, state.mouseY, 4, 0, Math.PI * 2);
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.2)';
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
             ctx.fill();
 
             ctx.beginPath();
