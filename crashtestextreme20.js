@@ -166,7 +166,6 @@ const SoundFX = (() => {
         if (!ctx || !noiseBuffer) return;
         const now = ctx.currentTime;
 
-        // Sharp pop burst + air hiss
         const noise = ctx.createBufferSource();
         noise.buffer = noiseBuffer;
 
@@ -235,7 +234,6 @@ const SoundFX = (() => {
         if (!ctx) return;
         const now = ctx.currentTime;
 
-        // Heavy low metal thud
         const bassOsc = ctx.createOscillator();
         const bassGain = ctx.createGain();
         bassOsc.type = 'sawtooth';
@@ -248,7 +246,6 @@ const SoundFX = (() => {
         bassOsc.start(now);
         bassOsc.stop(now + 0.45);
 
-        // Metallic crunch + glass shatter noise
         if (noiseBuffer) {
             const noise = ctx.createBufferSource();
             noise.buffer = noiseBuffer;
@@ -362,10 +359,20 @@ document.getElementById('btnMute').addEventListener('click', (e) => {
 // ==========================================
 // SCENE, CAMERA & LIGHTING INITIALIZATION
 // ==========================================
+const mainStage = document.getElementById('mainStage');
 const container = document.getElementById('webgl-container');
 const scene = new THREE.Scene();
 
-const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+function getStageDimensions() {
+    const rect = mainStage.getBoundingClientRect();
+    return {
+        width: Math.max(1, Math.round(rect.width || window.innerWidth)),
+        height: Math.max(1, Math.round(rect.height || window.innerHeight))
+    };
+}
+
+const initDims = getStageDimensions();
+const camera = new THREE.PerspectiveCamera(45, initDims.width / initDims.height, 0.1, 1000);
 const CAMERA_DISTANCE = 16.0;
 const CAMERA_HEIGHT = 7.8;
 let orbitTheta = 0;
@@ -380,7 +387,7 @@ function updateCameraPosition() {
 }
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
-renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setSize(initDims.width, initDims.height);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -1030,6 +1037,7 @@ function initLevel(lvl) {
     installOccupants();
     updateUI();
     updateCameraPosition();
+    handleResize();
 }
 
 function applyLocalizedDentAndGlassFracture(localHitPoint) {
@@ -1117,16 +1125,17 @@ function triggerCoinCollection(worldPos) {
     el.textContent = '+10 PTS';
     document.getElementById('floatingLayer').appendChild(el);
 
+    const stageRect = mainStage.getBoundingClientRect();
     const screenPos = worldPos.clone().project(camera);
-    const startX = (screenPos.x * 0.5 + 0.5) * window.innerWidth;
-    const startY = (-(screenPos.y * 0.5) + 0.5) * window.innerHeight;
+    const startX = (screenPos.x * 0.5 + 0.5) * stageRect.width;
+    const startY = (-(screenPos.y * 0.5) + 0.5) * stageRect.height;
     el.style.left = `${startX}px`;
     el.style.top = `${startY}px`;
 
     const pointsBadge = document.getElementById('pointsDisplay');
     const badgeRect = pointsBadge.getBoundingClientRect();
-    const targetX = badgeRect.left + badgeRect.width / 2;
-    const targetY = badgeRect.top + badgeRect.height / 2;
+    const targetX = badgeRect.left - stageRect.left + badgeRect.width / 2;
+    const targetY = Math.max(12, badgeRect.top - stageRect.top + badgeRect.height / 2);
 
     requestAnimationFrame(() => {
         el.style.left = `${targetX}px`;
@@ -1405,6 +1414,8 @@ function animate() {
         if (!c.collected) c.mesh.rotation.y += 1.8 * delta;
     });
 
+    const stageDims = getStageDimensions();
+
     if (gameState === 'DRIVE') {
         survivalTimer -= delta;
         if (wallHitCooldown > 0) wallHitCooldown -= delta;
@@ -1440,7 +1451,6 @@ function animate() {
             else if (carVelocity < 0) carVelocity = Math.min(0, carVelocity + FRICTION * delta);
         }
 
-        // Update continuous engine hum proportional to speed
         SoundFX.updateEngine(Math.abs(carVelocity) / BASE_MAX_SPEED, true);
 
         const fwdX = Math.sin(carAngle);
@@ -1528,8 +1538,8 @@ function animate() {
         if (currentDist < 22.0 && hazardStunTimer <= 0) {
             beacon.style.display = 'block';
             const screenPos = crashCart.position.clone().add(new THREE.Vector3(0, 2.5, 0)).project(camera);
-            const x = (screenPos.x * 0.5 + 0.5) * window.innerWidth;
-            const y = (-(screenPos.y * 0.5) + 0.5) * window.innerHeight;
+            const x = (screenPos.x * 0.5 + 0.5) * stageDims.width;
+            const y = (-(screenPos.y * 0.5) + 0.5) * stageDims.height;
             beacon.style.left = `${x}px`;
             beacon.style.top = `${y}px`;
         } else {
@@ -1609,8 +1619,8 @@ function animate() {
         ft.worldPos.y += delta * 0.8;
 
         const screenPos = ft.worldPos.clone().project(camera);
-        const x = (screenPos.x * 0.5 + 0.5) * window.innerWidth;
-        const y = (-(screenPos.y * 0.5) + 0.5) * window.innerHeight;
+        const x = (screenPos.x * 0.5 + 0.5) * stageDims.width;
+        const y = (-(screenPos.y * 0.5) + 0.5) * stageDims.height;
 
         ft.element.style.left = `${x}px`;
         ft.element.style.top = `${y}px`;
@@ -1626,10 +1636,16 @@ function animate() {
 }
 
 function handleResize() {
-    camera.aspect = window.innerWidth / window.innerHeight;
+    const dims = getStageDimensions();
+    camera.aspect = dims.width / dims.height;
     camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setSize(dims.width, dims.height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+}
+
+if (typeof ResizeObserver !== 'undefined') {
+    const stageObserver = new ResizeObserver(() => handleResize());
+    stageObserver.observe(mainStage);
 }
 
 window.addEventListener('resize', handleResize);
