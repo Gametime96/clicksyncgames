@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Dirt Bike Mania | 3D HD Motocross Racing</title>
+    <meta name="description" content="High-definition 3D motocross racing across 6 curving tracks with true 360-degree vertical loops, speed strips, spike hazards, and 3 difficulty modes.">
+    <link rel="stylesheet" href="dirtbikemanianewgrounds.css">
+    <!-- Three.js High-Definition 3D WebGL Engine (or swap src to local "three.min.js" in your ZIP) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+
+    <!-- Animated Splash Screen (1s Title -> +1s ClickSyncGames Logo -> +2s Instructions) -->
+    <div id="splashScreen">
+        <h1 class="splash-title">DIRT BIKE MANIA</h1>
+        <img src="clicksyncgameslogo.jpeg" alt="ClickSyncGames" class="splash-logo">
+    </div>
+
+    <div id="gameWrapper">
+        <!-- Unified Top HUD Bar -->
+        <div id="header">
+            <div class="hud-left-group">
+                <img src="clicksyncgameslogo.jpeg" alt="ClickSyncGames" id="brandLogo" class="brand-logo">
+                <div class="hud-stats">
+                    <div class="hud-item">LVL:&nbsp;<span id="uiLevel" class="stat">1</span>/6</div>
+                    <div class="hud-item">POS:&nbsp;<span id="uiPos" class="stat-good">1st</span>/4</div>
+                    <div class="hud-item">DIST:&nbsp;<span id="uiDist" class="stat">0</span>%</div>
+                </div>
+            </div>
+
+            <!-- Custom Thick-White-Outline Blood-Red Life Bar + Audio/Pause Buttons -->
+            <div class="integrity-group" id="integrityGroup">
+                <div id="lifeBarBox" class="life-bar-box" title="Bike Life">
+                    <div id="lifeBarFill" class="life-bar-fill"></div>
+                    <span id="lifeBarText" class="life-bar-text">100%</span>
+                </div>
+
+                <div id="headerControls" class="header-controls">
+                    <button id="muteBtn" class="hud-btn sound-icon-btn" title="Toggle Sound (M)" aria-label="Toggle Sound">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                            <line class="mute-slash" x1="2" y1="22" x2="22" y2="2" stroke="#ff1e42" stroke-width="3.4"></line>
+                        </svg>
+                    </button>
+                    <button id="pauseBtn" class="hud-btn">PAUSE (P)</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="canvasContainer">
+            <!-- WebGL 3D Renderer Mounts Here -->
+            <div id="webglMount"></div>
+
+            <!-- Live Speedometer Pill (Top-Right of 3D Viewport during race) -->
+            <div id="speedHud" class="speed-hud" style="display: none;">
+                <span id="uiSpeed">0</span> <small>MPH</small>
+            </div>
+
+            <!-- Bottom-Right 4-Arrow Key Cluster (Desktop Mouse + Mobile Touch) -->
+            <div id="arrowPadControls" class="arrow-pad-controls" style="display: none;">
+                <div class="arrow-pad-row">
+                    <button type="button" class="arrow-key-btn" id="btnKeyUp" aria-label="Accelerate (Up Arrow)" title="Accelerate (Up / W)">&#9650;</button>
+                </div>
+                <div class="arrow-pad-row">
+                    <button type="button" class="arrow-key-btn" id="btnKeyLeft" aria-label="Steer Left (Left Arrow)" title="Steer Left (Left / A)">&#9664;</button>
+                    <button type="button" class="arrow-key-btn" id="btnKeyDown" aria-label="Slow Down (Down Arrow)" title="Slow Down (Down / S)">&#9660;</button>
+                    <button type="button" class="arrow-key-btn" id="btnKeyRight" aria-label="Steer Right (Right Arrow)" title="Steer Right (Right / D)">&#9654;</button>
+                </div>
+            </div>
+
+            <!-- Paginated Instructions & Difficulty Selection Screen -->
+            <div id="startScreen" class="overlay-screen">
+                <div class="overlay-inner">
+                    <div class="overlay-header-block">
+                        <h1>DIRT BIKE MANIA</h1>
+                        <p class="subtitle">
+                            Race 3 rivals across 6 curving 3D tracks.
+                            <span class="subtitle-line-two">
+                                <span class="text-vulnerable">Steer turns &amp; dodge spike strips.</span>
+                                <span class="text-lethal">Hit speed strips &amp; ride 360&deg; loops!</span>
+                            </span>
+                        </p>
+                    </div>
+
+                    <div class="tutorial-pages">
+                        <!-- Page 1: Visual Track & Hazard Diagram -->
+                        <div class="tutorial-page active" data-page="1">
+                            <div class="visual-guide">
+                                <div class="vg-col">
+                                    <div class="vg-item-badge vg-speed-badge">
+                                        <span>&Hat; &Hat; &Hat;</span>
+                                    </div>
+                                    <div class="vg-label" style="color: var(--accent-cyan);">SPEED STRIP</div>
+                                    <div class="vg-sub">+30% Speed (3s)</div>
+                                </div>
+
+                                <div class="vg-col">
+                                    <div class="vg-item-badge vg-spike-badge">
+                                        <span>&#9650;&#9650;&#9650;&#9650;</span>
+                                    </div>
+                                    <div class="vg-label" style="color: #ff4d6d;">SPIKE STRIP</div>
+                                    <div class="vg-sub">-5% Life &amp; Flat Tires (4s)</div>
+                                </div>
+
+                                <div class="vg-col">
+                                    <div class="vg-item-badge vg-loop-badge">
+                                        <span>360&deg;</span>
+                                    </div>
+                                    <div class="vg-label" style="color: var(--accent-gold);">3D TRACK LOOP</div>
+                                    <div class="vg-sub">Ride Upside Down!</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Page 2: Racing Rules & Damage -->
+                        <div class="tutorial-page" data-page="2">
+                            <div class="page-cards">
+                                <div class="guide-step">
+                                    <b class="card-title" style="color: var(--accent-cyan);">CURVING ROADS, HAZARDS &amp; 360&deg; LOOPS</b>
+                                    <p>Steer through sweeping S-curves or you will scrape the guardrails! Spike strips span half a lane every ~10 seconds (-5% life &amp; -30% speed for 4s). Hit &ldquo;&Hat;&rdquo; speed strips for +30% speed and climb straight through the 360&deg; vertical loop!</p>
+                                </div>
+                                <div class="guide-step">
+                                    <b class="card-title" style="color: var(--accent-gold);">BIKE INTEGRITY &amp; COLLISIONS</b>
+                                    <p>Bumping rival bikes costs 5% life. Below 50% life, your engine smokes lightly; at or below 10% life, heavy dark smoke pours out and your life bar flashes &ldquo;!&rdquo;. Life resets to 100% each level.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Page 3: Controls -->
+                        <div class="tutorial-page" data-page="3">
+                            <div class="page-cards">
+                                <div class="guide-step">
+                                    <b class="card-title" style="color: var(--accent-gold);">CONTROLS &amp; AUDIO</b>
+                                    <p>Keyboard: Up / W = Go Forward &bull; Down / S = Slow Down</p>
+                                    <p>Keyboard: Left / Right (or A / D) = Steer Curves</p>
+                                    <p>On-Screen: Bottom-Right 4-Arrow Key Pad (Click or Touch)</p>
+                                    <p>P / M Keys: Pause Game / Mute Audio</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="page-nav-bar">
+                        <button type="button" class="page-btn" id="prevPageBtn" disabled>&larr; Prev</button>
+                        <span class="page-indicator" id="pageIndicator">Page 1 of 3</span>
+                        <button type="button" class="page-btn" id="nextPageBtn">Next &rarr;</button>
+                    </div>
+
+                    <!-- Difficulty Selector -->
+                    <div class="difficulty-bar" id="difficultyBar">
+                        <button type="button" class="diff-btn active" data-diff="easy">EASY</button>
+                        <button type="button" class="diff-btn" data-diff="medium">MEDIUM</button>
+                        <button type="button" class="diff-btn" data-diff="impossible">IMPOSSIBLE</button>
+                    </div>
+
+                    <button class="start-btn" id="startBtn">Start Race</button>
+                </div>
+            </div>
+
+            <!-- Level Transition Screen -->
+            <div id="levelTransitionScreen" class="overlay-screen" style="display: none;">
+                <div class="overlay-inner center-screen-inner" id="transitionContent" style="text-align: center;"></div>
+            </div>
+
+            <!-- Pause Screen -->
+            <div id="pauseScreen" class="overlay-screen" style="display: none;">
+                <div class="overlay-inner center-screen-inner">
+                    <h1 style="color: #cbd5e1; text-shadow: none;">PAUSED</h1>
+                    <button class="start-btn" id="continueBtn" style="background: #cbd5e1;">Continue</button>
+                </div>
+            </div>
+
+            <!-- Game Over Screen -->
+            <div id="gameOverScreen" class="overlay-screen" style="display: none;">
+                <div class="overlay-inner center-screen-inner">
+                    <h1 style="color: #ff1e42; text-shadow: 0 2px 16px rgba(255,30,66,0.65);">BIKE WRECKED</h1>
+                    <p style="color: #e5e7eb; font-size: 18px; text-align: center; margin: 0;">Your dirt bike reached 0% life.</p>
+                    <p id="survivalText" style="color: var(--accent-cyan); font-size: 21px; text-align: center; margin: 4px 0;">Reached Level: 1</p>
+                    <button class="start-btn" id="restartBtn" style="background: #ff1e42; color: #fff;">Restart Game</button>
+                </div>
+            </div>
+
+            <!-- Victory Screen -->
+            <div id="victoryScreen" class="overlay-screen" style="display: none;">
+                <div class="overlay-inner center-screen-inner">
+                    <h1 style="color: var(--accent-gold); text-shadow: 0 2px 18px rgba(250,204,21,0.5);">CHAMPIONSHIP WON</h1>
+                    <p style="color: #e5e7eb; font-size: 18px; text-align: center; margin: 0;">You conquered all 6 levels of Dirt Bike Mania!</p>
+                    <p id="finalScoreText" style="color: var(--accent-cyan); font-size: 21px; text-align: center; margin: 4px 0;">Difficulty: EASY</p>
+                    <button class="start-btn" id="playAgainBtn">Play Again</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="dirtbikemanianewgrounds.js"></script>
+</body>
+</html>
