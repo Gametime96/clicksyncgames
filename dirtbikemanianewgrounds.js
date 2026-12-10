@@ -1,7 +1,6 @@
 /* =========================================================
-   DIRT BIKE MANIA — Standalone Newgrounds 3D WebGL Racer
-   Full Mobile & Desktop Web Audio Engine + Curving Tracks +
-   Bottom-Right 4-Arrow Pad + Unobstructed 360° Loops
+   DIRT BIKE MANIA — Standalone Silent Newgrounds 3D WebGL Racer
+   Curving Tracks + Bottom-Right 4-Arrow Pad + Unobstructed 360° Loops
    ========================================================= */
 
 // --- SPLASH SCREEN SEQUENCE ---
@@ -17,258 +16,6 @@ window.addEventListener('DOMContentLoaded', () => {
         }, 450);
     }, 4000);
 });
-
-// --- WEB AUDIO SYNTHESIZER (Mobile Safari/Chrome + Desktop Unlocked) ---
-const soundFX = (() => {
-    let audioCtx = null;
-    let isMuted = false;
-    let engineOsc1 = null;
-    let engineOsc2 = null;
-    let engineGain = null;
-    let engineShouldRun = false;
-    let iosHtmlAudioPrimed = false;
-
-    // Prime HTML5 audio session so iOS Safari routes WebAudio even when ring switch is muted
-    function primeMobileAudioSession() {
-        if (iosHtmlAudioPrimed) return;
-        iosHtmlAudioPrimed = true;
-        try {
-            const silentWav = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
-            const el = new Audio(silentWav);
-            el.setAttribute('playsinline', '');
-            el.loop = true;
-            el.volume = 0.01;
-            const p = el.play();
-            if (p && typeof p.catch === 'function') p.catch(() => {});
-        } catch (e) {}
-    }
-
-    function ensureCtx() {
-        if (!audioCtx) {
-            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-            if (AudioContextClass) {
-                audioCtx = new AudioContextClass();
-            }
-        }
-        if (audioCtx && (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted')) {
-            audioCtx.resume().then(() => {
-                if (engineShouldRun && !engineOsc1 && !isMuted) {
-                    buildEngineNodes();
-                }
-            }).catch(() => {});
-        }
-        return audioCtx;
-    }
-
-    function unlockAudio() {
-        primeMobileAudioSession();
-        const ctx = ensureCtx();
-        if (!ctx) return;
-
-        try {
-            const buffer = ctx.createBuffer(1, 1, 22050);
-            const source = ctx.createBufferSource();
-            source.buffer = buffer;
-            source.connect(ctx.destination);
-            source.start(0);
-        } catch (e) {}
-
-        if (ctx.state === 'suspended' || ctx.state === 'interrupted') {
-            ctx.resume().then(() => {
-                if (engineShouldRun && !engineOsc1 && !isMuted) {
-                    buildEngineNodes();
-                }
-            }).catch(() => {});
-        } else if (engineShouldRun && !engineOsc1 && !isMuted) {
-            buildEngineNodes();
-        }
-    }
-
-    function buildEngineNodes() {
-        if (!audioCtx || engineOsc1 || isMuted) return;
-        try {
-            const filter = audioCtx.createBiquadFilter();
-            filter.type = 'lowpass';
-            filter.frequency.setValueAtTime(360, audioCtx.currentTime);
-
-            engineOsc1 = audioCtx.createOscillator();
-            engineOsc2 = audioCtx.createOscillator();
-            engineGain = audioCtx.createGain();
-
-            engineOsc1.type = 'sawtooth';
-            engineOsc2.type = 'triangle';
-            engineOsc1.frequency.setValueAtTime(42, audioCtx.currentTime);
-            engineOsc2.frequency.setValueAtTime(84, audioCtx.currentTime);
-
-            engineGain.gain.setValueAtTime(0.03, audioCtx.currentTime);
-
-            engineOsc1.connect(filter);
-            engineOsc2.connect(filter);
-            filter.connect(engineGain);
-            engineGain.connect(audioCtx.destination);
-
-            engineOsc1.start(0);
-            engineOsc2.start(0);
-        } catch (e) {
-            engineOsc1 = null;
-            engineOsc2 = null;
-            engineGain = null;
-        }
-    }
-
-    function playTone(freq, endFreq, duration, type = 'sine', volume = 0.16, delay = 0) {
-        if (isMuted) return;
-        const ctx = ensureCtx();
-        if (!ctx) return;
-
-        const startAt = ctx.currentTime + delay;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, startAt);
-        if (endFreq !== freq) {
-            osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), startAt + duration);
-        }
-
-        gain.gain.setValueAtTime(volume, startAt);
-        gain.gain.exponentialRampToValueAtTime(0.001, startAt + duration);
-
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-
-        osc.start(startAt);
-        osc.stop(startAt + duration);
-    }
-
-    function playNoiseBurst(duration, volume = 0.24) {
-        if (isMuted) return;
-        const ctx = ensureCtx();
-        if (!ctx) return;
-
-        const bufferSize = Math.floor(ctx.sampleRate * duration);
-        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-        const data = buffer.getChannelData(0);
-        for (let i = 0; i < bufferSize; i++) {
-            data[i] = Math.random() * 2 - 1;
-        }
-
-        const noise = ctx.createBufferSource();
-        noise.buffer = buffer;
-
-        const filter = ctx.createBiquadFilter();
-        filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(880, ctx.currentTime);
-        filter.frequency.exponentialRampToValueAtTime(120, ctx.currentTime + duration);
-
-        const gain = ctx.createGain();
-        gain.gain.setValueAtTime(volume, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
-
-        noise.connect(filter);
-        filter.connect(gain);
-        gain.connect(ctx.destination);
-
-        noise.start(0);
-    }
-
-    ['touchstart', 'touchend', 'pointerdown', 'mousedown', 'keydown'].forEach(evt => {
-        window.addEventListener(evt, unlockAudio, { passive: true });
-    });
-
-    return {
-        unlock: unlockAudio,
-        toggleMute() {
-            unlockAudio();
-            isMuted = !isMuted;
-            const muteBtn = document.getElementById('muteBtn');
-            if (isMuted) {
-                muteBtn.classList.add('is-muted');
-                if (engineGain && audioCtx) {
-                    engineGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.03);
-                }
-            } else {
-                muteBtn.classList.remove('is-muted');
-                if (engineShouldRun && !engineOsc1) {
-                    buildEngineNodes();
-                }
-                this.uiClick();
-            }
-        },
-        startEngine() {
-            engineShouldRun = true;
-            unlockAudio();
-            if (!isMuted && !engineOsc1) {
-                buildEngineNodes();
-            }
-        },
-        updateEngine(speedRatio, active) {
-            if (!audioCtx) return;
-            if (engineShouldRun && !engineOsc1 && !isMuted && audioCtx.state === 'running') {
-                buildEngineNodes();
-            }
-            if (!engineOsc1 || !engineGain) return;
-            if (isMuted || !active) {
-                engineGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.05);
-                return;
-            }
-            const baseFreq = 38 + speedRatio * 74;
-            const targetVol = 0.028 + speedRatio * 0.042;
-            engineOsc1.frequency.setTargetAtTime(baseFreq, audioCtx.currentTime, 0.06);
-            engineOsc2.frequency.setTargetAtTime(baseFreq * 2.02, audioCtx.currentTime, 0.06);
-            engineGain.gain.setTargetAtTime(targetVol, audioCtx.currentTime, 0.06);
-        },
-        stopEngine() {
-            engineShouldRun = false;
-            if (engineOsc1) {
-                try { engineOsc1.stop(); } catch (e) {}
-                try { engineOsc2.stop(); } catch (e) {}
-                engineOsc1.disconnect();
-                engineOsc2.disconnect();
-                engineOsc1 = null;
-                engineOsc2 = null;
-                engineGain = null;
-            }
-        },
-        uiClick() {
-            playTone(520, 680, 0.06, 'sine', 0.1);
-        },
-        speedBoost() {
-            playTone(240, 740, 0.25, 'sawtooth', 0.14);
-            playTone(380, 960, 0.25, 'triangle', 0.11, 0.04);
-        },
-        spikeHit() {
-            playNoiseBurst(0.28, 0.26);
-            playTone(190, 58, 0.26, 'sawtooth', 0.19);
-        },
-        bikeBump() {
-            playNoiseBurst(0.18, 0.22);
-            playTone(145, 52, 0.18, 'square', 0.17);
-        },
-        loopComplete() {
-            playTone(392, 587, 0.14, 'triangle', 0.13, 0);
-            playTone(587, 880, 0.20, 'triangle', 0.15, 0.1);
-        },
-        levelUp() {
-            playTone(440, 440, 0.1, 'triangle', 0.13, 0);
-            playTone(554, 554, 0.1, 'triangle', 0.13, 0.09);
-            playTone(659, 659, 0.12, 'triangle', 0.13, 0.18);
-            playTone(880, 880, 0.22, 'triangle', 0.15, 0.27);
-        },
-        gameOver() {
-            playNoiseBurst(0.45, 0.28);
-            playTone(250, 48, 0.45, 'sawtooth', 0.2);
-        },
-        victory() {
-            const notes = [523.25, 659.25, 783.99, 1046.50];
-            notes.forEach((n, idx) => {
-                playTone(n, n, 0.18, 'triangle', 0.15, idx * 0.11);
-            });
-        }
-    };
-})();
-
-document.getElementById('muteBtn').addEventListener('click', () => soundFX.toggleMute());
 
 // --- PAGINATED INSTRUCTIONS ---
 let currentTutorialPage = 1;
@@ -286,7 +33,6 @@ function updateTutorialPage(newPage) {
     pageIndicator.textContent = `Page ${currentTutorialPage} of ${totalTutorialPages}`;
     prevPageBtn.disabled = currentTutorialPage === 1;
     nextPageBtn.disabled = currentTutorialPage === totalTutorialPages;
-    soundFX.uiClick();
 }
 
 prevPageBtn.addEventListener('click', () => updateTutorialPage(currentTutorialPage - 1));
@@ -299,7 +45,6 @@ document.querySelectorAll('.diff-btn').forEach(btn => {
         document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         selectedDifficulty = btn.dataset.diff;
-        soundFX.uiClick();
     });
 });
 
@@ -798,7 +543,6 @@ const arrowBtnMap = {
 };
 
 function setControlState(dir, isDown) {
-    if (isDown) soundFX.unlock();
     keys[dir] = isDown;
     if (arrowBtnMap[dir]) {
         arrowBtnMap[dir].classList.toggle('pressed', isDown);
@@ -814,7 +558,6 @@ window.addEventListener('keydown', (e) => {
 
     if (!state.isRunning) return;
     if (k === 'p') togglePause();
-    if (k === 'm') soundFX.toggleMute();
 });
 
 window.addEventListener('keyup', (e) => {
@@ -829,7 +572,6 @@ function bindArrowButton(btnEl, keyProp) {
     if (!btnEl) return;
     const press = (e) => {
         e.preventDefault();
-        soundFX.unlock();
         setControlState(keyProp, true);
     };
     const release = (e) => {
@@ -1304,18 +1046,10 @@ function updateHUD() {
 function togglePause() {
     if (!state.isRunning || state.isTransitioning) return;
     state.isPaused = !state.isPaused;
-    soundFX.uiClick();
     document.getElementById('pauseScreen').style.display = state.isPaused ? 'flex' : 'none';
-    if (state.isPaused) {
-        soundFX.updateEngine(0, false);
-    }
 }
 
 function startGame() {
-    soundFX.unlock();
-    soundFX.uiClick();
-    soundFX.startEngine();
-
     document.getElementById('startScreen').style.display = 'none';
     document.getElementById('gameOverScreen').style.display = 'none';
     document.getElementById('victoryScreen').style.display = 'none';
@@ -1343,7 +1077,6 @@ function startGame() {
 
 function showTransition(level) {
     state.isTransitioning = true;
-    soundFX.updateEngine(0, false);
 
     const screen = document.getElementById('levelTransitionScreen');
     const contentBox = document.getElementById('transitionContent');
@@ -1374,8 +1107,6 @@ function applyDamage(bike, amount) {
         updateLifeBarUI(bike.life);
         if (bike.life <= 0) {
             state.isRunning = false;
-            soundFX.stopEngine();
-            soundFX.gameOver();
             document.getElementById('survivalText').innerText = `Reached Level: ${state.level} (${LEVEL_THEMES[state.level].name})`;
             document.getElementById('gameOverScreen').style.display = 'flex';
         }
@@ -1452,8 +1183,6 @@ function updatePhysics() {
                 }
                 bike.laneOffset = bike.x - roadCX;
             }
-
-            soundFX.updateEngine(bike.speed / 1.38, true);
         } else {
             bike.aiDecisionTimer--;
             if (bike.aiDecisionTimer <= 0) {
@@ -1518,7 +1247,6 @@ function updatePhysics() {
                     bike.loopAngle = 0;
                     bike.y = 0;
                     bike.z = lp.z - 2.6;
-                    if (bike.isPlayer) soundFX.loopComplete();
                 }
             } else {
                 bike.loopAngle = Math.max(0, bike.loopAngle - 0.032);
@@ -1541,11 +1269,9 @@ function updatePhysics() {
                 if (Math.abs(bike.z - h.z) < h.halfLen && Math.abs(bike.x - h.x) < h.halfW) {
                     if (h.type === 'speed' && bike.boostTimer <= 140) {
                         bike.boostTimer = 180;
-                        if (bike.isPlayer) soundFX.speedBoost();
                     } else if (h.type === 'spike' && bike.flatTimer <= 180) {
                         bike.flatTimer = 240;
                         applyDamage(bike, 5);
-                        if (bike.isPlayer) soundFX.spikeHit();
                     }
                 }
             });
@@ -1576,12 +1302,10 @@ function updatePhysics() {
                 if (a.bumpCooldown === 0) {
                     a.bumpCooldown = 45;
                     applyDamage(a, 5);
-                    if (a.isPlayer) soundFX.bikeBump();
                 }
                 if (b.bumpCooldown === 0) {
                     b.bumpCooldown = 45;
                     applyDamage(b, 5);
-                    if (b.isPlayer) soundFX.bikeBump();
                 }
             }
         }
@@ -1606,12 +1330,9 @@ function updatePhysics() {
         state.level++;
         if (state.level > 6) {
             state.isRunning = false;
-            soundFX.stopEngine();
-            soundFX.victory();
             document.getElementById('finalScoreText').innerText = `Completed on ${selectedDifficulty.toUpperCase()} Difficulty!`;
             document.getElementById('victoryScreen').style.display = 'flex';
         } else {
-            soundFX.levelUp();
             buildLevelTrack(state.level);
             updateHUD();
             showTransition(state.level);
