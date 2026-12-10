@@ -1,5 +1,5 @@
 /* =========================================================
-   DIRT BIKE MANIA — Standalone Newgrounds 3D Stylesheet
+   DIRT BIKE MANIA — Standalone Silent Newgrounds 3D Stylesheet
    ========================================================= */
 :root {
     --bg-dark: #090d16;
@@ -234,28 +234,6 @@ html, body {
 }
 .hud-btn:hover { background: #cbd5e1; color: #0f172a; }
 
-.sound-icon-btn {
-    padding: 0 9px;
-    height: 38px;
-    min-width: 40px;
-    border-color: var(--accent-cyan);
-    color: var(--accent-cyan);
-}
-.sound-icon-btn:hover {
-    background: rgba(56, 189, 248, 0.18);
-    color: var(--accent-cyan);
-}
-.sound-icon-btn.is-muted {
-    border-color: #ef4444;
-    color: #94a3b8;
-}
-.sound-icon-btn .mute-slash {
-    display: none;
-}
-.sound-icon-btn.is-muted .mute-slash {
-    display: block;
-}
-
 /* Mobile portrait compact packing */
 @media (max-width: 680px) {
     #header {
@@ -278,13 +256,10 @@ html, body {
     .life-bar-text {
         font-size: 14px;
     }
-    .hud-btn, .sound-icon-btn {
+    .hud-btn {
         height: 34px;
         padding: 0 8px;
         font-size: 13px;
-    }
-    .sound-icon-btn {
-        min-width: 36px;
     }
 }
 
@@ -704,7 +679,7 @@ html, body {
 @media (max-height: 460px) {
     #header { padding: 4px 8px; font-size: 13px; }
     .brand-logo { height: 26px; }
-    .hud-btn, .sound-icon-btn { height: 30px; font-size: 13px; }
+    .hud-btn { height: 30px; font-size: 13px; }
     .life-bar-box { height: 26px; width: 98px; }
     .life-bar-text { font-size: 13px; }
     .overlay-screen { padding: 5px 8px; }
