@@ -1,5 +1,5 @@
 /**
-- Blackjack Craze Engine (Standalone Newgrounds Edition)
+- Blackjack Craze Engine (Standalone Silent Newgrounds Edition)
 - Click Sync Games - 6-Deck Hi-Lo Shoe Engine with Dynamic Portrait/Landscape Viewport,
 - Bottom Chip Win Animations, Insurance/Even Money, Peek Logic, Single-Split,
 - Variable Double Down (up to hand bet, post-split DDAS on 2 cards),
@@ -15,103 +15,7 @@ const SUITS = [
 
 const VALUES = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
 
-// 1. Audio Synthesizer
-let audioCtx = null;
-let isMuted = false;
-
-function initAudioContext() {
-  if (!audioCtx) {
-    const AudioContext = window.AudioContext || window.webkitAudioContext;
-    if (AudioContext) audioCtx = new AudioContext();
-  }
-  if (audioCtx && audioCtx.state === 'suspended') {
-    audioCtx.resume();
-  }
-}
-
-function playButtonSound() {
-  if (isMuted || !audioCtx) return;
-  const osc = audioCtx.createOscillator();
-  const gain = audioCtx.createGain();
-  osc.type = 'sine';
-  osc.frequency.setValueAtTime(640, audioCtx.currentTime);
-  osc.frequency.exponentialRampToValueAtTime(320, audioCtx.currentTime + 0.05);
-  gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
-  gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.05);
-  osc.connect(gain);
-  gain.connect(audioCtx.destination);
-  osc.start();
-  osc.stop(audioCtx.currentTime + 0.05);
-}
-
-function playCardDealSound() {
-  if (isMuted || !audioCtx) return;
-  const now = audioCtx.currentTime;
-  const bufferSize = audioCtx.sampleRate * 0.08;
-  const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-  const data = buffer.getChannelData(0);
-  for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
-
-  const noise = audioCtx.createBufferSource();
-  noise.buffer = buffer;
-  const filter = audioCtx.createBiquadFilter();
-  filter.type = 'bandpass';
-  filter.frequency.setValueAtTime(1200, now);
-  filter.Q.setValueAtTime(2.5, now);
-
-  const gain = audioCtx.createGain();
-  gain.gain.setValueAtTime(0.15, now);
-  gain.gain.exponentialRampToValueAtTime(0.01, now + 0.07);
-
-  noise.connect(filter);
-  filter.connect(gain);
-  gain.connect(audioCtx.destination);
-  noise.start(now);
-}
-
-function playChipSound() {
-  if (isMuted || !audioCtx) return;
-  const now = audioCtx.currentTime;
-  [1150, 1750].forEach((freq, idx) => {
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(freq, now + idx * 0.03);
-    gain.gain.setValueAtTime(0.14, now + idx * 0.03);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.03 + 0.09);
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc.start(now + idx * 0.03);
-    osc.stop(now + idx * 0.03 + 0.09);
-  });
-}
-
-function playShuffleSound() {
-  if (isMuted || !audioCtx) return;
-  const now = audioCtx.currentTime;
-  for (let i = 0; i < 14; i++) {
-    const t = now + i * 0.065;
-    const bufferSize = audioCtx.sampleRate * 0.04;
-    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-    const data = buffer.getChannelData(0);
-    for (let j = 0; j < bufferSize; j++) data[j] = Math.random() * 2 - 1;
-
-    const noise = audioCtx.createBufferSource();
-    noise.buffer = buffer;
-    const filter = audioCtx.createBiquadFilter();
-    filter.type = 'bandpass';
-    filter.frequency.setValueAtTime(800 + (i % 3) * 260, t);
-    const gain = audioCtx.createGain();
-    gain.gain.setValueAtTime(0.12, t);
-    gain.gain.exponentialRampToValueAtTime(0.01, t + 0.04);
-    noise.connect(filter);
-    filter.connect(gain);
-    gain.connect(audioCtx.destination);
-    noise.start(t);
-  }
-}
-
-// 2. Responsive Table Resizing (Preserves Mobile Portrait & Desktop; Zero-Overlap Mobile Landscape)
+// 1. Responsive Table Resizing (Preserves Mobile Portrait & Desktop; Zero-Overlap Mobile Landscape)
 function adjustTableScale() {
   const header = document.querySelector('.game-header');
   const container = document.querySelector('.table-container');
@@ -152,7 +56,7 @@ function adjustTableScale() {
 window.addEventListener('resize', adjustTableScale);
 window.addEventListener('orientationchange', () => setTimeout(adjustTableScale, 150));
 
-// 3. Game State
+// 2. Game State
 let shoe = [];
 let cutCardIndex = -1;
 let cutCardReached = false;
@@ -237,11 +141,7 @@ const rulesBtn = document.getElementById('rules-btn');
 const historyBtn = document.getElementById('history-btn');
 const historyList = document.getElementById('history-list');
 
-const muteToggleBtn = document.getElementById('mute-toggle-btn');
-const speakerOnIcon = document.getElementById('speaker-on-icon');
-const speakerOffIcon = document.getElementById('speaker-off-icon');
-
-// 4. Shoe Generation
+// 3. Shoe Generation
 function buildRawSixDeckShoe() {
   const newShoe = [];
   for (let deck = 0; deck < 6; deck++) {
@@ -277,7 +177,6 @@ function getHiLoValue(rank) {
 }
 
 function triggerShuffle() {
-  playShuffleSound();
   shuffleOverlay.classList.remove('hidden');
   discardStackEl.innerHTML = '';
   discardCount = 0;
@@ -324,8 +223,6 @@ function openCutCardModal() {
 }
 
 function executeShoeCut(ratio) {
-  playButtonSound();
-  playCardDealSound();
   cutShoeModal.classList.add('hidden');
 
   const cutIndex = Math.floor(shoe.length * ratio);
@@ -366,8 +263,6 @@ function executeBurnCard() {
   burnCardContainer.style.opacity = '1';
   burnCardContainer.offsetHeight;
 
-  playCardDealSound();
-
   burnCardContainer.style.transition = 'transform 4s cubic-bezier(0.2, 0.8, 0.25, 1), opacity 4s ease';
   burnCardContainer.style.transform = `translate(${endX}px, ${endY}px) scale(0.7) rotate(0deg)`;
 
@@ -404,12 +299,11 @@ function drawCard(recordCount = true) {
 
   const card = shoe.pop();
   if (recordCount) runningCount += card.countVal;
-  playCardDealSound();
   updateCounts();
   return card;
 }
 
-// 5. Chips Breakdown & Stacking
+// 4. Chips Breakdown & Stacking
 function breakDownBet(amount) {
   let remaining = Math.floor(amount);
   const chipValues = [100, 25, 10, 5, 1];
@@ -468,7 +362,7 @@ function renderSplitCircleChips(amount) {
   renderStackInContainer(stack, placedChipsStackSplit);
 }
 
-// 6. Card Rendering
+// 5. Card Rendering
 function createCardElement(card, isFacedDown = false) {
   const wrapper = document.createElement('div');
   wrapper.className = `card-wrapper ${isFacedDown ? '' : 'flipped'}`;
@@ -552,11 +446,8 @@ function updatePlayerScoresDisplay() {
   }
 }
 
-// 7. Deal & Round Logic
+// 6. Deal & Round Logic
 function startRound() {
-  initAudioContext();
-  playButtonSound();
-
   if (roundSettling) return;
   if (bankroll < 1) {
     triggerGameOver();
@@ -659,8 +550,6 @@ function openEvenMoneyModal() {
 }
 
 acceptEvenMoneyBtn.onclick = () => {
-  initAudioContext();
-  playButtonSound();
   evenMoneyModal.classList.add('hidden');
   gameStatusEl.textContent = 'Even Money Accepted (1:1 Payout).';
 
@@ -679,8 +568,6 @@ acceptEvenMoneyBtn.onclick = () => {
 };
 
 declineEvenMoneyBtn.onclick = () => {
-  initAudioContext();
-  playButtonSound();
   evenMoneyModal.classList.add('hidden');
   checkPlayerInitialBlackjack(true);
 };
@@ -703,8 +590,6 @@ insuranceRange.oninput = () => {
 };
 
 acceptInsuranceBtn.onclick = () => {
-  initAudioContext();
-  playButtonSound();
   const wager = parseInt(insuranceRange.value, 10);
   insuranceBet = wager;
   bankroll -= wager;
@@ -715,8 +600,6 @@ acceptInsuranceBtn.onclick = () => {
 };
 
 declineInsuranceBtn.onclick = () => {
-  initAudioContext();
-  playButtonSound();
   insuranceBet = 0;
   insuranceModal.classList.add('hidden');
   verifyDealerBlackjackAfterInsurance();
@@ -732,7 +615,6 @@ function verifyDealerBlackjackAfterInsurance() {
       bankroll += payout;
       bankrollEl.textContent = `$${bankroll}`;
       gameStatusEl.textContent = `Insurance Won! (+$${insuranceBet * 2})`;
-      playChipSound();
     } else {
       gameStatusEl.textContent = 'Insurance Lost.';
     }
@@ -771,9 +653,8 @@ function updateActionButtons() {
   doubleBtn.classList.toggle('hidden', !canDouble);
 }
 
-// 8. Player Actions
+// 7. Player Actions
 function handleHit() {
-  playButtonSound();
   splitBtn.classList.add('hidden');
 
   const hand = playerHands[currentHandIdx];
@@ -793,13 +674,11 @@ function handleHit() {
 }
 
 function handleStand() {
-  playButtonSound();
   playerHands[currentHandIdx].status = 'stood';
   advancePlayerHand();
 }
 
 function handleDoublePrompt() {
-  playButtonSound();
   const hand = playerHands[currentHandIdx];
   if (hand.cards.length !== 2 || hand.isSplitAce || bankroll < 1) return;
 
@@ -818,14 +697,10 @@ doubleRange.oninput = () => {
 };
 
 cancelDoubleBtn.onclick = () => {
-  initAudioContext();
-  playButtonSound();
   doubleModal.classList.add('hidden');
 };
 
 confirmDoubleBtn.onclick = () => {
-  initAudioContext();
-  playButtonSound();
   doubleModal.classList.add('hidden');
 
   const addWager = parseInt(doubleRange.value, 10);
@@ -834,7 +709,6 @@ confirmDoubleBtn.onclick = () => {
 
 function executeDoubleDown(addedAmount) {
   const hand = playerHands[currentHandIdx];
-  playChipSound();
 
   bankroll -= addedAmount;
   hand.bet += addedAmount;
@@ -857,12 +731,10 @@ function executeDoubleDown(addedAmount) {
 
 function handleSplit() {
   if (hasSplit) return;
-  playButtonSound();
   const hand = playerHands[currentHandIdx];
   if (bankroll < hand.bet) return;
 
   hasSplit = true;
-  playChipSound();
   bankroll -= hand.bet;
   bankrollEl.textContent = `$${bankroll}`;
 
@@ -915,7 +787,7 @@ function advancePlayerHand() {
   }
 }
 
-// 9. Dealer Turn & Settlement
+// 8. Dealer Turn & Settlement
 function resolveDealerTurn() {
   actionPanel.classList.add('hidden');
 
@@ -951,7 +823,6 @@ function finishRoundWithEvenMoney() {
   payoutChipsStack0.classList.remove('hidden');
 
   setTimeout(() => {
-    playChipSound();
     animateChipsDownwards([placedChipsStack0, payoutChipsStack0]);
     postHandCleanup(1400);
   }, 1000);
@@ -1013,7 +884,6 @@ function finishRound() {
     betCircle0.classList.remove('dimmed');
 
     if (totalWinnings > 0) {
-      playChipSound();
       const stacksToAnimate = [placedChipsStack0, payoutChipsStack0];
       if (hasSplit) {
         stacksToAnimate.push(placedChipsStackSplit, payoutChipsStackSplit);
@@ -1021,7 +891,6 @@ function finishRound() {
       animateChipsDownwards(stacksToAnimate);
       postHandCleanup(1400);
     } else {
-      playChipSound();
       placedChipsStack0.style.transform = 'translateY(-140px)';
       placedChipsStack0.style.opacity = '0';
       if (hasSplit) {
@@ -1103,13 +972,9 @@ function logRoundHistory(handNum, pVal, dVal, outcome) {
   historyList.prepend(row);
 }
 
-// 10. Event Listeners
+// 9. Event Listeners
 document.querySelectorAll('.casino-chip').forEach(btn => {
   btn.addEventListener('click', () => {
-    initAudioContext();
-    playButtonSound();
-    playChipSound();
-
     const val = parseInt(btn.dataset.val, 10);
     if (currentBet + val <= bankroll) {
       currentBet += val;
@@ -1120,26 +985,14 @@ document.querySelectorAll('.casino-chip').forEach(btn => {
 });
 
 clearBetBtn.addEventListener('click', () => {
-  initAudioContext();
-  playButtonSound();
   currentBet = 0;
   currentBetEl.textContent = '0';
   renderBetCircleChips();
 });
 
 countToggleBtn.addEventListener('click', () => {
-  initAudioContext();
-  playButtonSound();
   countDrawer.classList.toggle('hidden');
   countToggleBtn.textContent = countDrawer.classList.contains('hidden') ? 'COUNT ▾' : 'COUNT ▴';
-});
-
-muteToggleBtn.addEventListener('click', () => {
-  initAudioContext();
-  isMuted = !isMuted;
-  speakerOnIcon.classList.toggle('hidden', isMuted);
-  speakerOffIcon.classList.toggle('hidden', !isMuted);
-  if (!isMuted) playButtonSound();
 });
 
 dealBtn.addEventListener('click', startRound);
@@ -1148,13 +1001,11 @@ standBtn.addEventListener('click', handleStand);
 doubleBtn.addEventListener('click', handleDoublePrompt);
 splitBtn.addEventListener('click', handleSplit);
 
-rulesBtn.addEventListener('click', () => { initAudioContext(); playButtonSound(); rulesModal.classList.remove('hidden'); });
-historyBtn.addEventListener('click', () => { initAudioContext(); playButtonSound(); historyModal.classList.remove('hidden'); });
+rulesBtn.addEventListener('click', () => { rulesModal.classList.remove('hidden'); });
+historyBtn.addEventListener('click', () => { historyModal.classList.remove('hidden'); });
 
 document.querySelectorAll('.dialog-close').forEach(btn => {
   btn.addEventListener('click', () => {
-    initAudioContext();
-    playButtonSound();
     document.getElementById(btn.getAttribute('data-close')).classList.add('hidden');
   });
 });
