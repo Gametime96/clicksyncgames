@@ -70,7 +70,7 @@ html, body {
 }
 
 /* Header - Centered & Equidistant Controls Across All Devices & Orientations:
-   Row 1 (Left -> Right, Centered & Equidistant): [Logo] | Volume | RULES | LOG
+   Row 1 (Left -> Right, Centered & Equidistant): [Logo] | RULES | LOG
    Row 2 (Centered): BLACKJACK CRAZE */
 .game-header {
   background: #0b140f;
@@ -106,24 +106,6 @@ html, body {
   user-select: none;
   -webkit-user-drag: none;
   cursor: default;
-}
-
-.icon-toggle-btn {
-  background: #14241a;
-  border: 1.5px solid #366341;
-  border-radius: 6px;
-  color: #b8e6c3;
-  width: 32px;
-  height: 32px;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-}
-
-.audio-svg.hidden {
-  display: none;
 }
 
 .header-action-btn {
@@ -168,11 +150,6 @@ html, body {
     height: 26px;
   }
 
-  .icon-toggle-btn {
-    width: 29px;
-    height: 29px;
-  }
-
   .header-action-btn {
     padding: 4px 8px;
     font-size: 11px;
@@ -197,11 +174,6 @@ html, body {
 
   .brand-logo {
     height: 24px;
-  }
-
-  .icon-toggle-btn {
-    width: 26px;
-    height: 26px;
   }
 
   .header-action-btn {
