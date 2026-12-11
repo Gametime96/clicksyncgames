@@ -186,21 +186,56 @@ window.onload = function() {
     gameState = 'INTRO';
     const introScreen = document.getElementById('overlay-intro');
     const introText = document.getElementById('intro-text');
+    const introLogoWrap = document.getElementById('intro-logo-wrap');
     
+    // Step 1: Fade in "Welcome to Ball Trap Craze"
     setTimeout(() => { 
         introText.style.opacity = '1'; 
     }, 500);
+
+    // Step 2: 1 second after title fades in, fade in clicksyncgameslogo.jpeg
+    setTimeout(() => {
+        if (introLogoWrap) introLogoWrap.style.opacity = '1';
+    }, 1500);
     
+    // Step 3: Fade out intro screen
     setTimeout(() => { 
         introText.style.opacity = '0'; 
+        if (introLogoWrap) introLogoWrap.style.opacity = '0';
         introScreen.style.opacity = '0';
-    }, 3500);
+    }, 4500);
 
+    // Step 4: Start tutorial
     setTimeout(() => {
         introScreen.style.display = 'none'; 
         runVisualTutorial();
-    }, 4500);
+    }, 5500);
 };
+
+// --- Helper for Wrapped Canvas Text (Prevents Left/Right Clipping) ---
+function drawWrappedText(ctx, text, x, y, maxWidth, lineHeight) {
+    const words = text.split(' ');
+    let line = '';
+    const lines = [];
+
+    for (let n = 0; n < words.length; n++) {
+        const testLine = line + words[n] + ' ';
+        const metrics = ctx.measureText(testLine);
+        if (metrics.width > maxWidth && n > 0) {
+            lines.push(line.trim());
+            line = words[n] + ' ';
+        } else {
+            line = testLine;
+        }
+    }
+    lines.push(line.trim());
+
+    for (let i = 0; i < lines.length; i++) {
+        const lineY = y + (i * lineHeight);
+        ctx.strokeText(lines[i], x, lineY, maxWidth);
+        ctx.fillText(lines[i], x, lineY, maxWidth);
+    }
+}
 
 // --- Live Visual Tutorial Logic ---
 function runVisualTutorial() {
@@ -281,17 +316,19 @@ function tutorialDraw() {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = theme === 'bw' ? 'rgba(0, 0, 0, 0.25)' : 'rgba(255, 255, 255, 0.35)';
-    ctx.fillText("TUTORIAL", CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2);
+    ctx.fillText("TUTORIAL", CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 + 20, CANVAS_WIDTH - 60);
     ctx.restore();
 
-    ctx.font = 'bold 36px "Segoe UI", Tahoma, sans-serif';
+    ctx.save();
+    ctx.font = 'bold 30px "Segoe UI", Tahoma, sans-serif';
     ctx.textAlign = 'center';
-    ctx.lineWidth = 6;
+    ctx.textBaseline = 'top';
+    ctx.lineWidth = 5;
     ctx.lineJoin = 'round';
     ctx.strokeStyle = 'black';
-    ctx.strokeText(tutText, CANVAS_WIDTH / 2, 70);
     ctx.fillStyle = 'white';
-    ctx.fillText(tutText, CANVAS_WIDTH / 2, 70);
+    drawWrappedText(ctx, tutText, CANVAS_WIDTH / 2, 24, CANVAS_WIDTH - 60, 38);
+    ctx.restore();
 
     if (fakeCursor.x > 0) {
         const pathH = new Path2D("M 10 50 L 30 30 L 30 42 L 70 42 L 70 30 L 90 50 L 70 70 L 70 58 L 30 58 L 30 70 Z");
