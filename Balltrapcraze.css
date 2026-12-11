@@ -60,28 +60,29 @@ header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 10px 20px;
+    padding: 8px 20px;
     background: var(--header-bg);
     color: var(--text-color);
     flex-shrink: 0;
     box-shadow: 0 2px 10px rgba(0,0,0,0.3);
     z-index: 10;
+    gap: 12px;
 }
 
 #stats {
     display: flex;
-    gap: 30px;
+    gap: 28px;
     align-items: center;
 }
 
 .stat-box {
-    font-size: 1.3em;
+    font-size: 1.25em;
     font-weight: 700;
     white-space: nowrap;
 }
 
 .highlight-stat {
-    font-size: 1.4em;
+    font-size: 1.35em;
     font-weight: 900;
     color: #ffeb3b;
     text-shadow: 1px 1px 3px rgba(0,0,0,0.5);
@@ -109,8 +110,42 @@ button {
 button:hover { background: var(--btn-hover); }
 button:active { transform: translateY(2px); box-shadow: 0 2px 4px rgba(0,0,0,0.2); }
 
-#btn-return { background: #d32f2f; font-size: 1em; }
-#btn-return:hover { background: #b71c1c; }
+/* Large "Return to" Button with ClickSyncGames Logo */
+#btn-return {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: #1a237e;
+    border: 2px solid #3b82f6;
+    padding: 8px 16px;
+    border-radius: 10px;
+    font-size: 1.15em;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.35);
+}
+
+#btn-return:hover {
+    background: #283593;
+}
+
+.return-label {
+    color: #ffffff;
+    font-weight: 900;
+    letter-spacing: 0.3px;
+}
+
+.return-logo-pill {
+    display: inline-flex;
+    align-items: center;
+    background: #ffffff;
+    padding: 4px 10px;
+    border-radius: 6px;
+}
+
+.return-logo-pill img {
+    height: 28px;
+    width: auto;
+    display: block;
+}
 
 #main-content {
     flex-grow: 1;
@@ -134,7 +169,7 @@ button:active { transform: translateY(2px); box-shadow: 0 2px 4px rgba(0,0,0,0.2
     position: relative;
     min-height: 0; 
     min-width: 0;
-    padding: 4px; /* Padding ensures the border doesn't clip against the screen edge */
+    padding: 4px;
 }
 
 canvas {
@@ -142,7 +177,7 @@ canvas {
     border: 4px solid var(--canvas-border);
     max-width: 100%;
     max-height: 100%;
-    aspect-ratio: 8 / 5; /* This ensures the element shrinks wrapping the 800x500 content exactly */
+    aspect-ratio: 8 / 5;
     box-shadow: 0 10px 30px rgba(0,0,0,0.5);
 }
 
@@ -242,19 +277,34 @@ body.theme-bw canvas {
     header {
         display: flex;
         flex-wrap: wrap; 
-        padding: 10px;
-        gap: 10px;
+        padding: 8px 10px;
+        gap: 8px;
     }
-    #btn-return { order: 1; font-size: 0.9em; padding: 8px 12px; }
-    #btn-pause { order: 2; font-size: 0.9em; padding: 8px 12px; }
+    #btn-return {
+        order: 1;
+        font-size: 0.95em;
+        padding: 6px 10px;
+        gap: 6px;
+    }
+    .return-logo-pill {
+        padding: 3px 6px;
+    }
+    .return-logo-pill img {
+        height: 20px;
+    }
+    #btn-pause {
+        order: 2;
+        font-size: 0.95em;
+        padding: 8px 12px;
+    }
     #stats {
         order: 3;
         width: 100%; 
         justify-content: space-around;
         gap: 5px;
     }
-    .stat-box { font-size: 1em; }
-    .highlight-stat { font-size: 1.1em; }
+    .stat-box { font-size: 0.95em; }
+    .highlight-stat { font-size: 1.05em; }
     
     #controls-footer {
         padding: 8px 20px;
@@ -264,9 +314,12 @@ body.theme-bw canvas {
 }
 
 @media screen and (orientation: landscape) and (max-height: 600px) {
-    header { padding: 5px 15px; }
-    .stat-box { font-size: 1em; }
-    .highlight-stat { font-size: 1.1em; }
+    header { padding: 4px 12px; }
+    #btn-return { padding: 5px 10px; font-size: 0.9em; gap: 6px; }
+    .return-logo-pill { padding: 2px 6px; }
+    .return-logo-pill img { height: 18px; }
+    .stat-box { font-size: 0.95em; }
+    .highlight-stat { font-size: 1.05em; }
     
     #main-content {
         flex-direction: row; 
