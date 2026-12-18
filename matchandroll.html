@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Match &amp; Roll - Click Sync Games</title>
+  <link rel="stylesheet" href="matchandroll.css">
+</head>
+<body>
+
+  <!-- Startup Intro Screen (Title -> 2s -> Logo -> 2s -> Tutorial) -->
+  <div id="intro-screen" class="intro-screen">
+    <div class="intro-content">
+      <h1 class="intro-title">Match &amp; Roll</h1>
+      <img src="clicksyncgameslogo.jpeg" alt="Click Sync Games Logo" class="intro-logo" id="intro-logo">
+    </div>
+  </div>
+
+  <!-- Quick 2s Level Transition Overlay -->
+  <div id="level-banner" class="level-banner hidden">
+    <div id="level-banner-text" class="level-banner-text">Level 1 of 10</div>
+  </div>
+
+  <!-- Game Header Bar -->
+  <header class="game-header">
+    <div class="header-top-row">
+      <a href="https://clicksyncgames.com" class="return-btn">
+        <span class="return-txt">Return to</span>
+        <img src="clicksyncgameslogo.jpeg" alt="Click Sync Games" class="site-logo">
+      </a>
+      <button id="mute-toggle-btn" class="icon-toggle-btn" aria-label="Toggle Sound">
+        <svg id="speaker-on-icon" class="audio-svg" viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+          <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+        </svg>
+        <svg id="speaker-off-icon" class="audio-svg hidden" viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+          <path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>
+        </svg>
+      </button>
+      <button id="rules-btn" class="header-action-btn">HOW TO PLAY</button>
+      <button id="pause-btn" class="header-action-btn">PAUSE</button>
+    </div>
+
+    <div class="game-brand-title">MATCH &amp; ROLL</div>
+  </header>
+
+  <!-- Main 3D Viewport -->
+  <main id="game-viewport" class="game-viewport">
+    <div id="canvas-mount" class="canvas-mount"></div>
+
+    <!-- Floating HUD -->
+    <aside class="hud-bar">
+      <div class="hud-pill">
+        <span class="hud-lbl">LEVEL</span>
+        <span id="hud-level" class="hud-val gold-txt">1 / 10</span>
+      </div>
+      <div class="hud-pill">
+        <span class="hud-lbl">BALL</span>
+        <span class="color-swatch-wrap">
+          <span id="ball-swatch" class="color-swatch"></span>
+          <span id="hud-ball-color" class="hud-val">Yellow</span>
+        </span>
+      </div>
+      <div class="hud-pill">
+        <span class="hud-lbl">LASERS LEFT</span>
+        <span id="hud-lasers-left" class="hud-val gold-txt">4</span>
+      </div>
+    </aside>
+
+    <!-- Status Hint Ticker -->
+    <div id="status-ticker" class="status-ticker">Roll inside a colored ring to match the exit lasers!</div>
+
+    <!-- Visual Walkthrough Tutorial Overlay (Before Level 1) -->
+    <div id="tutorial-overlay" class="tutorial-overlay hidden">
+      <div class="tutorial-card">
+        <div id="tutorial-step-badge" class="tutorial-badge">TUTORIAL 1 / 4</div>
+        <div id="tutorial-text" class="tutorial-text">Welcome to Match &amp; Roll! Each level is a tall, enclosed 4-walled room. You always start as a Yellow ball.</div>
+        <div class="tutorial-actions">
+          <button id="tutorial-skip-btn" class="tutorial-btn secondary">SKIP</button>
+          <button id="tutorial-next-btn" class="tutorial-btn primary">NEXT</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- On-Screen Touch / Click Controls -->
+    <div class="touch-controls">
+      <div class="dpad">
+        <button id="btn-up" class="ctrl-btn ctrl-up" aria-label="Move Forward">▲</button>
+        <div class="dpad-mid">
+          <button id="btn-left" class="ctrl-btn" aria-label="Move Left">◀</button>
+          <button id="btn-down" class="ctrl-btn" aria-label="Move Back">▼</button>
+          <button id="btn-right" class="ctrl-btn" aria-label="Move Right">▶</button>
+        </div>
+      </div>
+      <button id="btn-jump" class="ctrl-btn jump-btn" aria-label="Jump">JUMP</button>
+    </div>
+  </main>
+
+  <!-- Pause Modal -->
+  <div id="pause-modal" class="overlay-modal hidden">
+    <div class="cut-box">
+      <h3>PAUSED</h3>
+      <p>Game is paused. Press <strong>P</strong> or click Resume to continue.</p>
+      <div class="modal-btn-row">
+        <button id="resume-btn" class="primary-btn deal-gold-btn">RESUME</button>
+        <button id="restart-level-btn" class="primary-btn">RESTART LEVEL</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- How To Play Modal -->
+  <div id="rules-modal" class="overlay-modal hidden">
+    <div class="dialog-box">
+      <div class="dialog-top">
+        <h3>HOW TO PLAY MATCH &amp; ROLL</h3>
+        <button class="dialog-close" data-close="rules-modal">&times;</button>
+      </div>
+      <div class="dialog-body">
+        <ul>
+          <li>You always start each level as a <strong>Yellow</strong> ball inside a tall, enclosed 4-walled room.</li>
+          <li>Roll using <strong>Arrow Keys</strong> or <strong>WASD</strong> (or the on-screen arrows) and jump with <strong>Spacebar</strong> (or <strong>JUMP</strong>).</li>
+          <li>The exit doorway is straight ahead on the opposite wall, guarded by <strong>4 horizontal laser lines</strong> leading into a small exit chamber.</li>
+          <li>Jump or roll <strong>inside</strong> a glowing colored ring to turn your ball that color.</li>
+          <li>Touch the laser area with the matching ball color to make <strong>all rows of that color disappear at once</strong>!</li>
+          <li><strong>Levels 1–5:</strong> All 4 lasers share 1 color.</li>
+          <li><strong>Levels 6–9:</strong> 2 colors alternate (lasers 1 &amp; 3 match one color; lasers 2 &amp; 4 match another). Go back for the second color after clearing the first pair!</li>
+          <li><strong>Level 10:</strong> All 4 lasers are different colors—complete every obstacle lane to clear all 4!</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Victory Modal -->
+  <div id="victory-modal" class="overlay-modal hidden">
+    <div class="cut-box">
+      <h3>YOU BEAT MATCH &amp; ROLL!</h3>
+      <p>All 10 rooms and laser gates cleared! Awesome rolling.</p>
+      <div class="modal-btn-row">
+        <button id="play-again-btn" class="primary-btn deal-gold-btn">PLAY AGAIN</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Three.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="matchandroll.js"></script>
+</body>
+</html>
