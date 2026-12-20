@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Maze Color Craze - Click Sync Games</title>
+  <link rel="stylesheet" href="mazecolorcraze.css">
+</head>
+<body>
+
+  <!-- Startup Intro Screen (Title -> 2s -> Logo -> 2s -> Tutorial) -->
+  <div id="intro-screen" class="intro-screen">
+    <div class="intro-content">
+      <h1 class="intro-title">Maze Color Craze</h1>
+      <img src="clicksyncgameslogo.jpeg" alt="Click Sync Games Logo" class="intro-logo" id="intro-logo">
+    </div>
+  </div>
+
+  <!-- 10-Second Tutorial Overlay (with faded background "TUTORIAL" watermark) -->
+  <div id="tutorial-overlay" class="tutorial-overlay hidden">
+    <div class="tutorial-watermark">TUTORIAL</div>
+    <div class="tutorial-card">
+      <div class="tutorial-top-row">
+        <span id="tutorial-step-badge" class="tutorial-badge">STEP 1 / 4</span>
+        <span id="tutorial-timer" class="tutorial-timer">10s</span>
+      </div>
+
+      <!-- Mini Demo Board matching exact in-game pegs, diagonal switch & black circle countdown -->
+      <div class="tutorial-visual">
+        <svg class="tut-demo-svg" viewBox="0 0 240 160" width="240" height="160" aria-label="Tutorial preview">
+          <!-- White board + orange rails -->
+          <rect x="0" y="0" width="240" height="160" fill="#ffffff" rx="4"/>
+          <rect x="0" y="0" width="12" height="160" fill="#f39c12"/>
+          <rect x="228" y="0" width="12" height="160" fill="#f39c12"/>
+
+          <!-- Pegs (matching in-game dark slate circle with light highlight) -->
+          <g fill="#475569">
+            <circle cx="70" cy="48" r="5.5"/><circle cx="120" cy="48" r="5.5"/><circle cx="170" cy="48" r="5.5"/>
+            <circle cx="95" cy="92" r="5.5"/><circle cx="145" cy="92" r="5.5"/>
+          </g>
+          <g fill="#cbd5e1">
+            <circle cx="68.5" cy="46.5" r="2"/><circle cx="118.5" cy="46.5" r="2"/><circle cx="168.5" cy="46.5" r="2"/>
+            <circle cx="93.5" cy="90.5" r="2"/><circle cx="143.5" cy="90.5" r="2"/>
+          </g>
+
+          <!-- Exact in-game style switch: diagonal line connecting 2 pegs + black circle countdown -->
+          <g id="tut-switch-group">
+            <line x1="70" y1="48" x2="95" y2="92" stroke="rgba(15,23,42,0.72)" stroke-width="6.5" stroke-linecap="round"/>
+            <circle cx="82.5" cy="70" r="12" fill="#0b140f"/>
+            <text id="tut-switch-num" x="82.5" y="70" text-anchor="middle" dominant-baseline="central" fill="#ffd866" font-size="12" font-weight="800" font-family="sans-serif">5</text>
+          </g>
+
+          <!-- Animated Red Ball -->
+          <circle class="tut-ball-svg" cx="70" cy="22" r="10" fill="#e74c3c" stroke="#0f172a" stroke-width="2"/>
+
+          <!-- Landing zones -->
+          <rect x="12" y="128" width="72" height="32" fill="#e74c3c"/>
+          <rect x="84" y="128" width="72" height="32" fill="#3498db"/>
+          <rect x="156" y="128" width="72" height="32" fill="#2ecc71"/>
+          <rect x="83" y="124" width="2.5" height="36" fill="#0f172a"/>
+          <rect x="155" y="124" width="2.5" height="36" fill="#0f172a"/>
+          <text x="48" y="148" text-anchor="middle" fill="#fff" font-size="9" font-weight="800" font-family="sans-serif">RED</text>
+          <text x="120" y="148" text-anchor="middle" fill="#fff" font-size="9" font-weight="800" font-family="sans-serif">BLUE</text>
+          <text x="192" y="148" text-anchor="middle" fill="#fff" font-size="9" font-weight="800" font-family="sans-serif">GREEN</text>
+        </svg>
+      </div>
+
+      <p id="tutorial-text" class="tutorial-text">Drop balls into matching colored zones.</p>
+
+      <div class="tutorial-progress-track">
+        <div id="tutorial-progress-bar" class="tutorial-progress-bar"></div>
+      </div>
+
+      <div class="tutorial-actions">
+        <button id="tutorial-skip-btn" class="tutorial-btn secondary">SKIP TUTORIAL</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick 2s Level Transition Overlay -->
+  <div id="level-banner" class="level-banner hidden">
+    <div id="level-banner-text" class="level-banner-text">Level 1 of 10</div>
+  </div>
+
+  <!-- Game Header Bar (Buttons enlarged by 10%, game title removed during play) -->
+  <header class="game-header">
+    <div class="header-top-row">
+      <a href="https://clicksyncgames.com" class="return-btn">
+        <span class="return-txt">Return to</span>
+        <img src="clicksyncgameslogo.jpeg" alt="Click Sync Games" class="site-logo">
+      </a>
+      <button id="mute-toggle-btn" class="icon-toggle-btn" aria-label="Toggle Sound">
+        <svg id="speaker-on-icon" class="audio-svg" viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+          <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+        </svg>
+        <svg id="speaker-off-icon" class="audio-svg hidden" viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+          <path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>
+        </svg>
+      </button>
+      <button id="rules-btn" class="header-action-btn">HOW TO PLAY</button>
+      <button id="pause-btn" class="header-action-btn">PAUSE</button>
+    </div>
+  </header>
+
+  <!-- Main 2D Game Viewport -->
+  <main id="game-viewport" class="game-viewport">
+
+    <!-- Status Hint Ticker (hidden by default, shown briefly on events) -->
+    <div id="status-ticker" class="status-ticker hidden"></div>
+
+    <!-- Play Area: Plain 2D Board + Far Right Side Controls & HUD -->
+    <div class="play-area">
+      <div class="board-wrap">
+        <canvas id="game-canvas" width="560" height="680"></canvas>
+        <div id="freeze-overlay" class="freeze-overlay hidden">
+          FROZEN <span id="freeze-timer-text">3.0</span>s
+        </div>
+      </div>
+
+      <aside class="side-panel">
+        <div class="panel-group">
+          <div class="panel-heading">SWITCHES (5s)</div>
+          <button id="switch-right-btn" class="side-btn active" data-dir="down-right">
+            <span class="switch-glyph">╲</span>
+            <span>Left → Right</span>
+          </button>
+          <button id="switch-left-btn" class="side-btn" data-dir="down-left">
+            <span class="switch-glyph">╱</span>
+            <span>Right → Left</span>
+          </button>
+        </div>
+
+        <div class="panel-group">
+          <div class="panel-heading">POWER</div>
+          <button id="freeze-btn" class="side-btn freeze-btn">
+            <span>❄ FREEZE (3s)</span>
+          </button>
+        </div>
+
+        <div class="panel-group">
+          <div class="panel-heading">ACTIONS</div>
+          <button id="drop-ball-btn" class="side-btn gold-btn">DROP BALL</button>
+          <button id="reset-inline-btn" class="side-btn">RESET LEVEL</button>
+        </div>
+
+        <!-- Level, Next Ball & Balls Left moved beneath RESET LEVEL -->
+        <div class="panel-group hud-panel-group">
+          <div class="hud-pill">
+            <span class="hud-lbl">LEVEL</span>
+            <span id="hud-level" class="hud-val gold-txt">1 / 10</span>
+          </div>
+          <div class="hud-pill">
+            <span class="hud-lbl">NEXT BALL</span>
+            <span class="color-swatch-wrap">
+              <span id="ball-swatch" class="color-swatch"></span>
+              <span id="hud-ball-color" class="hud-val">Red</span>
+            </span>
+          </div>
+          <div class="hud-pill">
+            <span class="hud-lbl">BALLS LEFT</span>
+            <span id="hud-balls-left" class="hud-val gold-txt">1</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Pause Modal -->
+  <div id="pause-modal" class="overlay-modal hidden">
+    <div class="cut-box">
+      <h3>PAUSED</h3>
+      <p>Game is paused. Press <strong>P</strong> or click Resume to continue.</p>
+      <div class="modal-btn-row">
+        <button id="resume-btn" class="primary-btn deal-gold-btn">RESUME</button>
+        <button id="restart-level-btn" class="primary-btn">RESTART LEVEL</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- How To Play Modal -->
+  <div id="rules-modal" class="overlay-modal hidden">
+    <div class="dialog-box">
+      <div class="dialog-top">
+        <h3>HOW TO PLAY MAZE COLOR CRAZE</h3>
+        <button class="dialog-close" data-close="rules-modal">&times;</button>
+      </div>
+      <div class="dialog-body">
+        <ul>
+          <li>Drop each colored ball down the 2D pegboard and guide it into its <strong>matching colored landing zone</strong> at the bottom (7 zones total).</li>
+          <li>The <strong>orange internal zig-zags</strong> on the left and right sides keep balls bouncing inward.</li>
+          <li>Select a <strong>Left → Right (╲)</strong> or <strong>Right → Left (╱)</strong> switch, then click or tap between 2 diagonal pegs to install it.</li>
+          <li>Each switch lasts <strong>5 seconds</strong> and slowly fades with a countdown clock.</li>
+          <li>Press <strong>FREEZE (3s)</strong> to freeze balls and switch timers for 3 seconds.</li>
+          <li><strong>Levels 1–7:</strong> 1 ball on Level 1 (Red), adding 1 new color per level up to 7 balls.</li>
+          <li><strong>Levels 8–10:</strong> Duplicate colors appear—pair them into their matching zone.</li>
+          <li>Press <strong>Spacebar</strong> to drop the next ball and <strong>P</strong> to pause.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Victory Modal -->
+  <div id="victory-modal" class="overlay-modal hidden">
+    <div class="cut-box">
+      <h3>YOU BEAT MAZE COLOR CRAZE!</h3>
+      <p>All 10 levels conquered! Every ball landed in its matching zone.</p>
+      <div class="modal-btn-row">
+        <button id="play-again-btn" class="primary-btn deal-gold-btn">PLAY AGAIN</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="mazecolorcraze.js"></script>
+</body>
+</html>
