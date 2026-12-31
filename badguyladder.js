@@ -413,14 +413,20 @@ function updateTermites() {
         if (t.hitCooldown > 0) t.hitCooldown--;
         if (t.bitingFrameCount > 0) t.bitingFrameCount--;
 
+        // Only eat ladders when standing on the SAME ground level as the bottom of the ladder
         let touchingLadder = null;
         ladders.forEach(l => {
-            if (t.y + t.h >= l.y && t.y <= l.y + l.h && t.x + t.w > l.x && t.x < l.x + l.w) { touchingLadder = l; }
+            let sameLevel = Math.abs((l.y + l.h) - (t.y + t.h)) < 25;
+            if (sameLevel && t.x + t.w > l.x && t.x < l.x + l.w) {
+                touchingLadder = l;
+            }
         });
 
         if (touchingLadder) {
             if (t.hitCooldown <= 0) {
-                touchingLadder.health -= 5; t.hitCooldown = 120; t.bitingFrameCount = 20; 
+                touchingLadder.health -= 5;
+                t.hitCooldown = 120;
+                t.bitingFrameCount = 20;
                 if (touchingLadder.health <= 0) ladders = ladders.filter(l => l !== touchingLadder);
             }
         } else {
@@ -505,12 +511,10 @@ function draw() {
             ctx.beginPath(); ctx.arc(px + 12.5, py, 8, Math.PI, 0); ctx.stroke();
             ctx.fillStyle = "black"; ctx.beginPath(); ctx.arc(px + 12.5, py + 7, 3, 0, Math.PI*2); ctx.fill(); ctx.fillRect(px + 11, py + 8, 3, 5);
             
-            // --- UPDATED: Padlock Text further left ---
             let pct = Math.max(0, Math.ceil((d.hp / d.max) * 100)); 
             ctx.font = "bold 20px Arial"; 
             ctx.strokeStyle = "black"; 
             ctx.lineWidth = 3;
-            // Shifted x-coordinate from px - 42 to px - 70
             ctx.strokeText(pct + "%", px - 70, py + 18);
             
             if (pct >= 30) {
