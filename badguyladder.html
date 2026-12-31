@@ -2,24 +2,16 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Bad Guy Ladder</title>
     <link rel="stylesheet" href="badguyladder.css">
 </head>
 <body>
 
-    <div id="header-area">
-        <a href="index.html" class="universal-back-btn">← Back to ClickSyncGames Homepage</a>
-    </div>
-
-    <div id="portrait-banner">
-        <p>For the best experience, rotate your device to landscape orientation.</p>
-    </div>
-
     <div id="intro-overlay">
         <div id="intro-step-1" class="intro-box">
             <h1>Welcome to<br>Bad Guy Ladder</h1>
-            <p class="intro-desc">Build ladders to escape<br>Watch out for bad guys and termites who want to destroy your ladder</p>
+            <p class="intro-desc">Build ladders to escape.<br>Watch out for bad guys and termites who want to destroy your ladder.</p>
             <button class="ability-btn red-btn" onclick="nextIntro(2)">NEXT</button>
         </div>
         <div id="intro-step-2" class="intro-box" style="display: none; max-width: 950px;">
@@ -73,7 +65,14 @@
     </div>
 
     <div id="game-container">
-        
+
+        <div id="header-area">
+            <a href="index.html" class="universal-back-btn">
+                <span>Return to</span>
+                <img src="clicksyncgameslogo.jpeg" alt="ClickSyncGames Logo" class="btn-logo">
+            </a>
+        </div>
+
         <div id="left-panel">
             <div class="stats-area">
                 <h3>Level: <span id="lvl">1</span> / 7</h3>
@@ -99,13 +98,6 @@
         </div>
 
     </div>
-
-    <footer class="site-footer">
-        <p class="legal-text">
-            clicksyncgames.com™ is for gaming purposes only. No person(s) and/or entity/entities shall duplicate any/all of the games as seen on clicksyncgames.com™ without the written and signed permission of the owner of clicksyncgames.com™. Please utilize the "contact us" section for all relevant material regarding gameplay and/or duplication of games.
-        </p>
-        <a href="contact.html" class="contact-btn">Contact Us</a>
-    </footer>
 
     <script src="badguyladder.js" defer></script>
 </body>
