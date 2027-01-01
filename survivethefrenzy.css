@@ -1,0 +1,400 @@
+/* CSS Variables for Themes */
+:root {
+    --bg-color: linear-gradient(to bottom right, #1e3c72, #2a5298, #43cea2);
+    --wall-color: #ffd700;
+    --wall-building-color: #ffe866;
+    --filled-color: rgba(0, 0, 0, 0.42);
+    --text-color: #ffffff;
+    --header-bg: rgba(0, 0, 0, 0.85);
+    --btn-bg: #4caf50;
+    --btn-hover: #45a049;
+    --canvas-border: #ffffff;
+}
+
+body.theme-bw {
+    --bg-color: #222222;
+    --wall-color: #ffd700;
+    --wall-building-color: #ffe866;
+    --filled-color: rgba(200, 200, 200, 0.85);
+    --text-color: #333333;
+    --header-bg: #e0e0e0;
+    --btn-bg: #555555;
+    --btn-hover: #333333;
+    --canvas-border: #ffffff;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    user-select: none;
+    font-weight: bold;
+}
+
+body, html {
+    width: 100vw;
+    height: 100dvh;
+    overflow: hidden;
+    position: fixed;
+    overscroll-behavior: none;
+    background: var(--bg-color);
+    background-size: cover;
+    color: var(--text-color);
+    transition: background 0.3s ease;
+    font-size: 16px;
+    touch-action: none;
+}
+
+#game-wrapper {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 20px;
+    background: var(--header-bg);
+    color: var(--text-color);
+    flex-shrink: 0;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+    z-index: 10;
+    gap: 12px;
+}
+
+#stats {
+    display: flex;
+    gap: 28px;
+    align-items: center;
+}
+
+.stat-box {
+    font-size: 1.25em;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.highlight-stat {
+    font-size: 1.35em;
+    font-weight: 900;
+    color: #ffeb3b;
+    text-shadow: 1px 1px 3px rgba(0,0,0,0.5);
+}
+
+body.theme-bw .highlight-stat {
+    color: #000000;
+    text-shadow: none;
+}
+
+button {
+    cursor: pointer;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 6px;
+    background: var(--btn-bg);
+    color: #fff;
+    font-size: 1.1em;
+    font-weight: 800;
+    transition: background 0.2s, transform 0.1s;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+    white-space: nowrap;
+}
+
+button:hover { background: var(--btn-hover); }
+button:active { transform: translateY(2px); box-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+
+/* Large "Return to" Button with ClickSyncGames Logo */
+#btn-return {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: #1a237e;
+    border: 2px solid #3b82f6;
+    padding: 8px 16px;
+    border-radius: 10px;
+    font-size: 1.15em;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.35);
+}
+
+#btn-return:hover {
+    background: #283593;
+}
+
+.return-label {
+    color: #ffffff;
+    font-weight: 900;
+    letter-spacing: 0.3px;
+}
+
+.return-logo-pill {
+    display: inline-flex;
+    align-items: center;
+    background: #ffffff;
+    padding: 4px 10px;
+    border-radius: 6px;
+}
+
+.return-logo-pill img {
+    height: 28px;
+    width: auto;
+    display: block;
+}
+
+#main-content {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    padding: 10px;
+    min-height: 0;
+    overflow: hidden;
+}
+
+#canvas-container {
+    flex: 1;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    min-height: 0;
+    min-width: 0;
+    padding: 4px;
+}
+
+canvas {
+    background-color: transparent;
+    border: 5px solid var(--canvas-border);
+    max-width: 100%;
+    max-height: 100%;
+    aspect-ratio: 8 / 5;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+
+#controls-footer {
+    appearance: none;
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    background: rgba(0,0,0,0.4);
+    padding: 10px 25px;
+    border-radius: 50px;
+    flex-shrink: 0;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    color: white;
+}
+
+#controls-footer:hover { background: rgba(0,0,0,0.6); }
+#controls-footer:active { transform: translateY(2px); box-shadow: 0 2px 5px rgba(0,0,0,0.3); }
+
+#btn-toggle-dir-text {
+    background: #007bff;
+    font-size: 1.2em;
+    padding: 12px 24px;
+    border-radius: 6px;
+    font-weight: 800;
+    transition: background 0.2s;
+}
+
+#controls-footer:hover #btn-toggle-dir-text {
+    background: #0056b3;
+}
+
+#direction-indicator {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 50px;
+    height: 50px;
+}
+
+#dir-arrow {
+    width: 100%;
+    height: 100%;
+    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    filter: drop-shadow(0px 4px 4px rgba(0,0,0,0.4));
+}
+
+/* Overlays */
+.overlay {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0, 0, 0, 0.88);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    color: #fff;
+}
+
+.overlay.hidden { display: none !important; }
+
+.overlay-content {
+    background: #2b2b2b;
+    padding: 28px;
+    border-radius: 12px;
+    text-align: center;
+    max-width: 92%;
+    width: 440px;
+    box-shadow: 0 0 25px rgba(0,0,0,0.6);
+    max-height: 92vh;
+    overflow-y: auto;
+    border: 2px solid rgba(255, 255, 255, 0.15);
+}
+
+.overlay-content h1 { font-size: 2.1em; margin-bottom: 15px; color: #fff; }
+.overlay-content h2 { font-size: 1.8em; margin-bottom: 12px; color: #fff; }
+.overlay-content p { margin-bottom: 15px; font-size: 1.15em; }
+
+/* Ball Guide Overlay */
+.guide-content {
+    width: 500px;
+}
+
+.guide-subtitle {
+    font-size: 1em !important;
+    color: #e0e0e0;
+    font-weight: 600;
+    margin-bottom: 18px !important;
+}
+
+.ball-guide-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 18px;
+    text-align: left;
+}
+
+.ball-guide-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 10px;
+    padding: 12px 16px;
+}
+
+.guide-dot {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    border: 2px solid #ffffff;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+}
+
+.dot-red { background: #ff2222; }
+.dot-yellow { background: #ffeb3b; }
+.dot-green { background: #00e676; }
+
+.guide-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.guide-title {
+    font-size: 1.15em;
+    color: #ffffff;
+    font-weight: 800;
+}
+
+.guide-desc {
+    font-size: 0.95em;
+    color: #d8d8d8;
+    font-weight: 600;
+}
+
+.form-group { margin-bottom: 15px; text-align: left; }
+.form-group label { display: block; margin-bottom: 6px; font-size: 1.1em; font-weight: 800; }
+.form-group select { width: 100%; padding: 10px; border-radius: 4px; border: 1px solid #555; background: #222; color: #fff; font-size: 1em; font-weight: bold; }
+
+.primary-btn { width: 100%; padding: 14px; font-size: 1.3em; margin-top: 10px; }
+
+/* -------------------------------------- */
+/* RESPONSIVE LAYOUT RULES FOR NO-SCROLL  */
+/* -------------------------------------- */
+
+@media screen and (orientation: portrait) and (max-width: 768px) {
+    header {
+        display: flex;
+        flex-wrap: wrap;
+        padding: 8px 10px;
+        gap: 8px;
+    }
+    #btn-return {
+        order: 1;
+        font-size: 0.95em;
+        padding: 6px 10px;
+        gap: 6px;
+    }
+    .return-logo-pill {
+        padding: 3px 6px;
+    }
+    .return-logo-pill img {
+        height: 20px;
+    }
+    #btn-pause {
+        order: 2;
+        font-size: 0.95em;
+        padding: 8px 12px;
+    }
+    #stats {
+        order: 3;
+        width: 100%;
+        justify-content: space-around;
+        gap: 5px;
+    }
+    .stat-box { font-size: 0.95em; }
+    .highlight-stat { font-size: 1.05em; }
+
+    #controls-footer {
+        padding: 8px 20px;
+        margin-top: 5px;
+        margin-bottom: 5px;
+    }
+}
+
+@media screen and (orientation: landscape) and (max-height: 600px) {
+    header { padding: 4px 12px; }
+    #btn-return { padding: 5px 10px; font-size: 0.9em; gap: 6px; }
+    .return-logo-pill { padding: 2px 6px; }
+    .return-logo-pill img { height: 18px; }
+    .stat-box { font-size: 0.95em; }
+    .highlight-stat { font-size: 1.05em; }
+
+    #main-content {
+        flex-direction: row;
+        padding: 5px;
+        height: 100%;
+    }
+
+    #controls-footer {
+        flex-direction: column;
+        margin-top: 0;
+        margin-left: 10px;
+        padding: 10px;
+        border-radius: 20px;
+        height: auto;
+    }
+
+    #btn-toggle-dir-text {
+        font-size: 1em;
+        padding: 8px 12px;
+        white-space: normal;
+        text-align: center;
+    }
+}
