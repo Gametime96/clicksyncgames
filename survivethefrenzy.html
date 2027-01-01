@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Survive the Frenzy</title>
+    <link rel="stylesheet" href="survivethefrenzy.css">
+</head>
+<body>
+    <!-- Intro Overlay -->
+    <div id="overlay-intro" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; z-index: 99999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; padding: 20px; opacity: 1; transition: opacity 1s ease-in-out;">
+        <h1 id="intro-text" style="font-size: clamp(2em, 5vw, 3.5em); color: #fff; text-shadow: 0 0 15px rgba(255,255,255,0.5); opacity: 0; transition: opacity 1s ease-in-out; text-align: center; font-family: 'Segoe UI', sans-serif;">Welcome to Survive the Frenzy</h1>
+        <div id="intro-logo-wrap" style="background: #ffffff; padding: 14px 28px; border-radius: 14px; box-shadow: 0 0 25px rgba(255,255,255,0.25); opacity: 0; transition: opacity 1s ease-in-out; max-width: 90%;">
+            <img src="clicksyncgameslogo.jpeg" alt="ClickSyncGames" style="display: block; max-width: 100%; width: 340px; height: auto;">
+        </div>
+    </div>
+
+    <!-- Ball Types Legend Overlay (Right After Tutorial) -->
+    <div id="overlay-ball-guide" class="overlay hidden" style="z-index: 99998;">
+        <div class="overlay-content guide-content">
+            <h2>Meet the Balls</h2>
+            <p class="guide-subtitle">White outer walls never break, but yellow internal walls can fall apart!</p>
+            <div class="ball-guide-list">
+                <div class="ball-guide-row">
+                    <span class="guide-dot dot-red"></span>
+                    <div class="guide-info">
+                        <span class="guide-title">Red Ball</span>
+                        <span class="guide-desc">Regular ball. Cannot damage internal walls.</span>
+                    </div>
+                </div>
+                <div class="ball-guide-row">
+                    <span class="guide-dot dot-yellow"></span>
+                    <div class="guide-info">
+                        <span class="guide-title">Yellow Ball</span>
+                        <span class="guide-desc">Slowly breaks internal walls (<strong>-10% life</strong> per hit).</span>
+                    </div>
+                </div>
+                <div class="ball-guide-row">
+                    <span class="guide-dot dot-green"></span>
+                    <div class="guide-info">
+                        <span class="guide-title">Green Ball</span>
+                        <span class="guide-desc">Quickly breaks internal walls (<strong>-20% life</strong> per hit).</span>
+                    </div>
+                </div>
+            </div>
+            <button id="btn-guide-continue" class="primary-btn">Got It!</button>
+        </div>
+    </div>
+
+    <!-- Gametime Overlay -->
+    <div id="overlay-gametime" class="overlay hidden" style="background: #000; z-index: 99998; opacity: 0; transition: opacity 0.5s ease-in-out;">
+        <h1 id="gametime-text" style="font-size: clamp(2em, 5vw, 3.5em); color: #fff; text-shadow: 0 0 15px rgba(255,255,255,0.5); opacity: 0; transition: opacity 0.5s ease-in-out; text-align: center; padding: 0 20px;">Tutorial is over - Gametime</h1>
+    </div>
+
+    <!-- Level Transition Overlay -->
+    <div id="overlay-level-transition" class="overlay hidden" style="background: #000; z-index: 99997; opacity: 0; transition: opacity 0.5s ease-in-out;">
+        <div style="display: flex; align-items: center; justify-content: center; gap: 15px; flex-wrap: wrap; padding: 0 20px;">
+            <h1 id="trans-part1" style="font-size: clamp(2em, 4.5vw, 3em); color: #fff; opacity: 0; transition: opacity 0.5s ease-in-out; text-align: center;">Entering:</h1>
+            <h1 id="trans-part2" style="font-size: clamp(2em, 4.5vw, 3em); color: #ffeb3b; opacity: 0; transition: opacity 0.5s ease-in-out; text-align: center;">Level 1 of Level 15</h1>
+        </div>
+    </div>
+
+    <!-- Victory Sequence Overlay -->
+    <div id="overlay-victory-seq" class="overlay hidden" style="background: #000; z-index: 99996; opacity: 0; transition: opacity 0.5s ease-in-out;">
+        <h1 id="victory-text" style="font-size: clamp(2.5em, 6vw, 4em); color: #43cea2; text-shadow: 0 0 20px rgba(67, 206, 162, 0.8); opacity: 0; transition: opacity 1s ease-in-out; text-align: center; padding: 0 20px;">Congratulations!</h1>
+    </div>
+
+    <div id="game-wrapper">
+        <header id="header">
+            <button id="btn-return" onclick="window.location.href='/'" title="Return to ClickSyncGames.com">
+                <span class="return-label">Return to</span>
+                <span class="return-logo-pill">
+                    <img src="clicksyncgameslogo.jpeg" alt="ClickSyncGames.com">
+                </span>
+            </button>
+            <div id="stats">
+                <div class="stat-box"><span id="val-area" class="highlight-stat">0</span>% of area cleared</div>
+                <div class="stat-box"><span id="val-level-label">Level </span><span id="val-level" class="highlight-stat">1</span></div>
+                <div class="stat-box">Lives Left: <span id="val-lives" class="highlight-stat">3</span> of 3</div>
+            </div>
+            <button id="btn-pause">Pause (P)</button>
+        </header>
+
+        <main id="main-content">
+            <div id="canvas-container">
+                <canvas id="gameCanvas" width="800" height="500"></canvas>
+            </div>
+            
+            <button id="controls-footer" title="Click anywhere here to Switch Direction">
+                <div id="btn-toggle-dir-text">Switch Direction</div>
+                <div id="direction-indicator">
+                    <svg id="dir-arrow" width="80" height="80" viewBox="0 0 100 100">
+                        <path d="M 10 50 L 30 30 L 30 42 L 70 42 L 70 30 L 90 50 L 70 70 L 70 58 L 30 58 L 30 70 Z" fill="#ffffff" stroke="#000000" stroke-width="3" stroke-linejoin="round" />
+                    </svg>
+                </div>
+            </button>
+        </main>
+
+        <!-- Main Menu Overlay -->
+        <div id="overlay-menu" class="overlay hidden">
+            <div class="overlay-content">
+                <h1>Survive the Frenzy</h1>
+                <div class="form-group">
+                    <label for="theme-select">Theme:</label>
+                    <select id="theme-select">
+                        <option value="color" selected>Color Theme</option>
+                        <option value="bw">Black &amp; White</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="diff-select">Difficulty:</label>
+                    <select id="diff-select">
+                        <option value="easy">Easy (Slow balls, fast walls)</option>
+                        <option value="medium" selected>Medium</option>
+                        <option value="hard">Difficult (Fast balls, slow walls)</option>
+                    </select>
+                </div>
+                <button id="btn-start" class="primary-btn">Start Game</button>
+            </div>
+        </div>
+
+        <!-- Pause Overlay -->
+        <div id="overlay-pause" class="overlay hidden">
+            <div class="overlay-content">
+                <h2>Game Paused</h2>
+                <button id="btn-resume" class="primary-btn">Resume</button>
+            </div>
+        </div>
+
+        <!-- Game Over Overlay -->
+        <div id="overlay-gameover" class="overlay hidden">
+            <div class="overlay-content">
+                <h2>Game Over!</h2>
+                <p>You ran out of lives.</p>
+                <button id="btn-restart" class="primary-btn">Main Menu</button>
+            </div>
+        </div>
+
+        <!-- Level Complete Overlay -->
+        <div id="overlay-levelcomplete" class="overlay hidden">
+            <div class="overlay-content">
+                <h2>Level Complete!</h2>
+                <p>Great job surviving the frenzy.</p>
+                <button id="btn-nextlevel" class="primary-btn">Next Level</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="survivethefrenzy.js"></script>
+</body>
+</html>
