@@ -595,7 +595,6 @@ function animate(ts) {
         updateGame(dt);
     }
 
-    // Slightly zoomed-out trailing camera to keep both full tail & ahead cheese visible
     if (mouseGroup) {
         const maxBack = 5.4;
         const camUp = 3.6;
