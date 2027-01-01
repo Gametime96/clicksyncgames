@@ -140,7 +140,7 @@ function initThree() {
     scene.background = new THREE.Color(0x3e220f);
     scene.fog = new THREE.Fog(0x3e220f, 18, 52);
 
-    camera = new THREE.PerspectiveCamera(62, container.clientWidth / container.clientHeight, 0.1, 150);
+    camera = new THREE.PerspectiveCamera(64, container.clientWidth / container.clientHeight, 0.1, 150);
 
     renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setSize(container.clientWidth, container.clientHeight);
@@ -186,20 +186,17 @@ function buildMouseMesh() {
     const glintMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
     const whiskerMat = new THREE.LineBasicMaterial({ color: 0x2b2d30, transparent: true, opacity: 0.85 });
 
-    // Torso (smooth high-segment ellipsoid)
     const body = new THREE.Mesh(new THREE.SphereGeometry(0.62, 28, 22), furMat);
     body.scale.set(0.95, 0.72, 1.38);
     body.position.set(0, 0.44, 0);
     body.castShadow = true;
     mouseGroup.add(body);
 
-    // Soft belly patch
     const belly = new THREE.Mesh(new THREE.SphereGeometry(0.5, 20, 14), bellyMat);
     belly.scale.set(0.84, 0.42, 1.24);
     belly.position.set(0, 0.25, 0.04);
     mouseGroup.add(belly);
 
-    // Head & tapered snout
     const head = new THREE.Mesh(new THREE.SphereGeometry(0.42, 24, 18), furMat);
     head.scale.set(0.9, 0.78, 1.15);
     head.position.set(0, 0.52, 0.76);
@@ -212,7 +209,6 @@ function buildMouseMesh() {
     snout.position.set(0, 0.46, 1.14);
     mouseGroup.add(snout);
 
-    // Rounded ears with rim & soft pink interior
     const earGeo = new THREE.CylinderGeometry(0.25, 0.23, 0.08, 24);
     const earL = new THREE.Mesh(earGeo, furMat);
     earL.rotation.x = Math.PI / 2 - 0.15;
@@ -235,13 +231,11 @@ function buildMouseMesh() {
     inR.position.x = 0.34;
     mouseGroup.add(inL, inR);
 
-    // Sculpted pink nose
     const nose = new THREE.Mesh(new THREE.SphereGeometry(0.095, 16, 14), pinkMat);
     nose.scale.set(1.15, 0.85, 1.0);
     nose.position.set(0, 0.46, 1.38);
     mouseGroup.add(nose);
 
-    // Glossy eyes with white highlight glints
     const eyeGeo = new THREE.SphereGeometry(0.075, 14, 12);
     const glintGeo = new THREE.SphereGeometry(0.022, 8, 8);
 
@@ -256,7 +250,6 @@ function buildMouseMesh() {
     glintR.position.x = 0.22;
     mouseGroup.add(eyeL, eyeR, glintL, glintR);
 
-    // Fine whiskers (3 per side)
     const sides = [-1, 1];
     sides.forEach(s => {
         for (let i = -1; i <= 1; i++) {
@@ -269,7 +262,6 @@ function buildMouseMesh() {
         }
     });
 
-    // Shorter, smooth curved tail attached at rear base pivot
     tailPivot = new THREE.Group();
     tailPivot.position.set(0, 0.27, -0.78);
 
@@ -418,7 +410,6 @@ function buildLevel(lvl) {
             rampMat
         );
         rampMesh.rotation.x = slopeAngle;
-        // Shift down by half thickness perpendicular to the slope so TOP face runs from y=0 to y=FLOOR_H
         rampMesh.position.set(
             rx,
             FLOOR_H / 2 - (rampThickness / 2) * Math.cos(slopeAngle),
@@ -604,10 +595,10 @@ function animate(ts) {
         updateGame(dt);
     }
 
-    // Trailing camera pulled back enough to keep the full tail in frame
+    // Slightly zoomed-out trailing camera to keep both full tail & ahead cheese visible
     if (mouseGroup) {
-        const maxBack = 4.6;
-        const camUp = 3.25;
+        const maxBack = 5.4;
+        const camUp = 3.6;
         let safeBack = maxBack;
 
         for (let d = maxBack; d >= 1.4; d -= 0.25) {
@@ -628,9 +619,9 @@ function animate(ts) {
         camera.position.z += (desiredZ - camera.position.z) * 0.18;
         camera.position.y += (desiredY - camera.position.y) * 0.18;
 
-        const lookX = mousePos.x + Math.sin(mousePos.yaw) * 2.0;
-        const lookZ = mousePos.z + Math.cos(mousePos.yaw) * 2.0;
-        camera.lookAt(lookX, mousePos.y + 0.7, lookZ);
+        const lookX = mousePos.x + Math.sin(mousePos.yaw) * 2.8;
+        const lookZ = mousePos.z + Math.cos(mousePos.yaw) * 2.8;
+        camera.lookAt(lookX, mousePos.y + 0.75, lookZ);
     }
 
     renderer.render(scene, camera);
@@ -685,7 +676,6 @@ function updateGame(dt) {
         }
     }
 
-    // Ramp height & smooth pitch so the mouse stays cleanly ON TOP of the slide
     let targetPitch = 0;
     for (const r of rampZones) {
         if (mousePos.x >= r.minX && mousePos.x <= r.maxX && mousePos.z >= r.minZ && mousePos.z <= r.maxZ) {
