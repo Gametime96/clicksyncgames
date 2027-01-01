@@ -73,12 +73,13 @@ header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 8px 18px;
+    padding: 8px max(16px, env(safe-area-inset-right)) 8px max(16px, env(safe-area-inset-left));
     background: #3e220f;
     border-bottom: 3px solid #6b3c1c;
     flex-shrink: 0;
     gap: 10px;
     z-index: 20;
+    width: 100%;
 }
 
 #btn-return {
@@ -94,6 +95,7 @@ header {
     font-weight: 800;
     cursor: pointer;
     white-space: nowrap;
+    flex-shrink: 0;
 }
 
 #btn-return:hover { background: #283593; }
@@ -115,7 +117,8 @@ header {
 #stats {
     display: flex;
     align-items: center;
-    gap: 20px;
+    gap: 18px;
+    flex-wrap: nowrap;
 }
 
 .stat-box {
@@ -142,6 +145,7 @@ header {
     display: flex;
     align-items: center;
     gap: 10px;
+    flex-shrink: 0;
 }
 
 button {
@@ -237,8 +241,8 @@ button:active { transform: translateY(2px); }
 /* Mobile On-Screen D-Pad (Uniform crisp SVG triangles) */
 #mobile-controls {
     position: absolute;
-    bottom: 16px;
-    right: 18px;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    right: max(18px, env(safe-area-inset-right));
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -455,7 +459,8 @@ button:active { transform: translateY(2px); }
 
 .victory-title { color: #15803d !important; font-size: 2.2em !important; }
 
-@media screen and (max-width: 768px) {
+/* Mobile Portrait */
+@media screen and (max-width: 768px) and (orientation: portrait) {
     header { flex-wrap: wrap; padding: 8px 10px; gap: 6px; }
     #btn-return { order: 1; padding: 5px 8px; font-size: 0.85em; gap: 6px; }
     .return-logo-pill img { height: 18px; }
@@ -465,4 +470,61 @@ button:active { transform: translateY(2px); }
     .stat-box { font-size: 0.9em; }
     .cheese-btn { height: 74px; padding: 0 16px; }
     .cheese-btn-title { font-size: 1.25em; }
+}
+
+/* Mobile Landscape — keeps ALL header buttons & stats 100% visible with safe-area padding */
+@media screen and (orientation: landscape) and (max-height: 550px) {
+    header {
+        padding: 5px max(12px, env(safe-area-inset-right)) 5px max(12px, env(safe-area-inset-left));
+        gap: 6px;
+        flex-wrap: nowrap;
+    }
+    #btn-return {
+        padding: 4px 8px;
+        font-size: 0.78em;
+        gap: 5px;
+        border-radius: 7px;
+    }
+    .return-logo-pill {
+        padding: 2px 5px;
+        border-radius: 4px;
+    }
+    .return-logo-pill img {
+        height: 15px;
+    }
+    #stats {
+        gap: 8px;
+        justify-content: center;
+        flex: 1;
+        min-width: 0;
+    }
+    .stat-box {
+        font-size: 0.78em;
+    }
+    .highlight-stat {
+        font-size: 1.05em;
+    }
+    .header-buttons {
+        gap: 5px;
+    }
+    #btn-mute, #btn-pause {
+        padding: 5px 8px;
+        font-size: 0.78em;
+        border-radius: 6px;
+    }
+    #mobile-controls {
+        bottom: max(10px, env(safe-area-inset-bottom));
+        right: max(12px, env(safe-area-inset-right));
+        gap: 4px;
+    }
+    .ctrl-row { gap: 4px; }
+    .ctrl-btn {
+        width: 40px;
+        height: 40px;
+        border-radius: 8px;
+    }
+    .ctrl-btn svg {
+        width: 18px;
+        height: 18px;
+    }
 }
