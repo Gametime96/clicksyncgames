@@ -110,12 +110,21 @@
                 <button class="elev-btn" data-floor="3">3</button>
             </div>
 
+            <!-- Uniform SVG D-Pad (No iOS emoji mismatch) -->
             <div id="mobile-controls">
-                <button class="ctrl-btn" id="btn-up">▲</button>
+                <button class="ctrl-btn" id="btn-up" aria-label="Move Forward">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,5 21,19 3,19"/></svg>
+                </button>
                 <div class="ctrl-row">
-                    <button class="ctrl-btn" id="btn-left">◀</button>
-                    <button class="ctrl-btn" id="btn-down">▼</button>
-                    <button class="ctrl-btn" id="btn-right">▶</button>
+                    <button class="ctrl-btn" id="btn-left" aria-label="Turn Left">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="5,12 19,3 19,21"/></svg>
+                    </button>
+                    <button class="ctrl-btn" id="btn-down" aria-label="Move Backward">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,19 3,5 21,5"/></svg>
+                    </button>
+                    <button class="ctrl-btn" id="btn-right" aria-label="Turn Right">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="19,12 5,3 5,21"/></svg>
+                    </button>
                 </div>
             </div>
         </main>
