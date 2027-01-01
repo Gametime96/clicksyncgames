@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Hungry Mice Maze Game 3D</title>
+    <link rel="stylesheet" href="hungrymicemazegame.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+    <!-- Intro Overlay -->
+    <div id="overlay-intro" class="intro-screen">
+        <h1 id="intro-text">Welcome to Hungry Mice Maze Game</h1>
+        <div id="intro-logo-wrap">
+            <img src="clicksyncgameslogo.jpeg" alt="ClickSyncGames">
+        </div>
+    </div>
+
+    <!-- 3-Slide Overview Overlay -->
+    <div id="overlay-overview" class="overlay hidden">
+        <div class="overlay-content slide-card">
+            <div class="slide-badge" id="slide-badge">Slide 1 of 3</div>
+            <div id="slide-icon" class="slide-icon"></div>
+            <h2 id="slide-title">Explore in 3D</h2>
+            <p id="slide-desc">Guide your hungry mouse inside tall, enclosed 3D corridors from a tight trailing camera. Guess Left or Right at each intersection!</p>
+            <div class="slide-dots">
+                <span class="dot active" data-slide="0"></span>
+                <span class="dot" data-slide="1"></span>
+                <span class="dot" data-slide="2"></span>
+            </div>
+            <div class="slide-actions">
+                <button id="btn-slide-prev" class="secondary-btn hidden">Back</button>
+                <button id="btn-slide-next" class="primary-btn">Next</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Difficulty Select Overlay (Horizontal Cheese Buttons) -->
+    <div id="overlay-difficulty" class="overlay hidden">
+        <div class="overlay-content diff-card">
+            <h1>Hungry Mice Maze Game</h1>
+            <p class="diff-subtitle">Choose your cheese difficulty for all 9 levels:</p>
+            <div class="diff-btn-stack">
+                <button class="cheese-btn cheese-easy" data-diff="easy">
+                    <span class="cheese-btn-title">Cheddar-EZ</span>
+                    <span class="cheese-btn-meta">60s timer &amp; steady mouse speed</span>
+                </button>
+                <button class="cheese-btn cheese-medium" data-diff="medium">
+                    <span class="cheese-btn-title">Mozza-Medium</span>
+                    <span class="cheese-btn-meta">60s timer &amp; brisk scurrying</span>
+                </button>
+                <button class="cheese-btn cheese-hard" data-diff="hard">
+                    <span class="cheese-btn-title">Hard as Sharp Cheddar</span>
+                    <span class="cheese-btn-meta">60s timer &amp; fast frenzy speed</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Level Transition Overlay -->
+    <div id="overlay-level-transition" class="overlay hidden trans-screen">
+        <div class="trans-wrap">
+            <h1 id="trans-part1">Entering:</h1>
+            <h1 id="trans-part2">Level 1 of 9</h1>
+        </div>
+    </div>
+
+    <!-- Victory Overlay -->
+    <div id="overlay-victory" class="overlay hidden trans-screen">
+        <div class="overlay-content victory-card">
+            <h1 class="victory-title">Cheese Master!</h1>
+            <p>You conquered all 9 3D mazes, the bi-level staircase, and the 3-level elevator!</p>
+            <button id="btn-victory-menu" class="primary-btn">Play Again</button>
+        </div>
+    </div>
+
+    <!-- Main Game Wrapper -->
+    <div id="game-wrapper">
+        <header id="header">
+            <button id="btn-return" onclick="window.location.href='/'" title="Return to ClickSyncGames.com">
+                <span class="return-label">Return to</span>
+                <span class="return-logo-pill">
+                    <img src="clicksyncgameslogo.jpeg" alt="ClickSyncGames.com">
+                </span>
+            </button>
+
+            <div id="stats">
+                <div class="stat-box">Level <span id="val-level" class="highlight-stat">1</span>/9</div>
+                <div class="stat-box">Floor: <span id="val-floor" class="highlight-stat">1</span></div>
+                <div class="stat-box">Time: <span id="val-time" class="highlight-stat timer-badge">60</span>s</div>
+                <div class="stat-box">Lives: <span id="val-lives" class="highlight-stat">3</span>/3</div>
+            </div>
+
+            <div class="header-buttons">
+                <button id="btn-mute" title="Mute/Unmute (M)">
+                    <span id="mute-icon">🔊</span> <span id="mute-label">Sound (M)</span>
+                </button>
+                <button id="btn-pause" title="Pause/Resume (P)">Pause (P)</button>
+            </div>
+        </header>
+
+        <main id="main-content">
+            <div id="canvas-container"></div>
+
+            <!-- Elevator prompt for Level 9 -->
+            <div id="elevator-hud" class="hidden">
+                <span>Elevator Floor:</span>
+                <button class="elev-btn" data-floor="1">1</button>
+                <button class="elev-btn" data-floor="2">2</button>
+                <button class="elev-btn" data-floor="3">3</button>
+            </div>
+
+            <div id="mobile-controls">
+                <button class="ctrl-btn" id="btn-up">▲</button>
+                <div class="ctrl-row">
+                    <button class="ctrl-btn" id="btn-left">◀</button>
+                    <button class="ctrl-btn" id="btn-down">▼</button>
+                    <button class="ctrl-btn" id="btn-right">▶</button>
+                </div>
+            </div>
+        </main>
+
+        <!-- Pause Overlay -->
+        <div id="overlay-pause" class="overlay hidden">
+            <div class="overlay-content">
+                <h2>Game Paused</h2>
+                <button id="btn-resume" class="primary-btn">Resume</button>
+            </div>
+        </div>
+
+        <!-- Time Up Overlay -->
+        <div id="overlay-timeup" class="overlay hidden">
+            <div class="overlay-content">
+                <h2>Time's Up!</h2>
+                <p>You ran out of your 60 seconds! You lost 1 life.</p>
+                <button id="btn-retry-level" class="primary-btn">Try Level Again</button>
+            </div>
+        </div>
+
+        <!-- Level Complete Overlay -->
+        <div id="overlay-levelcomplete" class="overlay hidden">
+            <div class="overlay-content">
+                <h2>Yum! Cheese Found!</h2>
+                <p id="complete-desc">Great job navigating the 3D maze.</p>
+                <button id="btn-nextlevel" class="primary-btn">Next Level</button>
+            </div>
+        </div>
+
+        <!-- Game Over Overlay -->
+        <div id="overlay-gameover" class="overlay hidden">
+            <div class="overlay-content">
+                <h2>Game Over!</h2>
+                <p>You ran out of lives.</p>
+                <button id="btn-restart" class="primary-btn">Main Menu</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="hungrymicemazegame.js"></script>
+</body>
+</html>
