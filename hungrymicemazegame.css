@@ -234,7 +234,7 @@ button:active { transform: translateY(2px); }
     color: #052e16;
 }
 
-/* Mobile On-Screen D-Pad */
+/* Mobile On-Screen D-Pad (Uniform crisp SVG triangles) */
 #mobile-controls {
     position: absolute;
     bottom: 16px;
@@ -252,17 +252,26 @@ button:active { transform: translateY(2px); }
     width: 48px;
     height: 48px;
     border-radius: 10px;
-    background: rgba(62, 34, 15, 0.72);
-    border: 2px solid rgba(250, 204, 21, 0.55);
+    background: rgba(62, 34, 15, 0.78);
+    border: 2px solid rgba(250, 204, 21, 0.65);
     color: #f5ebdc;
-    font-size: 1.25em;
     display: flex;
     align-items: center;
     justify-content: center;
+    padding: 0;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+}
+
+.ctrl-btn svg {
+    width: 22px;
+    height: 22px;
+    fill: currentColor;
+    display: block;
+    pointer-events: none;
 }
 
 .ctrl-btn:active {
-    background: rgba(250, 204, 21, 0.85);
+    background: rgba(250, 204, 21, 0.9);
     color: #3e220f;
 }
 
